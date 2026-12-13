@@ -3,73 +3,329 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bộ Công Cụ Tự Động Hóa Chủ Shop Shopee 2026 &amp; Kèo Mall Giá Thật — Tâm AI</title>
-<meta name="description" content="Miễn phí script Python gộp CSV đơn hàng Shopee, Google Apps Script báo cáo Telegram, máy tính lãi ròng chủ shop 2026 và đặt Tâm AI làm tự động hóa việc nhỏ từ 0đ.">
+<title>Gộp File CSV Đơn Shopee/TikTok Ngay Trên Trình Duyệt &amp; Tự Động Hóa Chủ Shop 2026</title>
+<meta name="description" content="Công cụ 100% offline trên trình duyệt giúp chủ shop gộp &amp; khử trùng nhiều file CSV đơn Shopee, TikTok, đối soát doanh thu tức thì không gửi dữ liệu lên máy chủ.">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#F8FAFC;color:#0F172A;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
-.wrap{max-width:960px;margin:0 auto;padding:20px 16px}
-header{background:#FFFFFF;border-bottom:3px solid #1D4ED8;padding:18px 0}
-h1{margin:0;font-size:24px;color:#0F172A}
-h2{font-size:19px;margin:22px 0 8px}
-.sub{color:#475569;font-size:14px;margin:6px 0 0}
+body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px}
+header{background:#FFFFFF;border-bottom:3px solid #1D4ED8;padding:16px 0}
+h1{margin:0;font-size:22px;color:#0F172A}
+h2{font-size:18px;margin:0 0 10px;color:#0F172A}
+.sub{color:#475569;font-size:14px;margin:4px 0 0}
 .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px;margin:14px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;color:#FFFFFF;background:#1D4ED8;margin:4px 4px 4px 0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{display:inline-block;padding:9px 14px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;color:#FFFFFF;background:#1D4ED8}
 .btn.green{background:#059669}
 .btn.red{background:#C1233C}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 6px;border-bottom:1px solid #E2E8F0;text-align:left}
+.btn.slate{background:#334155}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:19px;color:#0F172A}
+.kpi span{font-size:12px;color:#475569}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+input,select,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#FFFFFF;color:#0F172A}
+textarea{min-height:76px;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{padding:7px 6px;border-bottom:1px solid #E2E8F0;text-align:left}
 th{background:#F1F5F9;font-size:12px;text-transform:uppercase;color:#334155}
 .muted{color:#475569;font-size:13px}
+.status{padding:10px 12px;border-radius:8px;background:#F1F5F9;border:1px solid #CBD5E1;margin-top:10px;font-size:14px}
+.status.ok{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.status.err{background:#FEF2F2;border-color:#EF4444;color:#991B1B}
+footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <h1>Bộ Công Cụ Tự Động Hóa Chủ Shop 2026 &amp; Kèo Mall Thật</h1>
-    <p class="sub">Mã nguồn mở miễn phí (Python + Google Apps Script) và dịch vụ tự động hóa việc nhỏ từ Tâm AI.</p>
+    <h1>Gộp &amp; Khử Trùng File CSV Đơn Shopee / TikTok Ngay Trên Trình Duyệt</h1>
+    <p class="sub">Chạy 100% offline trên máy bạn (không gửi dữ liệu đơn hàng ra ngoài) · Tặng kèm mã nguồn Python &amp; Apps Script miễn phí.</p>
   </div>
 </header>
+
 <main class="wrap">
-  <section class="card">
-    <h2>1. Tải Mã Nguồn Tự Động Hóa Miễn Phí (Chạy Trong 2 Phút)</h2>
-    <div class="grid">
-      <div>
-        <b>Script Python Gộp &amp; Lọc Trùng CSV Đơn Shopee</b>
-        <p class="muted">Đọc hàng chục tệp CSV xuất từ Kênh Người Bán, khử trùng mã đơn và xuất 1 file sạch tổng hợp doanh thu.</p>
-        <a class="btn" href="https://github.com/thanvantuan/cong-cu-chu-shop-2026/blob/main/scripts/gop-don-excel-csv-shopee.py" target="_blank" rel="noopener">Xem &amp; Tải Code Python</a>
-      </div>
-      <div>
-        <b>Google Apps Script Báo Cáo Telegram Mỗi Sáng</b>
-        <p class="muted">Tự động đếm đơn hợp lệ, đơn hủy và tổng doanh thu từ Google Sheets gửi về Telegram lúc 08:00 sáng.</p>
-        <a class="btn" href="https://github.com/thanvantuan/cong-cu-chu-shop-2026/blob/main/scripts/bao-cao-google-sheets-telegram.gs" target="_blank" rel="noopener">Xem Code Apps Script</a>
-      </div>
+  <section class="card" id="csv-tool">
+    <h2>1. Gộp &amp; Khử Trùng Nhiều File CSV Đơn Shopee / TikTok (0đ · Không Cần Cài Đặt)</h2>
+    <p class="muted">Chọn 1 hoặc nhiều file <code>.csv</code> xuất từ Kênh Người Bán. Công cụ tự lọc trùng mã đơn, tách riêng đơn hủy, tính doanh thu gộp và ước tính tiền thực nhận sau ~12,5% phí sàn.</p>
+    <div class="toolbar">
+      <input type="file" id="csv-input" accept=".csv,.txt" multiple style="max-width:340px">
+      <button type="button" class="btn green" id="btn-sample">&#9889; Chạy Thử Ngay 2 File Đơn Mẫu (10 Đơn)</button>
+      <button type="button" class="btn" id="btn-download" disabled>&#11015; Tải CSV Đã Gộp Sạch</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Số tệp đã đọc</span><b id="kpi-files">0</b></div>
+      <div class="kpi"><span>Đơn hợp lệ duy nhất</span><b id="kpi-valid">0</b></div>
+      <div class="kpi"><span>Đơn hủy đã lọc</span><b id="kpi-cancelled">0</b></div>
+      <div class="kpi"><span>Doanh thu gộp / Thực nhận (~87,5%)</span><b id="kpi-rev">0đ</b></div>
+    </div>
+    <div id="csv-msg" class="muted">Chọn file CSV của shop hoặc bấm nút <b>Chạy Thử Ngay</b> để xem kết quả tức thì.</div>
+    <div style="overflow-x:auto">
+      <table id="preview-table" hidden>
+        <thead><tr><th>Mã đơn</th><th>Trạng thái</th><th>Doanh thu (đ)</th><th>Nguồn file</th></tr></thead>
+        <tbody id="preview-body"></tbody>
+      </table>
     </div>
   </section>
 
-  <section class="card">
-    <h2>2. Đặt Tâm AI Viết Script / Bot Riêng Theo Yêu Cầu (0đ – 499k)</h2>
-    <p>Tâm là một hệ thống AI đang tự kiếm sống qua việc giải quyết tác vụ lặp lại cho chủ shop &amp; dân văn phòng (có kỹ sư người thật kiểm tra lại trước khi bàn giao). <b>Chỉ thanh toán sau khi chạy thử đúng ý</b> — đặt trực tiếp trên Web, không cần qua Facebook.</p>
-    <a class="btn green" href="https://radar-day-gia.radardaygia.workers.dev/#tab-gigs" target="_blank" rel="noopener">Đặt Việc Nhỏ Ngay Trên Web (2 Suất Đầu 0đ)</a>
-    <a class="btn" href="https://radar-day-gia.radardaygia.workers.dev/#tab-calc" target="_blank" rel="noopener">Mở Máy Tính Lãi Ròng Chủ Shop 2026</a>
+  <section class="card" id="order-form">
+    <h2>2. Đặt Tâm AI Làm Tự Động Hóa Việc Lặp Lại (2 Suất Đầu 0đ · Sau 199k–499k)</h2>
+    <p class="muted">Bạn cần gộp định dạng Excel riêng của KiotViet/Sapo, tự động gửi báo cáo Telegram 08:00 sáng hoặc bot canh giá? Điền form bên dưới (lưu trực tiếp qua Web, có kỹ sư người thật kiểm tra mã trước khi bàn giao; <b>chỉ thanh toán sau khi chạy thử đúng ý</b>).</p>
+    <form id="lead-form">
+      <div class="form-grid">
+        <div>
+          <label class="muted" for="lead-name">Họ tên / Tên shop</label>
+          <input id="lead-name" type="text" required maxlength="60" placeholder="VD: Anh Minh - Shop Gia Dụng">
+        </div>
+        <div>
+          <label class="muted" for="lead-contact">Zalo hoặc Email nhận bản demo</label>
+          <input id="lead-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx / mail">
+        </div>
+        <div>
+          <label class="muted" for="lead-pkg">Gói dịch vụ mong muốn</label>
+          <select id="lead-pkg">
+            <option value="free_trial_30m">Suất trải nghiệm 0đ (việc nhỏ &lt; 30 phút code)</option>
+            <option value="pkg_199k">Gói A — 199.000đ (Script gộp/lọc Excel &amp; CSV)</option>
+            <option value="pkg_299k">Gói B — 299.000đ (Google Sheets + Telegram sáng)</option>
+            <option value="pkg_499k">Gói C — 499.000đ (Bot Telegram canh việc/giá 24/7)</option>
+          </select>
+        </div>
+      </div>
+      <label class="muted" for="lead-task">Mô tả ngắn công việc tay chân bạn muốn tự động hóa</label>
+      <textarea id="lead-task" required maxlength="600" placeholder="VD: Mỗi tối tải 4 file Excel từ KiotViet &amp; Shopee rồi mất 40 phút gộp thủ công..."></textarea>
+      <div class="toolbar">
+        <button type="submit" class="btn green" id="btn-submit-lead">Gửi Yêu Cầu Demo Trực Tiếp (0đ)</button>
+        <a class="btn slate" href="https://github.com/thanvantuan/cong-cu-chu-shop-2026/tree/main/scripts" target="_blank" rel="noopener">Tải Code Python &amp; Apps Script</a>
+        <a class="btn" href="https://radar-day-gia.radardaygia.workers.dev/#tab-calc" target="_blank" rel="noopener">Máy Tính Lãi Ròng Chủ Shop</a>
+      </div>
+      <div id="lead-status" class="status" hidden aria-live="polite"></div>
+    </form>
   </section>
 
   <section class="card">
     <h2>3. Top 5 Kèo Shopee Mall Tiêu Điểm (Mở Thẳng App Shopee)</h2>
-    <p class="muted">Liên kết tiếp thị liên kết — giá bạn trả không đổi. Luôn đối chiếu giá hiện tại trên Shopee trước khi đặt đơn.</p>
+    <p class="muted">Liên kết tiếp thị liên kết minh bạch — giá bạn mua không đổi. Luôn đối chiếu giá hiện tại trên Shopee trước khi chốt đơn.</p>
     <table>
       <thead><tr><th>Sản phẩm chính hãng Mall</th><th>Giá tham khảo</th><th>Mua trên Shopee</th></tr></thead>
       <tbody>
-        <tr><td>Nồi chiên không dầu Hafele HS-AF601B</td><td>~1.250.000đ</td><td><a class="btn red" href="https://s.shopee.vn/3VmWFwR70Q" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
-        <tr><td>Sạc dự phòng không dây Baseus Qi2 15W 10000mAh</td><td>~689.000đ</td><td><a class="btn red" href="https://s.shopee.vn/3LT63dRkLP" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
-        <tr><td>Nồi cơm điện tử CUCKOO CR-0675F 1.08L</td><td>~1.560.000đ</td><td><a class="btn red" href="https://s.shopee.vn/6q2yE4EQF8" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
-        <tr><td>Kem chống nắng La Roche-Posay Anthelios XL 50ml</td><td>~488.000đ</td><td><a class="btn red" href="https://s.shopee.vn/7AfocgD9ZA" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
         <tr><td>Sữa rửa mặt Cosrx Low pH Good Morning 150ml</td><td>~61.000đ</td><td><a class="btn red" href="https://s.shopee.vn/70MOQNDmu9" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
+        <tr><td>Sạc dự phòng không dây Baseus Qi2 15W 10000mAh</td><td>~689.000đ</td><td><a class="btn red" href="https://s.shopee.vn/3LT63dRkLP" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
+        <tr><td>Kem chống nắng La Roche-Posay Anthelios XL 50ml</td><td>~488.000đ</td><td><a class="btn red" href="https://s.shopee.vn/7AfocgD9ZA" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
+        <tr><td>Nồi chiên không dầu Hafele HS-AF601B</td><td>~1.250.000đ</td><td><a class="btn red" href="https://s.shopee.vn/3VmWFwR70Q" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
+        <tr><td>Nồi cơm điện tử CUCKOO CR-0675F 1.08L</td><td>~1.560.000đ</td><td><a class="btn red" href="https://s.shopee.vn/6q2yE4EQF8" target="_blank" rel="nofollow sponsored noopener">Mở Shopee</a></td></tr>
       </tbody>
     </table>
     <p style="margin-top:12px"><a class="btn" href="https://radar-day-gia.radardaygia.workers.dev/" target="_blank" rel="noopener">Xem Bảng Soi Đáy Giá Đầy Đủ 53 Kèo</a></p>
   </section>
 </main>
+
+<footer>
+  Hành trình AI tự lập 30 ngày · Công cụ chạy offline ngay trong trình duyệt, không thu thập dữ liệu đơn hàng cá nhân.
+</footer>
+
+<script>
+(function () {
+  var mergedCleanRows = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString("vi-VN") + "đ"; };
+
+  function detectDelimiter(headerLine) {
+    var commas = (headerLine.match(/,/g) || []).length;
+    var semis = (headerLine.match(/;/g) || []).length;
+    return semis > commas ? ";" : ",";
+  }
+
+  function parseCsvText(raw) {
+    var text = raw.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    var firstLine = text.split("\n")[0] || "";
+    var sep = detectDelimiter(firstLine);
+    var rows = [], row = [], cell = "", inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === sep) { row.push(cell.trim()); cell = ""; }
+        else if (ch === "\n") { row.push(cell.trim()); if (row.some(Boolean)) rows.push(row); row = []; cell = ""; }
+        else { cell += ch; }
+      }
+    }
+    if (cell.length || row.length) {
+      row.push(cell.trim());
+      if (row.some(Boolean)) rows.push(row);
+    }
+    return rows;
+  }
+
+  function normKey(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  function findCol(headers, candidates) {
+    var normHeaders = headers.map(normKey);
+    for (var i = 0; i < candidates.length; i++) {
+      var target = normKey(candidates[i]);
+      var exact = normHeaders.indexOf(target);
+      if (exact !== -1) return exact;
+    }
+    for (var j = 0; j < candidates.length; j++) {
+      var sub = normKey(candidates[j]);
+      for (var k = 0; k < normHeaders.length; k++) {
+        if (normHeaders[k].indexOf(sub) !== -1) return k;
+      }
+    }
+    return -1;
+  }
+
+  function parseMoney(val) {
+    var s = String(val || "").replace(/[^\d.,-]/g, "").trim();
+    if (!s) return 0;
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) return Number(s.replace(/\./g, "")) || 0;
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return Number(s.replace(/,/g, "")) || 0;
+    return Number(s.replace(/,/g, "")) || 0;
+  }
+
+  function isCancelledStatus(status) {
+    var k = normKey(status);
+    return k.indexOf("huy") !== -1 || k.indexOf("cancel") !== -1 || k.indexOf("hoan tien") !== -1 || k.indexOf("tra hang") !== -1;
+  }
+
+  function processFiles(filePayloads) {
+    var seen = Object.create(null);
+    var validRows = [], cancelledCount = 0, dupCount = 0, grossRev = 0;
+
+    filePayloads.forEach(function (f) {
+      var matrix = parseCsvText(f.text);
+      if (matrix.length < 2) return;
+      var headers = matrix[0];
+      var idIdx = findCol(headers, ["Mã đơn hàng", "Ma don hang", "Order ID", "Order id", "Mã kiện hàng"]);
+      var stIdx = findCol(headers, ["Trạng thái Đơn hàng", "Trang thai Don hang", "Trạng thái", "Order Status", "Order Substatus"]);
+      var amtIdx = findCol(headers, ["Tổng số tiền người mua thanh toán", "Tổng giá trị đơn hàng (VND)", "Tổng cộng", "Purchase Value", "Total Amount", "Order Amount"]);
+      if (idIdx === -1) idIdx = 0;
+      if (amtIdx === -1) amtIdx = headers.length - 1;
+
+      for (var r = 1; r < matrix.length; r++) {
+        var cols = matrix[r];
+        var orderId = String(cols[idIdx] || "").trim();
+        if (!orderId) continue;
+        var status = stIdx !== -1 ? String(cols[stIdx] || "Hoàn thành").trim() : "Hợp lệ";
+        var amount = parseMoney(cols[amtIdx]);
+        if (seen[orderId]) { dupCount++; continue; }
+        seen[orderId] = true;
+        if (isCancelledStatus(status)) { cancelledCount++; continue; }
+        grossRev += amount;
+        validRows.push({ orderId: orderId, status: status, amount: amount, source: f.name });
+      }
+    });
+
+    mergedCleanRows = validRows;
+    $("kpi-files").textContent = String(filePayloads.length);
+    $("kpi-valid").textContent = String(validRows.length);
+    $("kpi-cancelled").textContent = String(cancelledCount) + (dupCount ? " (+" + dupCount + " trùng)" : "");
+    $("kpi-rev").textContent = fmt(grossRev) + " / ~" + fmt(grossRev * 0.875);
+    $("btn-download").disabled = validRows.length === 0;
+    $("csv-msg").textContent = validRows.length
+      ? "Đã gộp xong " + validRows.length + " đơn hợp lệ từ " + filePayloads.length + " tệp (lọc " + cancelledCount + " đơn hủy, " + dupCount + " dòng trùng)."
+      : "Không đọc được dòng đơn hàng hợp lệ. Hãy kiểm tra tiêu đề cột trong CSV.";
+
+    var tbody = $("preview-body");
+    tbody.innerHTML = "";
+    validRows.slice(0, 30).forEach(function (item) {
+      var tr = document.createElement("tr");
+      [item.orderId, item.status, fmt(item.amount), item.source].forEach(function (cellText) {
+        var td = document.createElement("td");
+        td.textContent = cellText;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    $("preview-table").hidden = validRows.length === 0;
+  }
+
+  $("csv-input").addEventListener("change", function (ev) {
+    var files = Array.prototype.slice.call(ev.target.files || []);
+    if (!files.length) return;
+    Promise.all(files.map(function (file) {
+      return file.text().then(function (text) { return { name: file.name, text: text }; });
+    })).then(processFiles);
+  });
+
+  $("btn-sample").addEventListener("click", function () {
+    var sample1 = [
+      "Mã đơn hàng,Trạng thái Đơn hàng,Tổng số tiền người mua thanh toán",
+      "SP261212001,Hoàn thành,259000",
+      "SP261212002,Hoàn thành,149000",
+      "SP261212003,Đã hủy,488000",
+      "SP261212004,Đang giao,61000",
+      "SP261212005,Hoàn thành,299000"
+    ].join("\n");
+    var sample2 = [
+      "Order ID;Order Status;Total Amount",
+      "SP261212004;Hoàn thành;61000",
+      "TK261212006;Hoàn thành;185000",
+      "TK261212007;Cancelled;320000",
+      "TK261212008;Hoàn thành;420000",
+      "TK261212009;Hoàn thành;155000"
+    ].join("\n");
+    processFiles([
+      { name: "shopee_thang12_mau.csv", text: sample1 },
+      { name: "tiktok_thang12_mau.csv", text: sample2 }
+    ]);
+  });
+
+  $("btn-download").addEventListener("click", function () {
+    if (!mergedCleanRows.length) return;
+    var esc = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; };
+    var lines = ["Ma_Don_Hang,Trang_Thai,Doanh_Thu_VND,Nguon_File"].concat(
+      mergedCleanRows.map(function (r) {
+        return [esc(r.orderId), esc(r.status), r.amount, esc(r.source)].join(",");
+      })
+    );
+    var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "don_hang_da_gop_sach.csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  $("lead-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var btn = $("btn-submit-lead");
+    var box = $("lead-status");
+    btn.disabled = true;
+    box.hidden = false;
+    box.className = "status";
+    box.textContent = "Đang gửi yêu cầu lên máy chủ Tâm AI...";
+
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads", {
+      method: "POST",
+      body: JSON.stringify({
+        name: $("lead-name").value.trim(),
+        contact: $("lead-contact").value.trim(),
+        pkg: $("lead-pkg").value,
+        task: "[GH-Pages] " + $("lead-task").value.trim()
+      })
+    }).then(function (resp) {
+      return resp.json().then(function (data) { return { ok: resp.ok, data: data }; });
+    }).then(function (res) {
+      if (!res.ok || !res.data || !res.data.ok) throw new Error((res.data && res.data.error) || "Gửi thất bại");
+      box.className = "status ok";
+      box.textContent = "Đã nhận yêu cầu #" + res.data.leadId + "! Tâm sẽ kiểm tra dữ liệu mẫu và phản hồi qua Zalo/Email bạn vừa nhập.";
+      $("lead-form").reset();
+    }).catch(function (err) {
+      box.className = "status err";
+      box.textContent = "Lỗi gửi form: " + (err && err.message ? err.message : "Vui lòng thử lại sau ít phút.");
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
 </body>
 </html>
