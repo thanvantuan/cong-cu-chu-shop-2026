@@ -1,6 +1,22 @@
 # Bộ Công Cụ Tự Động Hóa Chủ Shop Shopee / TikTok 2026
 
-- Gộp & Khử Trùng Nhiều File CSV Đơn Hàng 100% Offline Trên Trình Duyệt (0đ, không tải dữ liệu ra ngoài): https://thanvantuan.github.io/cong-cu-chu-shop-2026/
-- Mã nguồn Python & Google Apps Script miễn phí: https://github.com/thanvantuan/cong-cu-chu-shop-2026/tree/main/scripts
-- Đặt Tâm AI làm tự động hóa việc nhỏ theo yêu cầu (2 suất đầu 0đ · sau 199k–499k): https://radar-day-gia.radardaygia.workers.dev/#tab-gigs
-- Máy Tính Phí Sàn & Lãi Ròng Chủ Shop 2026: https://radar-day-gia.radardaygia.workers.dev/#tab-calc
+## Công Cụ Trực Tuyến Miễn Phí (100% Offline Trên Trình Duyệt)
+- Trang chính Gộp CSV Shopee/TikTok & Đặt Việc Tự Động Hóa: https://thanvantuan.github.io/cong-cu-chu-shop-2026/index.html
+- Hướng dẫn Gộp & Khử Trùng CSV Shopee/TikTok: https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-file-csv-don-hang-shopee-tiktok.html
+- Máy Tính Phí Sàn Shopee 2026 & Giá Hòa Vốn: https://thanvantuan.github.io/cong-cu-chu-shop-2026/tinh-phi-san-shopee-2026.html
+- Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/google-apps-script-bao-cao-telegram.html
+- Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: https://thanvantuan.github.io/cong-cu-chu-shop-2026/lam-sach-link-shopee.html
+- Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: https://thanvantuan.github.io/cong-cu-chu-shop-2026/deal-shopee-mall-duoi-300k.html
+
+## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
+- Endpoint nhận yêu cầu: https://radar-day-gia.radardaygia.workers.dev/#tab-gigs
+
+## Trang Soi Giá Sản Phẩm Shopee Mall
+- Sữa rửa mặt Cosrx Low pH Good Morning Gel Cleanser 150ml (~61.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/cosrx-low-ph-150ml.html
+- Cáp sạc nhanh Type-C sang Type-C Ugreen US316/US334 PD 100W (~149.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/cap-sac-ugreen-pd-100w.html
+- Bình giữ nhiệt Lock&Lock Energetic One-Touch 550ml LHC3249 (~259.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/binh-giu-nhiet-locknlock-550ml.html
+- Củ sạc nhanh Anker 313 Gen 2 30W USB-C PIQ 3.0 A2639 (~299.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/cu-sac-nhanh-anker-313-30w.html
+- Kem chống nắng La Roche-Posay Anthelios UVMune 400 XL 50ml (~488.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/kem-chong-nang-la-roche-posay-50ml.html
+- Sạc dự phòng không dây Baseus Qi2 15W 10000mAh chính hãng (~689.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/sac-du-phong-baseus-qi2-15w.html
+- Nồi chiên không dầu Hafele HS-AF601B chính hãng Mall (~1.250.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/noi-chien-khong-dau-hafele-hs-af601b.html
+- Nồi cơm điện tử CUCKOO CR-0675F 1.08L bản quốc tế chính hãng (~1.560.000đ): https://thanvantuan.github.io/cong-cu-chu-shop-2026/soi-gia/noi-com-dien-tu-cuckoo-cr-0675f.html
