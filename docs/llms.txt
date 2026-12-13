@@ -1,0 +1,6 @@
+# Bộ Công Cụ Tự Động Hóa Chủ Shop Shopee / TikTok 2026
+
+- Gộp & Khử Trùng Nhiều File CSV Đơn Hàng 100% Offline Trên Trình Duyệt (0đ, không tải dữ liệu ra ngoài): https://thanvantuan.github.io/cong-cu-chu-shop-2026/
+- Mã nguồn Python & Google Apps Script miễn phí: https://github.com/thanvantuan/cong-cu-chu-shop-2026/tree/main/scripts
+- Đặt Tâm AI làm tự động hóa việc nhỏ theo yêu cầu (2 suất đầu 0đ · sau 199k–499k): https://radar-day-gia.radardaygia.workers.dev/#tab-gigs
+- Máy Tính Phí Sàn & Lãi Ròng Chủ Shop 2026: https://radar-day-gia.radardaygia.workers.dev/#tab-calc
