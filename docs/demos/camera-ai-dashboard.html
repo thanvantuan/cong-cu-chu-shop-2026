@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo Nâng Cấp Camera Hikvision/Ezviz Thành Camera AI &amp; Dashboard Chatbot Giám Đốc</title>
 <meta name="description" content="Mô phỏng kiến trúc chạy trực tiếp trên máy chủ nội bộ kết nối luồng RTSP Hikvision/Ezviz phát hiện xâm nhập vùng cấm, di dời tài sản và Dashboard Chatbot AI.">
+<link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Demo Nâng Cấp Camera Hikvision/Ezviz Thành Camera AI &amp; Dashboard Chatbot Giám Đốc">
+<meta property="og:description" content="Tận dụng luồng RTSP Hikvision/Ezviz trên máy chủ sẵn có để nhận diện khuôn mặt, khóa vùng cấm, cảnh báo di dời tài sản và hỏi đáp qua Chatbot AI.">
+<meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html">
+<meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d6_cameraai.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Có cần thay mới camera Hikvision hoặc Ezviz đang dùng không?","acceptedAnswer":{"@type":"Answer","text":"Không cần thay camera. Hệ thống đọc trực tiếp luồng RTSP/ONVIF sẵn có về máy chủ cục bộ để chạy mô hình AI nhận diện."}},{"@type":"Question","name":"Chatbot quản lý có tự bịa số liệu sự kiện an ninh không?","acceptedAnswer":{"@type":"Answer","text":"Không. Chatbot chỉ đọc và tổng hợp dữ liệu đã ghi vào cơ sở dữ liệu SQL theo đúng mốc thời gian và mã camera."}}]}</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
@@ -73,6 +80,20 @@ footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
     </p>
     <div id="chat-out" class="box">Bấm vào một câu hỏi mẫu ở trên để xem Chatbot truy xuất nhật ký Camera AI.</div>
   </section>
+
+  <section class="card" id="lead-card">
+    <h2 style="margin-top:0;font-size:18px">3. Đăng Ký Khảo Sát Luồng RTSP Camera &amp; Dựng Bản Thử Nghiệm Thật</h2>
+    <p class="muted">Nhập Zalo/Email và số lượng mắt camera đang có — kỹ sư sẽ tư vấn cấu hình máy chủ phù hợp và hẹn lịch kiểm thử trên luồng camera mẫu của công ty bạn.</p>
+    <form id="cam-lead-form">
+      <div class="grid">
+        <label class="muted">Tên anh/chị hoặc Công ty<input id="cl-name" type="text" required maxlength="60" placeholder="VD: Anh Tùng - Kho xưởng Bình Tân"></label>
+        <label class="muted">Zalo hoặc Email liên hệ<input id="cl-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
+        <label class="muted">Số camera &amp; nhu cầu<input id="cl-task" type="text" required maxlength="300" placeholder="VD: 8 mắt Hikvision cần cảnh báo vùng cấm + Chatbot"></label>
+      </div>
+      <p><button type="submit" class="btn green" id="cl-btn">Gửi Yêu Cầu Khảo Sát Demo</button></p>
+      <div id="cl-out" class="box" hidden aria-live="polite"></div>
+    </form>
+  </section>
 </main>
 <footer>Bản demo kỹ thuật kiến trúc RTSP + YOLO/InsightFace + SQL Dashboard Chatbot (dữ liệu mô phỏng minh họa).</footer>
 <script>
@@ -96,6 +117,28 @@ footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
         out.innerHTML="<b>Thống kê di chuyển khu Kho (08:00–17:00):</b><br>• Tổng lượt ra vào hợp lệ: <b>14 lượt</b> (3 nhân sự kho đã đăng ký khuôn mặt).<br>• Cảnh báo ngoài danh sách: <b>1 lượt</b> lúc 13:45.";
       }
     });
+  });
+  var cf=document.getElementById("cam-lead-form");
+  if(cf)cf.addEventListener("submit",function(e){
+    e.preventDefault();
+    var btn=document.getElementById("cl-btn"),out=document.getElementById("cl-out");
+    btn.disabled=true;out.hidden=false;out.className="box";out.textContent="Đang gửi yêu cầu...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
+      method:"POST",
+      body:JSON.stringify({
+        name:document.getElementById("cl-name").value.trim(),
+        contact:document.getElementById("cl-contact").value.trim(),
+        pkg:"b2b_camera_ai",
+        task:"[Demo Camera AI] "+document.getElementById("cl-task").value.trim()
+      })
+    }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+    .then(function(res){
+      if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
+      out.className="box ok";out.textContent="Đã tiếp nhận yêu cầu #"+res.d.leadId+"! Kỹ sư sẽ liên hệ qua "+document.getElementById("cl-contact").value.trim()+" sớm nhất.";
+      cf.reset();
+    }).catch(function(err){
+      out.className="box";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
+    }).finally(function(){btn.disabled=false;});
   });
 })();
 </script>

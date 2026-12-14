@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo Phần Mềm Trung Gian KiotViet Đa Chi Nhánh &amp; Trợ Lý AI Quản Trị</title>
 <meta name="description" content="Bản chạy thử kiến trúc Middleware đồng bộ dữ liệu KiotViet Public API & Webhook theo thời gian thực cho doanh nghiệp mở rộng nhiều chi nhánh.">
+<link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Demo Phần Mềm Trung Gian KiotViet Đa Chi Nhánh &amp; Trợ Lý AI Quản Trị">
+<meta property="og:description" content="Bản chạy thử kiến trúc Middleware đồng bộ dữ liệu KiotViet Public API &amp; Webhook theo thời gian thực cho doanh nghiệp mở rộng nhiều chi nhánh.">
+<meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html">
+<meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d6_kiotviet.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Phần mềm trung gian có làm chậm máy bán hàng POS KiotViet tại quầy không?","acceptedAnswer":{"@type":"Answer","text":"Không. Hệ thống đọc qua KiotViet Public API (OAuth2) và nhận sự kiện Webhook theo lô, tách tải hoàn toàn khỏi phần mềm bán hàng tại quầy."}},{"@type":"Question","name":"Có thể thêm module báo cáo Telegram hoặc công nợ sau này không?","acceptedAnswer":{"@type":"Answer","text":"Có. Dữ liệu được chuẩn hóa trong SQL nên có thể cắm thêm module báo cáo Telegram, đối soát công nợ hoặc dự báo nhập hàng theo từng giai đoạn."}}]}</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
@@ -100,6 +107,20 @@ footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
       <div class="kpi"><b>Module 3 · Dự Báo Nhập Hàng Theo Tốc Độ Bán</b><p class="muted">Ưu tiên cân kho nội bộ trước khi sinh phiếu đặt mua NCC mới.</p><span class="badge">Sẵn sàng</span></div>
     </div>
   </section>
+
+  <section class="card" id="lead-card">
+    <h2 style="margin-top:0;font-size:18px">5. Đăng Ký Kết Nối Thử Trên Gian Hàng KiotViet Thật Của Bạn</h2>
+    <p class="muted">Để lại Zalo/Email và số lượng chi nhánh — kỹ sư sẽ trao đổi trực tiếp kiến trúc đồng bộ và chạy thử theo số liệu mẫu của bên bạn trước khi triển khai chính thức.</p>
+    <form id="b2b-lead-form">
+      <div class="grid">
+        <label class="muted">Tên anh/chị hoặc Công ty<input id="bl-name" type="text" required maxlength="60" placeholder="VD: Anh Minh - Chuỗi 3 chi nhánh"></label>
+        <label class="muted">Zalo hoặc Email liên hệ<input id="bl-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
+        <label class="muted">Nhu cầu ưu tiên<input id="bl-task" type="text" required maxlength="300" placeholder="VD: Đồng bộ tồn kho &amp; doanh thu 3 chi nhánh KiotViet"></label>
+      </div>
+      <p><button type="submit" class="btn" id="bl-btn">Gửi Yêu Cầu Chạy Thử Thực Tế</button></p>
+      <div id="bl-out" class="box" hidden aria-live="polite"></div>
+    </form>
+  </section>
 </main>
 <footer>
   Bản demo kỹ thuật độc lập (dữ liệu mô phỏng minh họa kiến trúc tích hợp KiotViet API) · Mã nguồn Node.js / SQLite hoặc PostgreSQL · Bảo mật khóa OAuth2 phía máy chủ.
@@ -162,6 +183,28 @@ footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
         box.innerHTML="<b>Cảnh báo lệch tồn kho &amp; bán âm:</b><br>• Phát hiện <b>4 mã tại CN #3</b> và <b>2 mã tại CN #2</b> đang có chênh lệch giữa số xuất thực tế và phiếu nhập chưa duyệt.<br>• Gợi ý: khóa quyền bán âm trên các mã chủ lực hoặc kích hoạt cảnh báo ngay qua Telegram Webhook.";
       }
     });
+  });
+  var bf=document.getElementById("b2b-lead-form");
+  if(bf)bf.addEventListener("submit",function(e){
+    e.preventDefault();
+    var btn=document.getElementById("bl-btn"),out=document.getElementById("bl-out");
+    btn.disabled=true;out.hidden=false;out.className="box";out.textContent="Đang gửi yêu cầu...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
+      method:"POST",
+      body:JSON.stringify({
+        name:document.getElementById("bl-name").value.trim(),
+        contact:document.getElementById("bl-contact").value.trim(),
+        pkg:"b2b_kiotviet_hub",
+        task:"[Demo KiotViet Hub] "+document.getElementById("bl-task").value.trim()
+      })
+    }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+    .then(function(res){
+      if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
+      out.className="box ok";out.textContent="Đã tiếp nhận yêu cầu #"+res.d.leadId+"! Kỹ sư sẽ liên hệ qua "+document.getElementById("bl-contact").value.trim()+" sớm nhất.";
+      bf.reset();
+    }).catch(function(err){
+      out.className="box";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
+    }).finally(function(){btn.disabled=false;});
   });
 })();
 </script>
