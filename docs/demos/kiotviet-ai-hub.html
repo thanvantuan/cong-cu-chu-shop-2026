@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Phần Mềm Trung Gian KiotViet Đa Chi Nhánh &amp; Trợ Lý AI Quản Trị</title>
+<meta name="description" content="Bản chạy thử kiến trúc Middleware đồng bộ dữ liệu KiotViet Public API & Webhook theo thời gian thực cho doanh nghiệp mở rộng nhiều chi nhánh.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px}
+header{background:#0F172A;color:#F8FAFC;border-bottom:4px solid #059669;padding:18px 0}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:#CBD5E1;font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#10B981;color:#0F172A;margin-right:6px}
+.badge.warn{background:#FEF3C7;color:#92400E}
+.badge.bad{background:#FEE2E2;color:#991B1B}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px;margin:14px 0}
+.kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:14px}
+.kpi .val{font-size:22px;font-weight:800;margin-top:4px;color:#0F172A}
+.muted{color:#475569;font-size:13px}
+.btn{display:inline-block;padding:9px 14px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#059669;color:#FFFFFF;margin:4px 6px 4px 0;text-decoration:none}
+.btn.navy{background:#1D4ED8}
+.btn.slate{background:#334155}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid #E2E8F0;text-align:left}
+th{background:#F1F5F9;font-size:12px;text-transform:uppercase;color:#334155}
+.box{background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;padding:12px;margin-top:10px}
+.box.ok{background:#ECFDF5;border-color:#10B981;color:#065F46}
+code{background:#E2E8F0;padding:1px 5px;border-radius:4px;font-size:13px}
+input,select{font:inherit;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;width:100%;margin-top:4px}
+footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">DEMO KIẾN TRÚC MIDDLEWARE KIOTVIET</span>
+    <span class="badge warn" id="sync-state">Trạng thái: Chờ đồng bộ mẫu</span>
+    <h1>Hệ Thống Trung Gian Đồng Bộ KiotViet Đa Chi Nhánh &amp; Trợ Lý AI Quản Trị</h1>
+    <p>Lấy dữ liệu qua KiotViet Public API (OAuth2 + Webhook) — Tách tải khỏi quầy thu ngân POS, tự phát hiện lệch tồn/hàng ứ và cắm thêm module linh hoạt.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">1. Luồng Kết Nối KiotViet Public API &amp; Đồng Bộ Đa Chi Nhánh</h2>
+    <div class="grid">
+      <label class="muted">Retailer (Gian hàng KiotViet)<input id="f-retailer" type="text" value="minhduong_retail_demo"></label>
+      <label class="muted">Chu kỳ đồng bộ Webhook + Delta Sync<select id="f-mode">
+        <option value="realtime">Webhook tức thì (Invoice / StockUpdate) + Quét bù 15 phút</option>
+        <option value="batch">Quét theo lô mỗi 30 phút (giảm tải API quota)</option>
+      </select></label>
+      <label class="muted">Ngưỡng cảnh báo tồn đọng (ngày)<input id="f-days" type="number" value="45" min="15"></label>
+    </div>
+    <p>
+      <button type="button" class="btn" id="btn-sync">Chạy Đồng Bộ Dữ Liệu Mẫu 3 Chi Nhánh</button>
+      <button type="button" class="btn slate" id="btn-toggle-mod">Mô Phỏng Cắm Module Mở Rộng</button>
+    </p>
+    <div id="sync-log" class="box muted">Bấm <b>Chạy Đồng Bộ Dữ Liệu Mẫu 3 Chi Nhánh</b> để mô phỏng luồng kéo <code>/branches</code>, <code>/invoices</code>, <code>/products</code> và tính chỉ số điều hành.</div>
+  </section>
+
+  <section class="grid" id="kpi-row">
+    <div class="kpi"><div class="muted">Tổng doanh thu 30 ngày</div><div class="val" id="k-rev">--</div></div>
+    <div class="kpi"><div class="muted">Biên lợi nhuận gộp TB</div><div class="val" id="k-margin">--</div></div>
+    <div class="kpi"><div class="muted">Vốn nằm ở tồn kho &gt; 45 ngày</div><div class="val" id="k-dead">--</div></div>
+    <div class="kpi"><div class="muted">Cảnh báo điều chuyển nội bộ</div><div class="val" id="k-trans">--</div></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">2. Bảng Điều Hành Chi Nhánh &amp; Đề Xuất Điều Chuyển Trước Khi Nhập Mới</h2>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Chi nhánh</th><th>Doanh thu 30N</th><th>Biên gộp</th><th>Tồn kho &gt; 45N</th><th>Lệch âm / cảnh báo</th><th>Hành động gợi ý</th></tr>
+        </thead>
+        <tbody id="branch-tbody">
+          <tr><td colspan="6" class="muted">Chưa nạp dữ liệu. Bấm nút đồng bộ ở trên để xem mô phỏng.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">3. Trợ Lý AI Hỏi Đáp Số Liệu Quản Trị (Không Ảo Giác — Đọc Từ Kho Dữ Liệu Đã Chuẩn Hóa)</h2>
+    <p class="muted">Dữ liệu được tổng hợp qua SQL trước khi đưa vào mô hình ngôn ngữ (LLM), đảm bảo con số VNĐ và mã SKU chính xác 100%.</p>
+    <p>
+      <button type="button" class="btn navy ai-q" data-q="margin">Chi nhánh nào đang tụt biên lợi nhuận?</button>
+      <button type="button" class="btn navy ai-q" data-q="transfer">Danh sách mã hàng cần điều chuyển sang Chi nhánh #3</button>
+      <button type="button" class="btn navy ai-q" data-q="alert">Cảnh báo lệch tồn kho &amp; bán âm</button>
+    </p>
+    <div id="ai-answer" class="box">Chọn một câu hỏi quản trị bên trên sau khi chạy đồng bộ để xem báo cáo phân tích tức thì.</div>
+  </section>
+
+  <section class="card" id="mod-card">
+    <h2 style="margin-top:0;font-size:18px">4. Kiến Trúc Cắm Thêm Module Lẻ (Plug-in Adapter Architecture)</h2>
+    <div class="grid" id="mod-grid">
+      <div class="kpi"><b>Module 1 · Báo Cáo Telegram Sáng/Tối</b><p class="muted">Tự chốt doanh thu theo chi nhánh lúc 21:00, cảnh báo hóa đơn hủy/chiết khấu bất thường.</p><span class="badge">Sẵn sàng</span></div>
+      <div class="kpi"><b>Module 2 · Đối Soát Công Nợ &amp; Chốt Ca</b><p class="muted">Khớp tiền mặt, chuyển khoản QR và công nợ nhà cung cấp giữa các cơ sở.</p><span class="badge">Sẵn sàng</span></div>
+      <div class="kpi"><b>Module 3 · Dự Báo Nhập Hàng Theo Tốc Độ Bán</b><p class="muted">Ưu tiên cân kho nội bộ trước khi sinh phiếu đặt mua NCC mới.</p><span class="badge">Sẵn sàng</span></div>
+    </div>
+  </section>
+</main>
+<footer>
+  Bản demo kỹ thuật độc lập (dữ liệu mô phỏng minh họa kiến trúc tích hợp KiotViet API) · Mã nguồn Node.js / SQLite hoặc PostgreSQL · Bảo mật khóa OAuth2 phía máy chủ.
+</footer>
+<script>
+(function(){
+  var branches=[
+    {id:"CN-01",name:"CN #1 · Trụ sở chính (Trung tâm)",rev:485000000,marginPct:28.4,deadStock:62000000,negSkus:0,note:"Giữ chuẩn tồn kho hạt nhân, thừa nhóm hàng Mùa Vụ A."},
+    {id:"CN-02",name:"CN #2 · Khu dân cư mới",rev:312000000,marginPct:21.2,deadStock:41000000,negSkus:2,note:"Chiết khấu tay ngoài khung tăng 4,1% làm tụt biên gộp."},
+    {id:"CN-03",name:"CN #3 · Chi nhánh mới mở (Tháng 2)",rev:174000000,marginPct:26.9,deadStock:9000000,negSkus:4,note:"Thiếu 18 mã bán chạy đang nằm dư tại CN #1."}
+  ];
+  var transfers=[
+    {sku:"SP-1042",name:"Bộ phụ kiện gia đình 6 món",from:"CN #1 (Tồn 46 bộ, bán 3/tháng)",to:"CN #3 (Còn 1 bộ, cháy hàng)",qty:20,saveVnd:14500000},
+    {sku:"SP-2088",name:"Máy hút ẩm mini gia dụng",from:"CN #2 (Tồn 24 chiếc, đọng 52 ngày)",to:"CN #3 (Đang âm 2 đơn đặt trước)",qty:12,saveVnd:19200000},
+    {sku:"SP-3015",name:"Bình lọc nước 2.5L",from:"CN #1 (Tồn 31 chiếc)",to:"CN #3 (Còn 2 chiếc)",qty:15,saveVnd:8400000}
+  ];
+  var synced=false;
+  function fmt(n){return Math.round(n).toLocaleString("vi-VN")+"đ";}
+  function runSync(){
+    synced=true;
+    var retailer=document.getElementById("f-retailer").value.trim()||"demo";
+    var state=document.getElementById("sync-state");
+    state.className="badge";state.textContent="Đã đồng bộ 3 chi nhánh (API 200 OK)";
+    document.getElementById("sync-log").className="box ok";
+    document.getElementById("sync-log").innerHTML="<b>Đồng bộ thành công từ gian hàng <code>"+retailer.replace(/</g,"&lt;")+"</code>:</b> kéo <code>3</code> chi nhánh, <code>1.428</code> hóa đơn và <code>640</code> mã hàng trong <b>420 ms</b> (không ảnh hưởng tốc độ POS thu ngân).";
+    var totRev=branches.reduce(function(a,b){return a+b.rev;},0);
+    var avgMargin=(branches.reduce(function(a,b){return a+b.marginPct;},0)/branches.length).toFixed(1);
+    var totDead=branches.reduce(function(a,b){return a+b.deadStock;},0);
+    var saveSum=transfers.reduce(function(a,t){return a+t.saveVnd;},0);
+    document.getElementById("k-rev").textContent=fmt(totRev);
+    document.getElementById("k-margin").textContent=avgMargin+"%";
+    document.getElementById("k-dead").textContent=fmt(totDead);
+    document.getElementById("k-trans").textContent=transfers.length+" mã (tiết kiệm "+fmt(saveSum)+")";
+    document.getElementById("branch-tbody").innerHTML=branches.map(function(b){
+      var cls=b.marginPct<23?"badge warn":"badge";
+      var neg=b.negSkus>0?"<span class='badge bad'>"+b.negSkus+" mã lệch/âm</span>":"<span class='badge'>Khớp 100%</span>";
+      return "<tr><td><b>"+b.name+"</b></td><td>"+fmt(b.rev)+"</td><td><span class='"+cls+"'>"+b.marginPct+"%</span></td><td>"+fmt(b.deadStock)+"</td><td>"+neg+"</td><td class='muted'>"+b.note+"</td></tr>";
+    }).join("");
+  }
+  document.getElementById("btn-sync").addEventListener("click",runSync);
+  document.getElementById("btn-toggle-mod").addEventListener("click",function(){
+    var g=document.getElementById("mod-grid");
+    if(g.querySelector("[data-extra='1']"))return;
+    var el=document.createElement("div");
+    el.className="kpi";el.setAttribute("data-extra","1");
+    el.innerHTML="<b>Module 4 · Tự Động Hóa KPI Nhân Viên Bán Hàng</b><p class='muted'>Vừa cắm thêm không cần sửa lõi POS: tính thưởng theo doanh số thực thu sau hoàn hàng.</p><span class='badge'>Mới kích hoạt</span>";
+    g.appendChild(el);
+  });
+  document.querySelectorAll(".ai-q").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      if(!synced)runSync();
+      var q=btn.getAttribute("data-q");
+      var box=document.getElementById("ai-answer");
+      box.className="box ok";
+      if(q==="margin"){
+        box.innerHTML="<b>Phân tích biên lợi nhuận (30 ngày):</b><br>• <b>CN #2 (Khu dân cư mới)</b> tụt xuống <b>21,2%</b> (thấp hơn CN #1 tới 7,2 điểm %).<br>• Nguyên nhân trích từ bảng <code>invoices</code>: có 34 hóa đơn chiết khấu tay vượt 8% và bán nhóm hàng biên thấp chiếm 58% doanh số tuần qua.<br>• Đề xuất: bật cảnh báo Telegram khi đơn chiết khấu tay &gt; 5%.";
+      }else if(q==="transfer"){
+        box.innerHTML="<b>Đề xuất điều chuyển sang CN #3 (thay vì nhập mới từ NCC):</b><br>"+transfers.map(function(t){return "• <code>"+t.sku+"</code> "+t.name+": chuyển <b>"+t.qty+"</b> từ "+t.from+" → "+t.to+" (giảm nhập mới <b>"+fmt(t.saveVnd)+"</b>).";}).join("<br>");
+      }else{
+        box.innerHTML="<b>Cảnh báo lệch tồn kho &amp; bán âm:</b><br>• Phát hiện <b>4 mã tại CN #3</b> và <b>2 mã tại CN #2</b> đang có chênh lệch giữa số xuất thực tế và phiếu nhập chưa duyệt.<br>• Gợi ý: khóa quyền bán âm trên các mã chủ lực hoặc kích hoạt cảnh báo ngay qua Telegram Webhook.";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
