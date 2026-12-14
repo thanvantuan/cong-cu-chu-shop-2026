@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Nâng Cấp Camera Hikvision/Ezviz Thành Camera AI &amp; Dashboard Chatbot Giám Đốc</title>
+<meta name="description" content="Mô phỏng kiến trúc chạy trực tiếp trên máy chủ nội bộ kết nối luồng RTSP Hikvision/Ezviz phát hiện xâm nhập vùng cấm, di dời tài sản và Dashboard Chatbot AI.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px}
+header{background:#0F172A;color:#F8FAFC;border-bottom:4px solid #0284C7;padding:18px 0}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;color:#CBD5E1;font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#38BDF8;color:#0F172A;margin-right:6px}
+.badge.ok{background:#10B981;color:#0F172A}
+.badge.bad{background:#FEE2E2;color:#991B1B}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:16px;margin:14px 0}
+.kpi{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:14px}
+.kpi .val{font-size:22px;font-weight:800;margin-top:4px}
+.muted{color:#475569;font-size:13px}
+.btn{display:inline-block;padding:9px 14px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#0284C7;color:#FFFFFF;margin:4px 6px 4px 0}
+.btn.green{background:#059669}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid #E2E8F0;text-align:left}
+th{background:#F1F5F9;font-size:12px;text-transform:uppercase;color:#334155}
+.box{background:#F1F5F9;border:1px solid #CBD5E1;border-radius:8px;padding:12px;margin-top:10px}
+.box.ok{background:#ECFDF5;border-color:#10B981;color:#065F46}
+code{background:#E2E8F0;padding:1px 5px;border-radius:4px;font-size:13px}
+footer{padding:14px 16px 28px;text-align:center;color:#64748B;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="badge">DEMO KIẾN TRÚC RTSP CAMERA AI</span>
+    <span class="badge ok">HIKVISION / EZVIZ ON-PREMISE</span>
+    <h1>Biến Camera Thường Thành Camera AI &amp; Dashboard Chatbot Quản Lý</h1>
+    <p>Tận dụng luồng RTSP/ONVIF trên máy chủ sẵn có — Nhận diện khuôn mặt/người, khóa vùng cấm, cảnh báo di dời tài sản và trả lời Chatbot quản lý theo dữ liệu sự kiện thật.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="grid">
+    <div class="kpi"><div class="muted">Luồng RTSP đang giám sát</div><div class="val">8 / 8 Kênh</div></div>
+    <div class="kpi"><div class="muted">Vào khu vực cấm hôm nay</div><div class="val" style="color:#B91C1C">2 Cảnh báo</div></div>
+    <div class="kpi"><div class="muted">Cảnh báo di dời tài sản</div><div class="val" style="color:#D97706">1 Sự kiện</div></div>
+    <div class="kpi"><div class="muted">Tỉ lệ nhận diện khuôn mặt chấm công</div><div class="val" style="color:#059669">96,4%</div></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">1. Nhật Ký Sự Kiện AI Tách Từ Luồng RTSP Hikvision / Ezviz</h2>
+    <p><button type="button" class="btn green" id="btn-sim">Mô Phỏng Ghi Nhận Sự Kiện Mới (Vùng Cấm / Tài Sản)</button></p>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Thời gian</th><th>Camera (RTSP)</th><th>Loại phân tích AI</th><th>Chi tiết nhận diện</th><th>Mức độ</th></tr></thead>
+        <tbody id="ev-body">
+          <tr><td>08:12:04</td><td><code>CAM-01 · Cổng chính</code></td><td>Face Recognition</td><td>Nhân sự Nguyễn Văn A check-in (độ khớp 0.94)</td><td><span class="badge ok">Hợp lệ</span></td></tr>
+          <tr><td>13:45:19</td><td><code>CAM-04 · Kho thiết bị</code></td><td>Zone Intrusion (Vùng cấm)</td><td>Phát hiện 1 người vào kho ngoài khung giờ trực</td><td><span class="badge bad">Cảnh báo đỏ</span></td></tr>
+          <tr><td>16:08:52</td><td><code>CAM-06 · Bãi máy CNC</code></td><td>Object Lock (Khóa vật thể)</td><td>Xe đẩy dụng cụ #03 rời khỏi vùng neo 14 giây</td><td><span class="badge bad">Di dời tài sản</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">2. Chatbot AI Truy Vấn Thống Kê An Ninh Cho Ban Giám Đốc</h2>
+    <p class="muted">Chatbot truy vấn trực tiếp từ bảng sự kiện SQLite/PostgreSQL do Camera AI ghi lại, trả kèm mốc thời gian &amp; mã camera chính xác:</p>
+    <p>
+      <button type="button" class="btn chat-btn" data-k="zone">Hôm nay có ai vào khu vực cấm không?</button>
+      <button type="button" class="btn chat-btn" data-k="asset">Kiểm tra cảnh báo di dời tài sản?</button>
+      <button type="button" class="btn chat-btn" data-k="staff">Tổng hợp giờ đi lại khu kho hôm nay</button>
+    </p>
+    <div id="chat-out" class="box">Bấm vào một câu hỏi mẫu ở trên để xem Chatbot truy xuất nhật ký Camera AI.</div>
+  </section>
+</main>
+<footer>Bản demo kỹ thuật kiến trúc RTSP + YOLO/InsightFace + SQL Dashboard Chatbot (dữ liệu mô phỏng minh họa).</footer>
+<script>
+(function(){
+  document.getElementById("btn-sim").addEventListener("click",function(){
+    var tb=document.getElementById("ev-body");
+    var tr=document.createElement("tr");
+    var now=new Date().toTimeString().slice(0,8);
+    tr.innerHTML="<td>"+now+"</td><td><code>CAM-05 · Phòng Server</code></td><td>Zone Intrusion</td><td>Phát hiện người tiếp cận tủ rack ngoài giờ hành chính</td><td><span class='badge bad'>Mới phát hiện</span></td>";
+    tb.insertBefore(tr,tb.firstChild);
+  });
+  document.querySelectorAll(".chat-btn").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-k"),out=document.getElementById("chat-out");
+      out.className="box ok";
+      if(k==="zone"){
+        out.innerHTML="<b>Trả lời từ CSDL Camera AI:</b><br>Hôm nay có <b>1 lần xâm nhập Kho thiết bị</b> lúc <code>13:45:19</code> trên <code>CAM-04</code> (chưa có phiếu xuất kho khớp giờ). Ảnh cắt khung hình đã gửi về nhóm Telegram Quản lý.";
+      }else if(k==="asset"){
+        out.innerHTML="<b>Trả lời từ bộ Khóa Vật Thể (Object Lock):</b><br><code>CAM-06 · Bãi máy CNC</code> phát hiện xe đẩy dụng cụ #03 di chuyển khỏi vùng neo lúc <code>16:08:52</code>, độ trễ cảnh báo 1,2 giây.";
+      }else{
+        out.innerHTML="<b>Thống kê di chuyển khu Kho (08:00–17:00):</b><br>• Tổng lượt ra vào hợp lệ: <b>14 lượt</b> (3 nhân sự kho đã đăng ký khuôn mặt).<br>• Cảnh báo ngoài danh sách: <b>1 lượt</b> lúc 13:45.";
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
