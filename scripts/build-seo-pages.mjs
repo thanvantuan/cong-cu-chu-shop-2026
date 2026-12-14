@@ -266,6 +266,7 @@ const ALL_URLS = [
   `${BASE_URL}/google-apps-script-bao-cao-telegram.html`,
   `${BASE_URL}/lam-sach-link-shopee.html`,
   `${BASE_URL}/deal-shopee-mall-duoi-300k.html`,
+  `${BASE_URL}/kiem-tra-seo-ai-website.html`,
   ...PRODUCTS.map((p) => `${BASE_URL}/soi-gia/${p.slug}`),
 ];
 
@@ -494,6 +495,55 @@ ${LEAD_FORM_JS}`,
       ],
     })
   );
+
+  // 6. kiem-tra-seo-ai-website.html (Phuong an 2: Micro-SaaS 99k/299k VietQR T+0)
+  writeFileEnsure(
+    path.join(DOCS, "kiem-tra-seo-ai-website.html"),
+    layout({
+      canonicalPath: "kiem-tra-seo-ai-website.html",
+      title: "Kiểm Tra SEO Kỹ Thuật & Khả Năng Hiển Thị AI Search (Google / ChatGPT / Perplexity) — Miễn Phí",
+      description: "Quét nhanh 10 tiêu chí SEO & AI Search cho website công khai (HTTPS, Title, Meta, H1, Schema JSON-LD, robots.txt, sitemap.xml, llms.txt) và tạo bộ tệp vá chuẩn chỉ từ 99k.",
+      h1: "Khám SEO Kỹ Thuật & Độ Sẵn Sàng Cho AI Search (3 Giây · 0đ)",
+      subtitle: "Kiểm tra trực tiếp website của bạn có đang bị Google, ChatGPT Search hay Perplexity bỏ sót vì thiếu llms.txt, Schema JSON-LD hay lỗi robots.txt không.",
+      bodyHtml: `<section class="card">
+  <h2>1. Nhập Tên Miền Website Cần Kiểm Tra (Miễn Phí)</h2>
+  <form id="pub-audit-form">
+    <div class="grid">
+      <input id="pub-audit-url" type="text" required placeholder="VD: tenmiencuaban.vn" aria-label="Tên miền website">
+      <div><button type="submit" class="btn green" id="pub-audit-btn">Chạy Kiểm Tra 10 Tiêu Chí</button></div>
+    </div>
+  </form>
+  <div id="pub-audit-out" class="status" style="margin-top:12px">Nhập tên miền công khai (VD: <code>example.com</code>) rồi bấm nút để chấm điểm /100 và xem trước file vá mẫu.</div>
+</section>`,
+      faqItems: [
+        { q: "Tệp /llms.txt dùng để làm gì trong SEO 2026?", a: "llms.txt là chuẩn mục lục Markdown giúp ChatGPT Search, Perplexity và Claude đọc chính xác trang chủ, dịch vụ và giá của doanh nghiệp mà không bị lẫn rác giao diện." },
+        { q: "Gói bộ tệp vá 99.000đ gồm những gì?", a: "Gồm 4 tệp cấu hình tạo riêng theo đúng tên miền và ngành nghề của bạn (robots.txt mở khóa AI bot, llms.txt chuẩn GEO, sitemap.xml và Schema.org JSON-LD) kèm hướng dẫn dán trong 5 phút." },
+      ],
+      extraScript: `(function(){
+  var af=document.getElementById("pub-audit-form");if(!af)return;
+  af.addEventListener("submit",function(e){
+    e.preventDefault();
+    var out=document.getElementById("pub-audit-out"),btn=document.getElementById("pub-audit-btn");
+    var urlVal=document.getElementById("pub-audit-url").value.trim();
+    btn.disabled=true;out.className="status";out.textContent="Đang kiểm tra 10 tiêu chí của "+urlVal+"...";
+    fetch("${WORKER_URL}/api/site-audit?url="+encodeURIComponent(urlVal)).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){out.className="status err";out.textContent=d.error||"Không kiểm tra được tên miền này.";return;}
+      var list=d.checks.map(function(c){return "<div>"+(c.pass?"✅ ":"❌ ")+"<b>"+c.label.replace(/</g,"&lt;")+"</b>: <span class='muted'>"+c.detail.replace(/</g,"&lt;")+"</span></div>";}).join("");
+      var slug=d.hostname.replace(/[^a-zA-Z0-9.-]/g,"").slice(0,18)||"WEB";
+      var memo="TAMSEO "+slug;
+      var qr="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=99000&addInfo="+encodeURIComponent(memo)+"&accountName="+encodeURIComponent("CTY CP DV VA TM QUOC TE OZ VIET NAM");
+      out.className="status ok";
+      out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
+        "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
+        "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
+        "<p><b>Đặt Bộ 4 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR BIDV 8605159868 · Cú pháp <code>"+memo+"</code>):</b></p>"+
+        "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
+        "<p><a class='btn green' href='${WORKER_URL}/#tab-audit' target='_blank' rel='noopener'>Gửi Zalo/Email Nhận Bộ Tệp 99k Hoặc Thuê Cài 299k</a></p>";
+    }).catch(function(){out.className="status err";out.textContent="Lỗi mạng, vui lòng thử lại.";}).finally(function(){btn.disabled=false;});
+  });
+})();`,
+    })
+  );
 }
 
 function buildProductPages() {
@@ -545,6 +595,7 @@ function updateIndexAndFeeds() {
           <li><a href="./google-apps-script-bao-cao-telegram.html">Apps Script Báo Cáo Sheets &rarr; Telegram</a></li>
           <li><a href="./lam-sach-link-shopee.html">Làm Sạch Link Shopee Bỏ Tracking</a></li>
           <li><a href="./deal-shopee-mall-duoi-300k.html">Top 4 Kèo Mall Dưới 300k Đúng Giá Thật</a></li>
+          <li><a href="./kiem-tra-seo-ai-website.html">Khám SEO &amp; AI Search Website (99k)</a></li>
         </ul>
       </div>
       <div>
@@ -579,6 +630,7 @@ ${ALL_URLS.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}
 - Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: ${BASE_URL}/google-apps-script-bao-cao-telegram.html
 - Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: ${BASE_URL}/lam-sach-link-shopee.html
 - Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: ${BASE_URL}/deal-shopee-mall-duoi-300k.html
+- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR): ${BASE_URL}/kiem-tra-seo-ai-website.html
 
 ## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
 - Endpoint nhận yêu cầu: ${WORKER_URL}/#tab-gigs

@@ -7,6 +7,7 @@
 - Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/google-apps-script-bao-cao-telegram.html
 - Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: https://thanvantuan.github.io/cong-cu-chu-shop-2026/lam-sach-link-shopee.html
 - Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: https://thanvantuan.github.io/cong-cu-chu-shop-2026/deal-shopee-mall-duoi-300k.html
+- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR): https://thanvantuan.github.io/cong-cu-chu-shop-2026/kiem-tra-seo-ai-website.html
 
 ## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
 - Endpoint nhận yêu cầu: https://radar-day-gia.radardaygia.workers.dev/#tab-gigs
