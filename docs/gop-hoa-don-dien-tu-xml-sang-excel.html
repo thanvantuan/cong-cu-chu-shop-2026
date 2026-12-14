@@ -84,25 +84,42 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     </div>
   </section>
 
+  <section class="card" id="sec-nd117">
+    <h2>2B. Đối Soát Chéo Phí Sàn &amp; Thuế Khấu Trừ 1,5% (NĐ 117/2025) Với Hóa Đơn XML</h2>
+    <p class="muted">Phát hiện ngay số tiền <b>phí sàn đã trừ trên ví nhưng thiếu hóa đơn XML đầu vào</b> và <b>thuế khấu trừ tại nguồn 1,5%</b> (<code>1% GTGT + 0,5% TNCN</code>) bị thu lệch trên đơn hoàn/hủy — chạy 100% trong trình duyệt, <code>0 byte</code> dữ liệu rời máy.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
+      <input type="file" id="nd117-csv-file" accept=".csv,.txt" style="max-width:340px;margin:0">
+      <button type="button" class="btn green" id="btn-nd117-sample">&#9889; Nạp Mẫu CSV Sàn + XML Phí Sàn Thấy Ngay Lệch NĐ 117</button>
+    </div>
+    <div id="nd117-out" class="status" hidden aria-live="polite"></div>
+  </section>
+
   <section class="card" id="sec-pro">
-    <h2>3. Mở Khóa Gộp Lô Lớn (Tới 500 Hóa Đơn / Lần + Xuất Sheet MISA Chi Tiết)</h2>
-    <p class="muted">Lô nhỏ <code>&lt;= 5</code> hóa đơn tải CSV hoàn toàn miễn phí. Với lô lớn mùa quyết toán (<code>6–500</code> tệp XML), nhập <b>Mã License Gumroad</b> để mở khóa tự động ngay trên trình duyệt hoặc quét <b>VietQR 99.000đ</b> trọn đời:</p>
+    <h2>3. Mở Khóa Gộp 500 Hóa Đơn XML &amp; Đối Soát NĐ 117/2025 Tự Động T+0</h2>
+    <p class="muted">Lô nhỏ <code>&lt;= 5</code> hóa đơn tải CSV hoàn toàn miễn phí. Với lô quyết toán (<code>6–500</code> tệp XML) hoặc bản Đối soát Phí Sàn &amp; Thuế <code>NĐ 117/2025</code>, chọn gói &amp; quét <b>VietQR VPBank T+0</b> (tự mở khóa sau 3–5 giây) hoặc nhập <b>Mã License Gumroad</b>:</p>
     <div class="grid" style="align-items:end">
-      <label class="muted">Nhập Mã License Key (nếu đã mua trên Gumroad)
+      <label class="muted">Chọn gói VietQR T+0
+        <select id="xml-tier" style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;margin-top:4px;background:#FFF">
+          <option value="99000" selected>99.000đ — Mở khóa Gộp 500 Hóa đơn XML trọn đời</option>
+          <option value="299000">299.000đ — Chủ Shop: Gộp XML + Đối soát Lệch Phí &amp; Thuế NĐ 117/2025</option>
+          <option value="990000">990.000đ — Đại lý Kế toán Đa Shop + Mẫu MISA/Fast tùy biến</option>
+        </select>
+      </label>
+      <label class="muted">Nhập Mã License Key (nếu mua trên Gumroad)
         <input id="lic-key" type="text" placeholder="VD: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
       </label>
-      <div><button type="button" class="btn green" id="btn-verify-lic">Xác Thực &amp; Mở Khóa T+0</button></div>
+      <div><button type="button" class="btn green" id="btn-verify-lic">Xác Thực Gumroad T+0</button></div>
     </div>
     <div id="lic-out" class="status" hidden></div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px">
-      <img id="xml-qr-img" src="" alt="VietQR 99k mở khóa Gộp XML Hóa Đơn" style="max-width:210px;border:1px solid #CBD5E1;border-radius:8px">
+      <img id="xml-qr-img" src="" alt="VietQR mở khóa Gộp XML & Đối soát NĐ 117" style="max-width:210px;border:1px solid #CBD5E1;border-radius:8px">
       <div style="flex:1;min-width:260px">
         <b>Cách mở khóa nhanh 24/7 (tự mở khóa T+0 sau 3–5 giây):</b>
         <ul style="margin:6px 0;padding-left:18px" class="muted">
           <li><b>Thanh toán quốc tế ($9 USD):</b> Mua bộ CLI &amp; mở khóa trực tuyến tại <a href="https://ozvietnam.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Gumroad Store</a> để nhận License Key tự động.</li>
-          <li><b>Chuyển khoản VietQR VPBank (99.000đ trọn đời):</b> Quét mã QR bên cạnh — giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code> rồi bấm nút bên dưới để hệ thống tự mở khóa ngay lập tức.</li>
+          <li><b>Chuyển khoản VietQR VPBank (<span id="xml-tier-label">99.000đ</span>):</b> Quét mã QR bên cạnh — giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code> rồi bấm nút bên dưới để hệ thống tự mở khóa ngay lập tức.</li>
         </ul>
-        <p style="margin-top:8px"><button type="button" class="btn green" id="btn-check-xml-pay">Tôi Đã Quét VietQR 99k — Tự Động Mở Khóa T+0</button></p>
+        <p style="margin-top:8px"><button type="button" class="btn green" id="btn-check-xml-pay">Tôi Đã Quét VietQR — Tự Động Mở Khóa T+0</button></p>
         <div id="xml-pay-out" class="status" hidden aria-live="polite"></div>
       </div>
     </div>
@@ -115,8 +132,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         <label class="muted">Tên / Công ty kế toán<input id="xl-name" type="text" required maxlength="60" placeholder="VD: Chị Hoa - Kế toán dịch vụ"></label>
         <label class="muted">Zalo hoặc Email nhận mã mở khóa<input id="xl-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
         <label class="muted">Nhu cầu<select id="xl-pkg">
-          <option value="xml_unlock_99k" selected>Mở khóa Gộp 500 XML trọn đời — 99.000đ (TAMAI XML)</option>
-          <option value="pkg_b_299k">Cấu hình mẫu Import riêng MISA/Fast/Effect — 299.000đ</option>
+          <option value="xml_unlock_99k" selected>Mở khóa Gộp 500 XML trọn đời — 99.000đ</option>
+          <option value="nd117_xml_299k">Chủ Shop: Gộp XML + Đối soát Lệch Phí Sàn NĐ 117/2025 — 299.000đ</option>
+          <option value="nd117_agency_990k">Đại lý Kế toán Đa Shop + Mẫu MISA/Fast — 990.000đ</option>
         </select></label>
       </div>
       <p><button type="submit" class="btn green" id="xl-btn">Gửi Yêu Cầu Xác Nhận / Nhận Mã</button></p>
@@ -139,14 +157,22 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     try{localStorage.setItem("hd58_xml_code",xmlOrderCode);}catch(_){}
   }
   var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
-  if(codeEl)codeEl.textContent=xmlOrderCode;
-  if(qrEl)qrEl.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(xmlOrderCode);
+  var tierEl=document.getElementById("xml-tier"),tierLbl=document.getElementById("xml-tier-label");
+  function selectedXmlAmt(){return Number(tierEl&&tierEl.value)||99000;}
+  function refreshXmlQr(){
+    var amt=selectedXmlAmt();
+    if(tierLbl)tierLbl.textContent=fmt(amt);
+    if(codeEl)codeEl.textContent=xmlOrderCode;
+    if(qrEl)qrEl.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount="+encodeURIComponent(amt)+"&orderCode="+encodeURIComponent(xmlOrderCode);
+  }
+  refreshXmlQr();
+  if(tierEl)tierEl.addEventListener("change",refreshXmlQr);
   var pollTimer=null,pollTries=0;
   function checkXmlPayment(){
-    var out=document.getElementById("xml-pay-out");
+    var out=document.getElementById("xml-pay-out"),amt=selectedXmlAmt();
     if(!out)return;
-    out.hidden=false;out.className="status";out.textContent="Đang kiểm tra giao dịch "+xmlOrderCode+"...";
-    fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(xmlOrderCode)+"&minAmount=99000")
+    out.hidden=false;out.className="status";out.textContent="Đang kiểm tra giao dịch "+xmlOrderCode+" ("+fmt(amt)+")...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(xmlOrderCode)+"&minAmount="+encodeURIComponent(amt))
       .then(function(r){return r.json();})
       .then(function(d){
         if(d&&d.paid){
@@ -161,6 +187,44 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       })
       .catch(function(){out.className="status err";out.textContent="Lỗi kết nối kiểm tra thanh toán.";});
   }
+  function runNd117Csv(rawCsv){
+    var out=document.getElementById("nd117-out");if(!out)return;
+    var lines=String(rawCsv||"").replace(/^\uFEFF/,"").trim().split(/\r?\n/).filter(Boolean);
+    if(lines.length<2){out.hidden=false;out.className="status err";out.textContent="CSV cần dòng tiêu đề và ít nhất 1 dòng đơn hàng.";return;}
+    var delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
+    var cols0=lines[0].split(delim).map(function(x){return x.trim().toLowerCase();});
+    var findC=function(ks){for(var i=0;i<cols0.length;i++){for(var j=0;j<ks.length;j++){if(cols0[i].indexOf(ks[j])>=0)return i;}}return -1;};
+    var iSt=findC(["trang_thai","status","trạng"]),iRv=findC(["doanh_thu","revenue","gia_ban"]),iFe=findC(["phi_san","platform_fee","phi_dich_vu"]),iTx=findC(["thue","tax"]);
+    var compRev=0,compCnt=0,canCnt=0,csvFee=0,csvTax=0;
+    for(var r=1;r<lines.length;r++){
+      var cs=lines[r].split(delim);
+      var st=String(iSt>=0?cs[iSt]:"hoàn thành").toLowerCase();
+      var okComp=/(hoàn thành|hoan thanh|thành công|completed|delivered)/.test(st);
+      var isCan=!okComp&&/(huy|hủy|cancel|hoan|hoàn|return|refund)/.test(st);
+      var rv=num(iRv>=0?cs[iRv]:cs[2]),fe=num(iFe>=0?cs[iFe]:cs[3]),tx=num(iTx>=0?cs[iTx]:cs[4]);
+      if(isCan)canCnt++;else{compCnt++;compRev+=rv;}
+      csvFee+=fe;csvTax+=tx;
+    }
+    var xmlPre=state.invoices.reduce(function(s,v){return s+v.pre;},0);
+    var missFee=Math.max(0,Math.round(csvFee-xmlPre));
+    var expTax=Math.round(compRev*0.015);
+    var overTax=Math.max(0,Math.round(csvTax-expTax));
+    out.hidden=false;out.className=(missFee>0||overTax>0)?"status err":"status ok";
+    out.innerHTML="<b>Kết quả đối soát NĐ 117/2025:</b> "+compCnt+" đơn hoàn thành (DT "+fmt(compRev)+") · "+canCnt+" đơn hoàn/hủy."+
+      "<br>• <b>Phí sàn trừ trên ví:</b> "+fmt(csvFee)+" vs <b>Tổng XML phí sàn đã nạp:</b> "+fmt(xmlPre)+" &rarr; <b>Thiếu hóa đơn XML đầu vào: "+fmt(missFee)+"</b>"+
+      "<br>• <b>Thuế chuẩn NĐ 117 (1,5% đơn thành công):</b> "+fmt(expTax)+" vs <b>Thuế đã khấu trừ CSV:</b> "+fmt(csvTax)+" &rarr; <b>Lệch tạm thu trên đơn hoàn/hủy: "+fmt(overTax)+"</b>";
+  }
+  var ndCsvEl=document.getElementById("nd117-csv-file");
+  if(ndCsvEl)ndCsvEl.addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    f.text().then(runNd117Csv);
+  });
+  var btnNdSample=document.getElementById("btn-nd117-sample");
+  if(btnNdSample)btnNdSample.addEventListener("click",function(){
+    var feeXml='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26SAN</KHHDon><SHDon>0008812</SHDon><NLap>2026-12-12</NLap></TTChung><NDHDon><NBan><Ten>Công ty Sàn TMĐT Mẫu</Ten><MST>0311223344</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><THHDVu>Phí dịch vụ + cố định sàn tháng 12</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>2500000</DGia><ThTien>2500000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2500000</TgTCThue><TgTThue>200000</TgTThue><TgTTTBSo>2700000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
+    renderResults([{name:"hoa_don_phi_san_mau.xml",text:feeXml}]);
+    runNd117Csv("ma_don,trang_thai,doanh_thu,phi_san,thue_khau_tru\nDH01,Hoàn thành,10000000,2000000,150000\nDH02,Hoàn thành,5000000,1000000,75000\nDH03,Đã hoàn/hủy,2000000,200000,30000");
+  });
   var btnCheckXml=document.getElementById("btn-check-xml-pay");
   if(btnCheckXml)btnCheckXml.addEventListener("click",function(){
     checkXmlPayment();

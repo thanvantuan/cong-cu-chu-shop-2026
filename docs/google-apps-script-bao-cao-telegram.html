@@ -94,12 +94,25 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         <option value="pkg_a_199k">Gói A — 199.000đ (Script CSV/Excel)</option>
         <option value="pkg_b_299k" selected>Gói B — 299.000đ (Google Sheets + Telegram)</option>
         <option value="pkg_c_499k">Gói C — 499.000đ (Bot Telegram 24/7)</option>
+        <option value="b2k_koc_bot_450k">B2K KOC — 450.000đ/tháng (Bot Bơm Kèo Đáy Giá 30 Ngày)</option>
       </select></label>
     </div>
     <label class="muted" style="display:block;margin-top:8px">Mô tả việc lặp lại muốn tự động hóa<textarea id="l-task" required maxlength="600" placeholder="VD: Google Sheets của shop có nhiều tab theo tháng và muốn báo cáo tách riêng từng kênh Shopee/TikTok/Facebook về nhóm Telegram..."></textarea></label>
     <p><button type="submit" class="btn green" id="l-btn">Gửi Yêu Cầu Demo Trực Tiếp</button> <a class="btn" href="./index.html">Mở Công Cụ Offline</a></p>
     <div id="l-out" class="status" hidden aria-live="polite"></div>
   </form>
+</section>
+<section class="card" id="b2k-koc">
+  <h2>Gói B2K Cho KOC Săn Sale: Bot Telegram Bơm Kèo Đáy Giá 30 Ngày (450.000đ/tháng — Tự Động T+0)</h2>
+  <p class="muted">Dành cho KOC / Reviewer cần nguồn deal giá đáy thật mỗi ngày để đăng bài nhanh mà không mất công lọc tay: hệ thống tự bắn cảnh báo sập giá, voucher thật &amp; gợi ý hook về nhóm Telegram riêng.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+    <img id="koc-qr-img" src="" alt="VietQR 450k Gói B2K Bot KOC" style="max-width:200px;border:1px solid #CBD5E1;border-radius:8px">
+    <div style="flex:1;min-width:250px">
+      <p class="muted">Quét mã <b>VietQR VPBank 450.000đ</b> (giữ nguyên nội dung <code id="koc-order-code">HD58KOC...</code>) rồi bấm kiểm tra tự động T+0 và để lại Telegram/Zalo ở form bên trên.</p>
+      <p><button type="button" class="btn green" id="btn-check-koc-pay">Kiểm Tra Thanh Toán B2K 450k (T+0)</button></p>
+      <div id="koc-pay-out" class="status" hidden aria-live="polite"></div>
+    </div>
+  </div>
 </section>
 <section class="card"><h2>Câu hỏi thường gặp</h2><details open style="margin:8px 0"><summary><b>Google Apps Script có bị giới hạn số lần gửi miễn phí mỗi ngày không?</b></summary><p class="muted" style="margin:4px 0 0">Tài khoản Gmail thường gọi UrlFetchApp miễn phí lên tới 20.000 lượt/ngày — thừa dùng cho báo cáo hàng ngày của shop.</p></details><details open style="margin:8px 0"><summary><b>Làm sao lấy CHAT_ID của nhóm Telegram công ty?</b></summary><p class="muted" style="margin:4px 0 0">Thêm bot của bạn vào nhóm Telegram, gửi 1 tin nhắn bất kỳ rồi truy cập https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates để lấy số chat.id.</p></details></section>
 </main>
@@ -129,6 +142,28 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     }).catch(function(err){
       out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
     }).finally(function(){btn.disabled=false;});
+  });
+})();
+(function(){
+  var kocCode="";
+  try{kocCode=localStorage.getItem("hd58_koc_code")||"";}catch(_){}
+  if(!/^HD58KOC[A-Z0-9]{4,8}$/.test(kocCode)){
+    kocCode="HD58KOC"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"5");
+    try{localStorage.setItem("hd58_koc_code",kocCode);}catch(_){}
+  }
+  var kq=document.getElementById("koc-qr-img"),kc=document.getElementById("koc-order-code");
+  if(kc)kc.textContent=kocCode;
+  if(kq)kq.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=450000&orderCode="+encodeURIComponent(kocCode);
+  var bk=document.getElementById("btn-check-koc-pay");
+  if(bk)bk.addEventListener("click",function(){
+    var ko=document.getElementById("koc-pay-out");
+    ko.hidden=false;ko.className="status";ko.textContent="Đang kiểm tra giao dịch "+kocCode+"...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(kocCode)+"&minAmount=450000")
+      .then(function(r){return r.json();})
+      .then(function(d){
+        ko.className="status "+(d.paid?"ok":"");
+        ko.textContent=d.paid?("Đã nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+kocCode+")! Gửi ID nhóm Telegram ở form trên để kích hoạt bot trong 15 phút."):("Chưa thấy giao dịch "+kocCode+" — thử lại sau 5 giây.");
+      }).catch(function(){ko.className="status err";ko.textContent="Lỗi kết nối kiểm tra.";});
   });
 })();
 </script>
