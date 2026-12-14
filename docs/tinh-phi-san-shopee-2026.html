@@ -68,7 +68,27 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   <div id="calc-res" class="status ok">Bấm <b>Tính Lãi Ròng Ngay</b> hoặc chỉnh số ở trên để xem kết quả.</div>
 </section>
 <section class="card">
-  <h2>Đặt Viết Script / Tự Động Hóa Riêng Cho Shop (2 Suất Đầu 0đ · Sau 199k–499k)</h2>
+  <h2>2. Quét Bảng Mã SKU Tìm Top 3 Sản Phẩm Đang Bán Lỗ Ngầm (100% Trong Trình Duyệt)</h2>
+  <p class="muted">Dán bảng giá hoặc nạp tệp CSV (cột <code>ma_sku,ten_sp,gia_ban,gia_von,don_thang</code>) để máy tự trừ toàn bộ phí sàn + thuế + đóng gói/hoàn hàng đang chọn ở Mục 1 và chỉ mặt <b>Top 3 mã đang bào tiền mỗi tháng</b>.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+    <button type="button" class="btn slate" id="sku-sample-btn">Nạp Dữ Liệu Mẫu 6 SKU Thực Tế</button>
+    <input type="file" id="sku-file" accept=".csv,.txt" style="width:auto;margin:0;padding:6px 10px" aria-label="Chọn tệp CSV danh mục SKU">
+  </div>
+  <textarea id="sku-csv-in" rows="5" placeholder="ma_sku,ten_sp,gia_ban,gia_von,don_thang&#10;SP01,Ốp lưng iPhone Freeship,39000,28000,300&#10;SP02,Cáp sạc nhanh 1m,69000,50000,150" aria-label="Dữ liệu CSV SKU"></textarea>
+  <p>
+    <button type="button" class="btn green" id="sku-scan-btn">Quét Tìm Mã Lỗ Ngầm</button>
+    <button type="button" class="btn" id="sku-export-btn" hidden>Tải Kết Quả CSV (0đ)</button>
+  </p>
+  <div id="sku-scan-out" class="status" hidden aria-live="polite"></div>
+  <div id="sku-table-wrap" style="overflow-x:auto;margin-top:10px" hidden></div>
+  <div id="sku-upsell-box" class="card" style="background:#F8FAFC;margin-top:12px" hidden>
+    <b>Mở khóa File Google Sheets + Apps Script Tự Cảnh Báo Lỗ Từng Mã Qua Telegram (199.000đ)</b>
+    <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Chuyển khoản <code>199.000đ</code> qua VietQR BIDV <code>8605159868</code> (nội dung: <code>TAMAI SKULOSS</code>) và điền Zalo/Email bên dưới để nhận link sao chép + hỗ trợ cài.</p>
+    <img src="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=199000&addInfo=TAMAI%20SKULOSS&accountName=CTY%20CP%20DV%20VA%20TM%20QUOC%20TE%20OZ%20VIET%20NAM" alt="VietQR 199k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
+  </div>
+</section>
+<section class="card">
+  <h2>3. Đặt Viết Script / Tự Động Hóa Riêng Cho Shop (2 Suất Đầu 0đ · Sau 199k–499k)</h2>
   <p class="muted">Chỉ thanh toán sau khi chạy thử bản demo đúng ý bạn (có kỹ sư người thật kiểm tra mã trước khi giao).</p>
   <form id="d1-lead-form">
     <div class="grid">
@@ -76,8 +96,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <label class="muted">Zalo hoặc Email nhận demo<input id="l-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
       <label class="muted">Gói dịch vụ<select id="l-pkg">
         <option value="free_trial_30m">Suất trải nghiệm 0đ (&lt; 30 phút code)</option>
+        <option value="sku_loss_199k" selected>Gói Khám &amp; Cảnh Báo Lỗ SKU Tự Động — 199.000đ</option>
         <option value="pkg_a_199k">Gói A — 199.000đ (Script CSV/Excel)</option>
-        <option value="pkg_b_299k" selected>Gói B — 299.000đ (Google Sheets + Telegram)</option>
+        <option value="pkg_b_299k">Gói B — 299.000đ (Google Sheets + Telegram)</option>
         <option value="pkg_c_499k">Gói C — 499.000đ (Bot Telegram 24/7)</option>
       </select></label>
     </div>
@@ -109,6 +130,77 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
   res.className="status "+(net>=0?"ok":"err");
   res.innerHTML="<b>Lãi ròng/đơn: "+Math.round(net).toLocaleString("vi-VN")+"đ ("+margin+"%)</b> · Tổng khấu trừ sàn & chi phí: "+Math.round(totalDeduct).toLocaleString("vi-VN")+"đ · Giá bán hòa vốn tối thiểu: <b>"+breakEven.toLocaleString("vi-VN")+"đ</b>";
 });
+(function(){
+  var sampleBtn=document.getElementById("sku-sample-btn");
+  var fileInput=document.getElementById("sku-file");
+  var csvIn=document.getElementById("sku-csv-in");
+  var scanBtn=document.getElementById("sku-scan-btn");
+  var expBtn=document.getElementById("sku-export-btn");
+  var outBox=document.getElementById("sku-scan-out");
+  var tableWrap=document.getElementById("sku-table-wrap");
+  var upsell=document.getElementById("sku-upsell-box");
+  var lastRows=[];
+  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+  function num(v){var c=String(v||"").trim().replace(/[^\d.,-]/g,"");if(!c)return 0;var vn=/^-?\d{1,3}(\.\d{3})+$/.test(c);return Number(vn?c.replace(/\./g,""):c.replace(/,/g,""))||0;}
+  function parseLines(txt){
+    var clean=String(txt||"").replace(/^\uFEFF/,"").trim();if(!clean)return[];
+    var lines=clean.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
+    var delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
+    var first=lines[0].split(delim).map(function(x){return x.replace(/^"|"$/g,"").trim().toLowerCase();});
+    var start=/^(sku|ma_sku|ten|name|gia|price)/.test(first[0]||"")?1:0;
+    var rows=[];
+    for(var i=start;i<lines.length;i++){
+      var cols=lines[i].split(delim).map(function(x){return x.replace(/^"|"$/g,"").trim();});
+      if(cols.length<3)continue;
+      var sell=num(cols[2]);if(sell<=0)continue;
+      rows.push({sku:cols[0]||("SKU-"+i),name:cols[1]||cols[0],sell:sell,cost:num(cols[3]),orders:Math.max(1,Math.round(num(cols[4])))});
+    }
+    return rows;
+  }
+  if(sampleBtn)sampleBtn.addEventListener("click",function(){
+    csvIn.value="ma_sku,ten_sp,gia_ban,gia_von,don_thang\nOP-FR01,Ốp lưng iPhone kèm Freeship Xtra,39000,28000,320\nCAP-1M,Cáp sạc nhanh 1m giá mồi,69000,50000,180\nDO-NHUA,Giá đỡ điện thoại nhựa dẻo,55000,38000,110\nQUAT-MN,Quạt mini tích điện 2000mAh,149000,82000,85\nBINH-GIU,Bình giữ nhiệt Lock&Lock 550ml,259000,118000,90\nSAC-30W,Củ sạc Anker Nano 30W,299000,162000,70";
+  });
+  if(fileInput)fileInput.addEventListener("change",function(){
+    var f=fileInput.files&&fileInput.files[0];if(!f)return;
+    var rd=new FileReader();rd.onload=function(){csvIn.value=String(rd.result||"");};rd.readAsText(f,"utf-8");
+  });
+  if(scanBtn)scanBtn.addEventListener("click",function(){
+    var items=parseLines(csvIn.value);
+    outBox.hidden=false;
+    if(!items.length){outBox.className="status err";outBox.textContent="Chưa đọc được dòng SKU nào hợp lệ (cần tối thiểu: ma_sku,ten_sp,gia_ban,gia_von,don_thang).";tableWrap.hidden=true;return;}
+    var pack=+document.getElementById("c-pack").value||0;
+    var pctSum=((+document.getElementById("c-fee").value||0)+(+document.getElementById("c-tax").value||0)+(+document.getElementById("c-ads").value||0))/100;
+    if(pctSum>=1){outBox.className="status err";outBox.textContent="Tổng % phí phải nhỏ hơn 100%.";return;}
+    var analyzed=items.map(function(it){
+      var net=Math.round(it.sell-(it.cost+pack+it.sell*pctSum));
+      var mNet=Math.round(net*it.orders);
+      var be=Math.ceil((it.cost+pack)/(1-pctSum));
+      return{sku:it.sku,name:it.name,sell:it.sell,cost:it.cost,orders:it.orders,net:net,mNet:mNet,be:be,margin:(net/it.sell*100).toFixed(1)};
+    }).sort(function(a,b){return a.mNet-b.mNet;});
+    lastRows=analyzed;
+    var losers=analyzed.filter(function(x){return x.net<0;});
+    var lossSum=losers.reduce(function(acc,x){return acc+Math.abs(x.mNet);},0);
+    var top3=losers.slice(0,3).map(function(x){return esc(x.sku)+" ("+x.mNet.toLocaleString("vi-VN")+"đ/tháng, cần bán từ "+x.be.toLocaleString("vi-VN")+"đ)";}).join(" · ");
+    outBox.className="status "+(losers.length?"err":"ok");
+    outBox.innerHTML=losers.length
+      ? ("<b>Phát hiện "+losers.length+"/"+analyzed.length+" mã đang BÁN LỖ NGẦM — tổng rò rỉ "+lossSum.toLocaleString("vi-VN")+"đ/tháng!</b>"+(top3?"<br>Top bào vốn: "+top3:""))
+      : ("<b>Tuyệt vời: "+analyzed.length+" mã SKU đều đang có lãi ròng dương</b> sau toàn bộ phí sàn + thuế.");
+    var tr=analyzed.map(function(r){
+      var badge=r.net<0?"<span class='tag mall'>LỖ NGẦM</span>":(+r.margin<10?"<span class='tag'>MỎNG &lt;10%</span>":"<span class='tag'>AN TOÀN</span>");
+      return "<tr><td><code>"+esc(r.sku)+"</code></td><td>"+esc(r.name)+"</td><td>"+r.sell.toLocaleString("vi-VN")+"đ</td><td>"+r.net.toLocaleString("vi-VN")+"đ ("+r.margin+"%)</td><td><b>"+r.mNet.toLocaleString("vi-VN")+"đ</b></td><td>"+r.be.toLocaleString("vi-VN")+"đ</td><td>"+badge+"</td></tr>";
+    }).join("");
+    tableWrap.innerHTML="<table><thead><tr><th>SKU</th><th>Tên SP</th><th>Giá bán</th><th>Lãi/đơn</th><th>Lãi-lỗ/tháng</th><th>Hòa vốn</th><th>Trạng thái</th></tr></thead><tbody>"+tr+"</tbody></table>";
+    tableWrap.hidden=false;expBtn.hidden=false;upsell.hidden=false;
+  });
+  if(expBtn)expBtn.addEventListener("click",function(){
+    if(!lastRows.length)return;
+    var lines=["sku,ten_sp,gia_ban,gia_von,don_thang,lai_rong_don,lai_rong_thang,gia_hoa_von"];
+    lastRows.forEach(function(r){lines.push([r.sku,'"'+r.name.replace(/"/g,'""')+'"',r.sell,r.cost,r.orders,r.net,r.mNet,r.be].join(","));});
+    var blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bao-cao-lo-ngam-sku-2026.csv";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
+})();
 (function(){
   var f=document.getElementById("d1-lead-form");if(!f)return;
   f.addEventListener("submit",function(e){

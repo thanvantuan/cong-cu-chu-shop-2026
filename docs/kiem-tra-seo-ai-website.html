@@ -60,7 +60,32 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <div><button type="submit" class="btn green" id="pub-audit-btn">Chạy Kiểm Tra 10 Tiêu Chí</button></div>
     </div>
   </form>
-  <div id="pub-audit-out" class="status" style="margin-top:12px">Nhập tên miền công khai (VD: <code>example.com</code>) rồi bấm nút để chấm điểm /100 và xem trước file vá mẫu.</div>
+  <div id="pub-audit-out" class="status" style="margin-top:12px">Nhập tên miền công khai (VD: <code>example.com</code>) rồi bấm nút để chấm điểm /100 và tải thử miễn phí tệp <code>robots.txt</code> mẫu.</div>
+</section>
+<section class="card">
+  <h2>2. Bộ 5 Tệp Vá Trong Gói 99.000đ &amp; Đặt Giao Qua Zalo/Email</h2>
+  <table>
+    <thead><tr><th>Tệp trong gói 99k</th><th>Đích đặt</th><th>Lợi ích đo được</th></tr></thead>
+    <tbody>
+      <tr><td><code>robots.txt</code></td><td>Thư mục gốc web</td><td>Mở khóa Googlebot, GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot</td></tr>
+      <tr><td><code>llms.txt</code></td><td>Thư mục gốc web</td><td>Mục lục Markdown giúp AI trích dẫn đúng sản phẩm, giá và tên doanh nghiệp</td></tr>
+      <tr><td><code>sitemap.xml</code></td><td>Thư mục gốc web</td><td>Lập chỉ mục trang chủ &amp; landing page chuẩn XML UTF-8</td></tr>
+      <tr><td><code>schema-meta-patch.html</code></td><td>Trong thẻ <code>&lt;head&gt;</code></td><td>Vá <code>title</code>, <code>meta description</code>, <code>canonical</code>, OpenGraph &amp; Schema JSON-LD</td></tr>
+      <tr><td><code>HUONG-DAN-CAI-5-PHUT.md</code></td><td>Tài liệu hướng dẫn</td><td>Từng bước dán cho WordPress, Haravan, Sapo, Cloudflare/Nginx</td></tr>
+    </tbody>
+  </table>
+  <form id="seo-lead-form" style="margin-top:12px">
+    <div class="grid">
+      <label class="muted">Tên miền cần nhận bộ tệp<input id="s-domain" type="text" required maxlength="80" placeholder="VD: noithatabc.vn"></label>
+      <label class="muted">Zalo hoặc Email nhận 5 tệp<input id="s-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
+      <label class="muted">Gói chọn<select id="s-pkg">
+        <option value="seo_fix_99k" selected>Gói Tự Cài 5 Tệp — 99.000đ</option>
+        <option value="seo_setup_299k">Gói Kỹ Sư Cài Trọn Gói — 299.000đ</option>
+      </select></label>
+    </div>
+    <p><button type="submit" class="btn green" id="s-btn">Gửi Yêu Cầu Nhận Bộ Tệp Ngay</button></p>
+    <div id="s-out" class="status" hidden aria-live="polite"></div>
+  </form>
 </section>
 <section class="card"><h2>Câu hỏi thường gặp</h2><details open style="margin:8px 0"><summary><b>Tệp /llms.txt dùng để làm gì trong SEO 2026?</b></summary><p class="muted" style="margin:4px 0 0">llms.txt là chuẩn mục lục Markdown giúp ChatGPT Search, Perplexity và Claude đọc chính xác trang chủ, dịch vụ và giá của doanh nghiệp mà không bị lẫn rác giao diện.</p></details><details open style="margin:8px 0"><summary><b>Gói bộ tệp vá 99.000đ gồm những gì?</b></summary><p class="muted" style="margin:4px 0 0">Gồm 4 tệp cấu hình tạo riêng theo đúng tên miền và ngành nghề của bạn (robots.txt mở khóa AI bot, llms.txt chuẩn GEO, sitemap.xml và Schema.org JSON-LD) kèm hướng dẫn dán trong 5 phút.</p></details></section>
 </main>
@@ -85,10 +110,40 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
         "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
         "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
-        "<p><b>Đặt Bộ 4 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR BIDV 8605159868 · Cú pháp <code>"+memo+"</code>):</b></p>"+
+        "<p><button type='button' class='btn' id='pub-dl-robots'>Tải Miễn Phí robots.txt Chuẩn AI Cho "+d.hostname+" (0đ)</button></p>"+
+        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR BIDV 8605159868 · Cú pháp <code>"+memo+"</code>):</b></p>"+
         "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
-        "<p><a class='btn green' href='https://radar-day-gia.radardaygia.workers.dev/#tab-audit' target='_blank' rel='noopener'>Gửi Zalo/Email Nhận Bộ Tệp 99k Hoặc Thuê Cài 299k</a></p>";
+        "<p><a class='btn green' href='#seo-lead-form'>Điền Zalo/Email Bên Dưới Để Nhận 5 Tệp</a></p>";
+      var sd=document.getElementById("s-domain");if(sd&&!sd.value)sd.value=d.hostname;
+      var dlBtn=document.getElementById("pub-dl-robots");
+      if(dlBtn&&d.previewFixes&&d.previewFixes.robotsTxt){
+        dlBtn.addEventListener("click",function(){
+          var blob=new Blob([d.previewFixes.robotsTxt],{type:"text/plain;charset=utf-8"});
+          var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="robots.txt";a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+        });
+      }
     }).catch(function(){out.className="status err";out.textContent="Lỗi mạng, vui lòng thử lại.";}).finally(function(){btn.disabled=false;});
+  });
+  var sf=document.getElementById("seo-lead-form");
+  if(sf)sf.addEventListener("submit",function(e){
+    e.preventDefault();
+    var btn=document.getElementById("s-btn"),out=document.getElementById("s-out");
+    var dom=document.getElementById("s-domain").value.trim();
+    var contact=document.getElementById("s-contact").value.trim();
+    var pkg=document.getElementById("s-pkg").value;
+    btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
+      method:"POST",
+      body:JSON.stringify({name:dom,contact:contact,pkg:pkg,task:"[SEO/AI Audit] Goi "+pkg+" cho "+dom})
+    }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+    .then(function(res){
+      if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
+      out.className="status ok";out.textContent="Đã nhận đơn #"+res.d.leadId+" cho "+dom+"! Tâm sẽ gửi đủ 5 tệp qua "+contact+" ngay.";
+      sf.reset();
+    }).catch(function(err){
+      out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
+    }).finally(function(){btn.disabled=false;});
   });
 })();
 </script>
