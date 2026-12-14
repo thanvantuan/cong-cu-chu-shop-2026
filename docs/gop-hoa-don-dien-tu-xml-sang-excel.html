@@ -95,13 +95,15 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     </div>
     <div id="lic-out" class="status" hidden></div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px">
-      <img src="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=99000&addInfo=TAMAI%20XML&accountName=CTY%20CP%20DV%20VA%20TM%20QUOC%20TE%20OZ%20VIET%20NAM" alt="VietQR 99k mở khóa Gộp XML Hóa Đơn" style="max-width:210px;border:1px solid #CBD5E1;border-radius:8px">
+      <img id="xml-qr-img" src="" alt="VietQR 99k mở khóa Gộp XML Hóa Đơn" style="max-width:210px;border:1px solid #CBD5E1;border-radius:8px">
       <div style="flex:1;min-width:260px">
-        <b>Cách mở khóa nhanh 24/7:</b>
+        <b>Cách mở khóa nhanh 24/7 (tự mở khóa T+0 sau 3–5 giây):</b>
         <ul style="margin:6px 0;padding-left:18px" class="muted">
           <li><b>Thanh toán quốc tế ($9 USD):</b> Mua bộ CLI &amp; mở khóa trực tuyến tại <a href="https://ozvietnam.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Gumroad Store</a> để nhận License Key tự động.</li>
-          <li><b>Chuyển khoản nội địa (99.000đ trọn đời):</b> Quét mã VietQR BIDV <code>8605159868</code> (nội dung <code>TAMAI XML</code>) rồi điền Zalo/Email ở mục 4 để nhận mã mở khóa tức thì.</li>
+          <li><b>Chuyển khoản VietQR VPBank (99.000đ trọn đời):</b> Quét mã QR bên cạnh — giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code> rồi bấm nút bên dưới để hệ thống tự mở khóa ngay lập tức.</li>
         </ul>
+        <p style="margin-top:8px"><button type="button" class="btn green" id="btn-check-xml-pay">Tôi Đã Quét VietQR 99k — Tự Động Mở Khóa T+0</button></p>
+        <div id="xml-pay-out" class="status" hidden aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -130,6 +132,47 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   var FREE_LIMIT=5;
   var proUnlocked=false;
   try{if(localStorage.getItem("xml_pro_ok")==="1")proUnlocked=true;}catch(_){}
+  var xmlOrderCode="";
+  try{xmlOrderCode=localStorage.getItem("hd58_xml_code")||"";}catch(_){}
+  if(!/^HD58XML[A-Z0-9]{4,8}$/.test(xmlOrderCode)){
+    xmlOrderCode="HD58XML"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"9");
+    try{localStorage.setItem("hd58_xml_code",xmlOrderCode);}catch(_){}
+  }
+  var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
+  if(codeEl)codeEl.textContent=xmlOrderCode;
+  if(qrEl)qrEl.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(xmlOrderCode);
+  var pollTimer=null,pollTries=0;
+  function checkXmlPayment(){
+    var out=document.getElementById("xml-pay-out");
+    if(!out)return;
+    out.hidden=false;out.className="status";out.textContent="Đang kiểm tra giao dịch "+xmlOrderCode+"...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(xmlOrderCode)+"&minAmount=99000")
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d&&d.paid){
+          proUnlocked=true;
+          try{localStorage.setItem("xml_pro_ok","1");}catch(_){}
+          if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+          out.className="status ok";
+          out.textContent="Đã nhận "+fmt(d.paidVnd)+" cho mã "+xmlOrderCode+"! Đã mở khóa Pro 500 hóa đơn/lần.";
+          return;
+        }
+        out.textContent="Chưa thấy tiền vào mã "+xmlOrderCode+" (tự kiểm tra lại mỗi 5 giây)...";
+      })
+      .catch(function(){out.className="status err";out.textContent="Lỗi kết nối kiểm tra thanh toán.";});
+  }
+  var btnCheckXml=document.getElementById("btn-check-xml-pay");
+  if(btnCheckXml)btnCheckXml.addEventListener("click",function(){
+    checkXmlPayment();
+    if(!pollTimer){
+      pollTries=0;
+      pollTimer=setInterval(function(){
+        pollTries++;
+        if(proUnlocked||pollTries>=36){clearInterval(pollTimer);pollTimer=null;return;}
+        checkXmlPayment();
+      },5000);
+    }
+  });
   var state={invoices:[],flatLines:[]};
 
   function fmt(n){return Math.round(Number(n)||0).toLocaleString("vi-VN")+"đ";}

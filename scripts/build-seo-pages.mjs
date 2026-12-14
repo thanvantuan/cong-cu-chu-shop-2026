@@ -529,14 +529,14 @@ ${LEAD_FORM_JS}`,
     fetch("${WORKER_URL}/api/site-audit?url="+encodeURIComponent(urlVal)).then(function(r){return r.json();}).then(function(d){
       if(!d.ok){out.className="status err";out.textContent=d.error||"Không kiểm tra được tên miền này.";return;}
       var list=d.checks.map(function(c){return "<div>"+(c.pass?"✅ ":"❌ ")+"<b>"+c.label.replace(/</g,"&lt;")+"</b>: <span class='muted'>"+c.detail.replace(/</g,"&lt;")+"</span></div>";}).join("");
-      var slug=d.hostname.replace(/[^a-zA-Z0-9.-]/g,"").slice(0,18)||"WEB";
-      var memo="TAMSEO "+slug;
-      var qr="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=99000&addInfo="+encodeURIComponent(memo)+"&accountName="+encodeURIComponent("CTY CP DV VA TM QUOC TE OZ VIET NAM");
+      var slug=d.hostname.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)||"WEB";
+      var memo=("HD58SEO"+slug).slice(0,15);
+      var qr="${WORKER_URL}/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(memo);
       out.className="status ok";
       out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
         "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
         "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
-        "<p><b>Đặt Bộ 4 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR BIDV 8605159868 · Cú pháp <code>"+memo+"</code>):</b></p>"+
+        "<p><b>Đặt Bộ 4 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b></p>"+
         "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
         "<p><a class='btn green' href='${WORKER_URL}/#tab-audit' target='_blank' rel='noopener'>Gửi Zalo/Email Nhận Bộ Tệp 99k Hoặc Thuê Cài 299k</a></p>";
     }).catch(function(){out.className="status err";out.textContent="Lỗi mạng, vui lòng thử lại.";}).finally(function(){btn.disabled=false;});

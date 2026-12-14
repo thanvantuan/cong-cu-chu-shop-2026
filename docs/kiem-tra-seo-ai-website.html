@@ -103,17 +103,27 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     fetch("https://radar-day-gia.radardaygia.workers.dev/api/site-audit?url="+encodeURIComponent(urlVal)).then(function(r){return r.json();}).then(function(d){
       if(!d.ok){out.className="status err";out.textContent=d.error||"Không kiểm tra được tên miền này.";return;}
       var list=d.checks.map(function(c){return "<div>"+(c.pass?"✅ ":"❌ ")+"<b>"+c.label.replace(/</g,"&lt;")+"</b>: <span class='muted'>"+c.detail.replace(/</g,"&lt;")+"</span></div>";}).join("");
-      var slug=d.hostname.replace(/[^a-zA-Z0-9.-]/g,"").slice(0,18)||"WEB";
-      var memo="TAMSEO "+slug;
-      var qr="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=99000&addInfo="+encodeURIComponent(memo)+"&accountName="+encodeURIComponent("CTY CP DV VA TM QUOC TE OZ VIET NAM");
+      var slug=d.hostname.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)||"WEB";
+      var memo=("HD58SEO"+slug).slice(0,15);
+      var qr="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(memo);
       out.className="status ok";
       out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
         "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
         "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
         "<p><button type='button' class='btn' id='pub-dl-robots'>Tải Miễn Phí robots.txt Chuẩn AI Cho "+d.hostname+" (0đ)</button></p>"+
-        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR BIDV 8605159868 · Cú pháp <code>"+memo+"</code>):</b></p>"+
+        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b></p>"+
         "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
-        "<p><a class='btn green' href='#seo-lead-form'>Điền Zalo/Email Bên Dưới Để Nhận 5 Tệp</a></p>";
+        "<p><button type='button' class='btn' id='pub-check-seo-pay'>Kiểm Tra Đã Thanh Toán (T+0)</button> <a class='btn green' href='#seo-lead-form'>Điền Zalo/Email Bên Dưới Để Nhận 5 Tệp</a></p>"+
+        "<div id='pub-seo-pay-msg' class='muted'></div>";
+      var chkBtn=document.getElementById("pub-check-seo-pay");
+      if(chkBtn)chkBtn.addEventListener("click",function(){
+        var mEl=document.getElementById("pub-seo-pay-msg");
+        mEl.textContent="Đang kiểm tra giao dịch "+memo+"...";
+        fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(memo)+"&minAmount=99000")
+          .then(function(r){return r.json();})
+          .then(function(p){mEl.textContent=p.paid?("Đã xác nhận "+Number(p.paidVnd).toLocaleString("vi-VN")+"đ ("+memo+")!"):("Chưa thấy giao dịch "+memo+" — thử lại sau 5 giây.");})
+          .catch(function(){mEl.textContent="Lỗi kết nối kiểm tra.";});
+      });
       var sd=document.getElementById("s-domain");if(sd&&!sd.value)sd.value=d.hostname;
       var dlBtn=document.getElementById("pub-dl-robots");
       if(dlBtn&&d.previewFixes&&d.previewFixes.robotsTxt){

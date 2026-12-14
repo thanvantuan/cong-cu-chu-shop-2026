@@ -82,9 +82,11 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   <div id="sku-scan-out" class="status" hidden aria-live="polite"></div>
   <div id="sku-table-wrap" style="overflow-x:auto;margin-top:10px" hidden></div>
   <div id="sku-upsell-box" class="card" style="background:#F8FAFC;margin-top:12px" hidden>
-    <b>Mở khóa File Google Sheets + Apps Script Tự Cảnh Báo Lỗ Từng Mã Qua Telegram (199.000đ)</b>
-    <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Chuyển khoản <code>199.000đ</code> qua VietQR BIDV <code>8605159868</code> (nội dung: <code>TAMAI SKULOSS</code>) và điền Zalo/Email bên dưới để nhận link sao chép + hỗ trợ cài.</p>
-    <img src="https://img.vietqr.io/image/970418-8605159868-compact2.png?amount=199000&addInfo=TAMAI%20SKULOSS&accountName=CTY%20CP%20DV%20VA%20TM%20QUOC%20TE%20OZ%20VIET%20NAM" alt="VietQR 199k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
+    <b>Mở khóa File Google Sheets + Apps Script Tự Cảnh Báo Lỗ Từng Mã Qua Telegram (199.000đ — Xác nhận tự động T+0)</b>
+    <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Quét mã <b>VietQR VPBank 199.000đ</b> bên dưới (giữ nguyên nội dung <code id="sku-order-code">HD58SKU...</code>) rồi bấm kiểm tra giao dịch &amp; điền Zalo/Email ở Mục 3 để nhận bộ file.</p>
+    <img id="sku-qr-img" src="" alt="VietQR 199k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
+    <p><button type="button" class="btn green" id="btn-check-sku-pay">Kiểm Tra Đã Chuyển Khoản 199k (T+0)</button></p>
+    <div id="sku-pay-out" class="status" hidden aria-live="polite"></div>
   </div>
 </section>
 <section class="card">
@@ -191,6 +193,26 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     }).join("");
     tableWrap.innerHTML="<table><thead><tr><th>SKU</th><th>Tên SP</th><th>Giá bán</th><th>Lãi/đơn</th><th>Lãi-lỗ/tháng</th><th>Hòa vốn</th><th>Trạng thái</th></tr></thead><tbody>"+tr+"</tbody></table>";
     tableWrap.hidden=false;expBtn.hidden=false;upsell.hidden=false;
+    var skuCode="";
+    try{skuCode=localStorage.getItem("hd58_sku_code")||"";}catch(_){}
+    if(!/^HD58SKU[A-Z0-9]{4,8}$/.test(skuCode)){
+      skuCode="HD58SKU"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"7");
+      try{localStorage.setItem("hd58_sku_code",skuCode);}catch(_){}
+    }
+    var sq=document.getElementById("sku-qr-img"),sc=document.getElementById("sku-order-code");
+    if(sc)sc.textContent=skuCode;
+    if(sq)sq.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=199000&orderCode="+encodeURIComponent(skuCode);
+    var bSku=document.getElementById("btn-check-sku-pay");
+    if(bSku)bSku.onclick=function(){
+      var po=document.getElementById("sku-pay-out");
+      po.hidden=false;po.className="status";po.textContent="Đang kiểm tra giao dịch "+skuCode+"...";
+      fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(skuCode)+"&minAmount=199000")
+        .then(function(r){return r.json();})
+        .then(function(d){
+          po.className="status "+(d.paid?"ok":"");
+          po.textContent=d.paid?("Đã xác nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+skuCode+")! Điền Zalo/Email bên dưới (kèm mã "+skuCode+") để nhận ngay link Apps Script."):("Chưa thấy giao dịch "+skuCode+" — thử lại sau 5 giây.");
+        }).catch(function(){po.className="status err";po.textContent="Lỗi kết nối kiểm tra.";});
+    };
   });
   if(expBtn)expBtn.addEventListener("click",function(){
     if(!lastRows.length)return;
