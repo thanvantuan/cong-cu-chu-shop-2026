@@ -54,11 +54,11 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 </header>
 <main class="wrap">
   <section class="card">
-    <h2>1. Chọn Nhiều Tệp Hóa Đơn <code>.xml</code> (Miễn Phí Tới 5 Hóa Đơn / Lần · Chạy Ngay)</h2>
-    <p class="muted">Chọn 1 hoặc hàng chục tệp XML tải về từ email nhà cung cấp hoặc cổng Tổng cục Thuế (MISA, VNPT, Viettel, Bkav). Không cần nhập mật khẩu thuế.</p>
+    <h2>1. Chọn Tệp Hóa Đơn <code>.xml</code> Hoặc <code>.zip</code> Lồng Từ Cổng Thuế (Miễn Phí Tới 5 Hóa Đơn / Lần)</h2>
+    <p class="muted">Chọn nhiều tệp <code>.xml</code> hoặc tệp <code>.zip</code> tải trực tiếp từ email hoặc <code>hoadondientu.gdt.gov.vn</code> (hỗ trợ cả <code>.zip</code> lồng <code>.zip</code>, NĐ 70/2025 máy tính tiền, chiết khấu TChat 3/4). Không cần nhập mật khẩu thuế.</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
-      <input type="file" id="xml-files" accept=".xml" multiple style="max-width:360px;margin:0">
-      <button type="button" class="btn green" id="btn-xml-sample">&#9889; Nạp Thử 3 Hóa Đơn XML Mẫu Chuẩn TCT</button>
+      <input type="file" id="xml-files" accept=".xml,.zip" multiple style="max-width:360px;margin:0">
+      <button type="button" class="btn green" id="btn-xml-sample">&#9889; Nạp Thử 3 Hóa Đơn XML Mẫu (Gồm NĐ 70 POS &amp; TChat 3)</button>
     </div>
     <div class="grid" style="margin:12px 0">
       <div class="kpi"><span>Hóa đơn hợp lệ (đã khử trùng)</span><b id="k-count">0</b></div>
@@ -114,13 +114,18 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px">
       <img id="xml-qr-img" src="" alt="VietQR mở khóa Gộp XML & Đối soát NĐ 117" style="max-width:210px;border:1px solid #CBD5E1;border-radius:8px">
       <div style="flex:1;min-width:260px">
-        <b>Cách mở khóa nhanh 24/7 (tự mở khóa T+0 sau 3–5 giây):</b>
+        <b>Cách mở khóa tự động T+0 (24/7 — nhận mã khôi phục <code>HD58PRO</code> đa thiết bị):</b>
         <ul style="margin:6px 0;padding-left:18px" class="muted">
-          <li><b>Thanh toán quốc tế ($9 USD):</b> Mua bộ CLI &amp; mở khóa trực tuyến tại <a href="https://ozvietnam.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Gumroad Store</a> để nhận License Key tự động.</li>
-          <li><b>Chuyển khoản VietQR VPBank (<span id="xml-tier-label">99.000đ</span>):</b> Quét mã QR bên cạnh — giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code> rồi bấm nút bên dưới để hệ thống tự mở khóa ngay lập tức.</li>
+          <li><b>Bước 1 — Quét mã VietQR VPBank (<span id="xml-tier-label">99.000đ</span>):</b> Giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code>.</li>
+          <li><b>Bước 2 — Mở khóa tức thì (3–5 giây):</b> Bấm nút bên dưới để hệ thống đối soát SePay tự mở khóa <code>500</code> hóa đơn/lần + cấp mã khôi phục <code>HD58PRO</code> cho máy khác.</li>
         </ul>
         <p style="margin-top:8px"><button type="button" class="btn green" id="btn-check-xml-pay">Tôi Đã Quét VietQR — Tự Động Mở Khóa T+0</button></p>
         <div id="xml-pay-out" class="status" hidden aria-live="polite"></div>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <input id="pro-token-in" type="text" placeholder="Dán mã khôi phục HD58PRO... (nếu đã mở trên máy khác)" style="flex:1 1 240px;margin:0">
+          <button type="button" class="btn slate" id="btn-restore-token">Khôi Phục Mã HD58PRO</button>
+        </div>
+        <div id="tok-out" class="status" hidden aria-live="polite"></div>
       </div>
     </div>
   </section>
@@ -145,292 +150,251 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <footer>
   Bộ Công Cụ Chủ Shop &amp; Kế Toán Offline 2026 · Không lưu trữ hóa đơn trên máy chủ · Chỉ đọc số liệu thẻ XML (không thay thế bước tra cứu hiệu lực chữ ký số OCSP trên cổng Tổng cục Thuế) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
-<script>
-(function(){
-  var FREE_LIMIT=5;
-  var proUnlocked=false;
-  try{if(localStorage.getItem("xml_pro_ok")==="1")proUnlocked=true;}catch(_){}
-  var xmlOrderCode="";
-  try{xmlOrderCode=localStorage.getItem("hd58_xml_code")||"";}catch(_){}
-  if(!/^HD58XML[A-Z0-9]{4,8}$/.test(xmlOrderCode)){
-    xmlOrderCode="HD58XML"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"9");
-    try{localStorage.setItem("hd58_xml_code",xmlOrderCode);}catch(_){}
+<script type="module">
+import {
+  extractXmlEntriesFromZipBuffer,
+  parseVnNumber,
+  mergeVnEInvoiceBatch,
+  reconcileEcommerceNd117,
+  generateUniqueHd58OrderCode,
+  OCSP_OFFLINE_DISCLAIMER,
+} from "./assets/vn-einvoice-kit.js";
+
+var FREE_LIMIT=5;
+var proUnlocked=false;
+try{if(localStorage.getItem("xml_pro_ok")==="1")proUnlocked=true;}catch(_){}
+var xmlOrderCode="";
+try{xmlOrderCode=localStorage.getItem("hd58_xml_code")||"";}catch(_){}
+if(!/^HD58XML[A-Z0-9]{6}$/.test(xmlOrderCode)){
+  xmlOrderCode=generateUniqueHd58OrderCode("XML");
+  try{localStorage.setItem("hd58_xml_code",xmlOrderCode);}catch(_){}
+}
+var rawEntriesState=[];
+var lastBatch=null;
+
+function fmt(n){return Math.round(Number(n)||0).toLocaleString("vi-VN")+"đ";}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+
+var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
+var tierEl=document.getElementById("xml-tier"),tierLbl=document.getElementById("xml-tier-label");
+function selectedXmlAmt(){return Number(tierEl&&tierEl.value)||99000;}
+function refreshXmlQr(){
+  var amt=selectedXmlAmt();
+  if(tierLbl)tierLbl.textContent=fmt(amt);
+  if(codeEl)codeEl.textContent=xmlOrderCode;
+  if(qrEl)qrEl.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount="+encodeURIComponent(amt)+"&orderCode="+encodeURIComponent(xmlOrderCode);
+}
+refreshXmlQr();
+if(tierEl)tierEl.addEventListener("change",refreshXmlQr);
+
+var pollTimer=null,pollTries=0;
+function activateProUnlock(tok,msgEl,msgText){
+  proUnlocked=true;
+  try{
+    localStorage.setItem("xml_pro_ok","1");
+    if(tok)localStorage.setItem("hd58_xml_token",tok);
+  }catch(_){}
+  if(msgEl){
+    msgEl.hidden=false;msgEl.className="status ok";
+    msgEl.innerHTML=esc(msgText)+(tok?("<br><b>Mã khôi phục đa máy (lưu lại):</b> <code>"+esc(tok)+"</code>"):"");
   }
-  var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
-  var tierEl=document.getElementById("xml-tier"),tierLbl=document.getElementById("xml-tier-label");
-  function selectedXmlAmt(){return Number(tierEl&&tierEl.value)||99000;}
-  function refreshXmlQr(){
-    var amt=selectedXmlAmt();
-    if(tierLbl)tierLbl.textContent=fmt(amt);
-    if(codeEl)codeEl.textContent=xmlOrderCode;
-    if(qrEl)qrEl.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount="+encodeURIComponent(amt)+"&orderCode="+encodeURIComponent(xmlOrderCode);
+  if(rawEntriesState.length)renderResults(rawEntriesState);
+}
+
+function checkXmlPayment(){
+  var out=document.getElementById("xml-pay-out"),amt=selectedXmlAmt();
+  if(!out)return;
+  out.hidden=false;out.className="status";out.textContent="Đang kiểm tra giao dịch "+xmlOrderCode+" ("+fmt(amt)+")...";
+  fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(xmlOrderCode)+"&minAmount="+encodeURIComponent(amt))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d&&d.paid){
+        if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
+        activateProUnlock(d.unlockToken,out,"Đã nhận "+fmt(d.paidVnd)+" cho mã "+xmlOrderCode+"! Đã mở khóa Pro 500 hóa đơn/lần.");
+        return;
+      }
+      out.textContent="Chưa thấy tiền vào mã "+xmlOrderCode+" (tự kiểm tra lại mỗi 5 giây)...";
+    })
+    .catch(function(){out.className="status err";out.textContent="Lỗi kết nối kiểm tra thanh toán.";});
+}
+
+var btnCheckXml=document.getElementById("btn-check-xml-pay");
+if(btnCheckXml)btnCheckXml.addEventListener("click",function(){
+  checkXmlPayment();
+  if(!pollTimer){
+    pollTries=0;
+    pollTimer=setInterval(function(){
+      pollTries++;
+      if(proUnlocked||pollTries>=36){clearInterval(pollTimer);pollTimer=null;return;}
+      checkXmlPayment();
+    },5000);
   }
-  refreshXmlQr();
-  if(tierEl)tierEl.addEventListener("change",refreshXmlQr);
-  var pollTimer=null,pollTries=0;
-  function checkXmlPayment(){
-    var out=document.getElementById("xml-pay-out"),amt=selectedXmlAmt();
-    if(!out)return;
-    out.hidden=false;out.className="status";out.textContent="Đang kiểm tra giao dịch "+xmlOrderCode+" ("+fmt(amt)+")...";
-    fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(xmlOrderCode)+"&minAmount="+encodeURIComponent(amt))
-      .then(function(r){return r.json();})
-      .then(function(d){
-        if(d&&d.paid){
-          proUnlocked=true;
-          try{localStorage.setItem("xml_pro_ok","1");}catch(_){}
-          if(pollTimer){clearInterval(pollTimer);pollTimer=null;}
-          out.className="status ok";
-          out.textContent="Đã nhận "+fmt(d.paidVnd)+" cho mã "+xmlOrderCode+"! Đã mở khóa Pro 500 hóa đơn/lần.";
-          return;
+});
+
+var btnRestore=document.getElementById("btn-restore-token");
+if(btnRestore)btnRestore.addEventListener("click",function(){
+  var tok=document.getElementById("pro-token-in").value.trim();
+  var out=document.getElementById("tok-out");
+  out.hidden=false;out.className="status";out.textContent="Đang kiểm tra mã khôi phục HD58PRO...";
+  fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+    method:"POST",
+    headers:{"content-type":"application/json"},
+    body:JSON.stringify({token:tok,expectedProductTag:"XML",minPaidVnd:99000})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(!d||!d.valid){out.className="status err";out.textContent="Mã khôi phục không hợp lệ hoặc sai gói ("+(d&&d.error||"403")+").";return;}
+    activateProUnlock(tok,out,"Khôi phục thành công mã "+d.claims.orderCode+" ("+fmt(d.claims.paidVnd)+")!");
+  }).catch(function(){out.className="status err";out.textContent="Lỗi kết nối máy chủ xác thực.";});
+});
+
+function renderResults(entries){
+  rawEntriesState=entries;
+  var batch=mergeVnEInvoiceBatch(entries,{proUnlocked:proUnlocked,freeLimit:FREE_LIMIT,maxProLimit:500});
+  lastBatch=batch;
+  document.getElementById("k-count").textContent=batch.validCount;
+  document.getElementById("k-dup").textContent=batch.duplicateCount+" trùng / "+batch.errorCount+" lỗi";
+  document.getElementById("k-pretax").textContent=fmt(batch.preTaxTotalVnd);
+  document.getElementById("k-grand").textContent="Thuế "+fmt(batch.vatTotalVnd)+" · Tổng "+fmt(batch.grandTotalVnd);
+
+  var msg=document.getElementById("xml-msg");
+  msg.className="status "+(batch.truncatedForFreeTier?"err":"ok");
+  msg.innerHTML=batch.truncatedForFreeTier
+    ? ("Đã đọc <b>"+batch.validCount+"</b> hóa đơn ("+batch.posInvoiceCount+" MTT NĐ 70 · "+batch.adjustmentOrReplacementCount+" điều chỉnh/thay thế). Bản miễn phí xuất <code>"+FREE_LIMIT+"</code> hóa đơn đầu; mở khóa T+0 ở Mục 3 để xuất trọn <b>"+batch.validCount+"</b> hóa đơn.<br><span class='muted'>"+esc(OCSP_OFFLINE_DISCLAIMER)+"</span>")
+    : ("Đã đọc xong <b>"+batch.validCount+"</b> hóa đơn ("+batch.posInvoiceCount+" MTT NĐ 70 · 100% trong RAM trình duyệt).<br><span class='muted'>"+esc(OCSP_OFFLINE_DISCLAIMER)+"</span>");
+
+  document.getElementById("btn-dl-summary").disabled=batch.validCount===0;
+  document.getElementById("btn-dl-lines").disabled=batch.validCount===0;
+  document.getElementById("sec-preview").hidden=batch.validCount===0;
+  var rateBadges=Object.keys(batch.taxBreakdown).map(function(k){
+    return "<span class='tag'>Thuế suất "+esc(k)+": "+fmt(batch.taxBreakdown[k].preTaxVnd)+" (VAT "+fmt(batch.taxBreakdown[k].taxVnd)+")</span>";
+  }).join(" ");
+  document.getElementById("tax-summary-box").innerHTML="<b>Tổng hợp doanh số trước thuế theo thuế suất:</b> "+rateBadges;
+  document.getElementById("tb-invoices").innerHTML=batch.invoices.map(function(x){
+    var buyerInfo=x.buyerMst?(" · Mua: "+esc(x.buyerMst)):" <span class='muted'>(Khách lẻ / MTT)</span>";
+    return "<tr><td>"+esc(x.issueDate)+"</td><td><code>"+esc(x.templateCode+"/"+x.serial+" - "+x.invoiceNo)+"</code>"+(x.isPosCashRegister?" <span class='tag warn'>MTT NĐ70</span>":"")+"</td><td>"+esc(x.sellerName)+" <span class='muted'>("+esc(x.sellerMst)+")</span>"+buyerInfo+"</td><td>"+fmt(x.preTaxTotalVnd)+"</td><td>"+fmt(x.vatTotalVnd)+"</td><td><b>"+fmt(x.grandTotalVnd)+"</b></td><td>"+x.items.length+" dòng</td></tr>";
+  }).join("");
+}
+
+function downloadBlobText(name,text){
+  var blob=new Blob([text],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+
+document.getElementById("xml-files").addEventListener("change",async function(e){
+  var files=[].slice.call(e.target.files||[]).slice(0,500);
+  if(!files.length)return;
+  var msg=document.getElementById("xml-msg");
+  msg.className="status";msg.textContent="Đang giải nén .zip / đọc XML 100% cục bộ...";
+  var collected=[];
+  try{
+    for(var i=0;i<files.length;i++){
+      var f=files[i];
+      if(f.name.toLowerCase().endsWith(".zip")){
+        var zRes=await extractXmlEntriesFromZipBuffer(await f.arrayBuffer());
+        for(var j=0;j<zRes.files.length;j++){
+          collected.push({fileName:zRes.files[j].fileName,xmlText:zRes.files[j].xmlText});
         }
-        out.textContent="Chưa thấy tiền vào mã "+xmlOrderCode+" (tự kiểm tra lại mỗi 5 giây)...";
-      })
-      .catch(function(){out.className="status err";out.textContent="Lỗi kết nối kiểm tra thanh toán.";});
-  }
-  function runNd117Csv(rawCsv){
-    var out=document.getElementById("nd117-out");if(!out)return;
-    var lines=String(rawCsv||"").replace(/^\uFEFF/,"").trim().split(/\r?\n/).filter(Boolean);
-    if(lines.length<2){out.hidden=false;out.className="status err";out.textContent="CSV cần dòng tiêu đề và ít nhất 1 dòng đơn hàng.";return;}
-    var delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
-    var cols0=lines[0].split(delim).map(function(x){return x.trim().toLowerCase();});
-    var findC=function(ks){for(var i=0;i<cols0.length;i++){for(var j=0;j<ks.length;j++){if(cols0[i].indexOf(ks[j])>=0)return i;}}return -1;};
-    var iSt=findC(["trang_thai","status","trạng"]),iRv=findC(["doanh_thu","revenue","gia_ban"]),iFe=findC(["phi_san","platform_fee","phi_dich_vu"]),iTx=findC(["thue","tax"]);
-    var compRev=0,compCnt=0,canCnt=0,csvFee=0,csvTax=0;
-    for(var r=1;r<lines.length;r++){
-      var cs=lines[r].split(delim);
-      var st=String(iSt>=0?cs[iSt]:"hoàn thành").toLowerCase();
-      var okComp=/(hoàn thành|hoan thanh|thành công|completed|delivered)/.test(st);
-      var isCan=!okComp&&/(huy|hủy|cancel|hoan|hoàn|return|refund)/.test(st);
-      var rv=num(iRv>=0?cs[iRv]:cs[2]),fe=num(iFe>=0?cs[iFe]:cs[3]),tx=num(iTx>=0?cs[iTx]:cs[4]);
-      if(isCan)canCnt++;else{compCnt++;compRev+=rv;}
-      csvFee+=fe;csvTax+=tx;
-    }
-    var xmlPre=state.invoices.reduce(function(s,v){return s+v.pre;},0);
-    var missFee=Math.max(0,Math.round(csvFee-xmlPre));
-    var expTax=Math.round(compRev*0.015);
-    var overTax=Math.max(0,Math.round(csvTax-expTax));
-    out.hidden=false;out.className=(missFee>0||overTax>0)?"status err":"status ok";
-    out.innerHTML="<b>Kết quả đối soát NĐ 117/2025:</b> "+compCnt+" đơn hoàn thành (DT "+fmt(compRev)+") · "+canCnt+" đơn hoàn/hủy."+
-      "<br>• <b>Phí sàn trừ trên ví:</b> "+fmt(csvFee)+" vs <b>Tổng XML phí sàn đã nạp:</b> "+fmt(xmlPre)+" &rarr; <b>Thiếu hóa đơn XML đầu vào: "+fmt(missFee)+"</b>"+
-      "<br>• <b>Thuế chuẩn NĐ 117 (1,5% đơn thành công):</b> "+fmt(expTax)+" vs <b>Thuế đã khấu trừ CSV:</b> "+fmt(csvTax)+" &rarr; <b>Lệch tạm thu trên đơn hoàn/hủy: "+fmt(overTax)+"</b>";
-  }
-  var ndCsvEl=document.getElementById("nd117-csv-file");
-  if(ndCsvEl)ndCsvEl.addEventListener("change",function(e){
-    var f=e.target.files&&e.target.files[0];if(!f)return;
-    f.text().then(runNd117Csv);
-  });
-  var btnNdSample=document.getElementById("btn-nd117-sample");
-  if(btnNdSample)btnNdSample.addEventListener("click",function(){
-    var feeXml='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26SAN</KHHDon><SHDon>0008812</SHDon><NLap>2026-12-12</NLap></TTChung><NDHDon><NBan><Ten>Công ty Sàn TMĐT Mẫu</Ten><MST>0311223344</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><THHDVu>Phí dịch vụ + cố định sàn tháng 12</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>2500000</DGia><ThTien>2500000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2500000</TgTCThue><TgTThue>200000</TgTThue><TgTTTBSo>2700000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
-    renderResults([{name:"hoa_don_phi_san_mau.xml",text:feeXml}]);
-    runNd117Csv("ma_don,trang_thai,doanh_thu,phi_san,thue_khau_tru\nDH01,Hoàn thành,10000000,2000000,150000\nDH02,Hoàn thành,5000000,1000000,75000\nDH03,Đã hoàn/hủy,2000000,200000,30000");
-  });
-  var btnCheckXml=document.getElementById("btn-check-xml-pay");
-  if(btnCheckXml)btnCheckXml.addEventListener("click",function(){
-    checkXmlPayment();
-    if(!pollTimer){
-      pollTries=0;
-      pollTimer=setInterval(function(){
-        pollTries++;
-        if(proUnlocked||pollTries>=36){clearInterval(pollTimer);pollTimer=null;return;}
-        checkXmlPayment();
-      },5000);
-    }
-  });
-  var state={invoices:[],flatLines:[]};
-
-  function fmt(n){return Math.round(Number(n)||0).toLocaleString("vi-VN")+"đ";}
-  function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
-  function csvCell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-
-  function byLocal(root,name){
-    if(!root)return[];
-    var out=[];
-    var all=root.getElementsByTagName("*");
-    for(var i=0;i<all.length;i++){if(all[i].localName===name)out.push(all[i]);}
-    return out;
-  }
-  function firstText(root,names){
-    for(var k=0;k<names.length;k++){
-      var els=byLocal(root,names[k]);
-      if(els.length&&els[0].textContent)return els[0].textContent.trim();
-    }
-    return "";
-  }
-  function num(s){var n=Number(String(s||"").replace(/,/g,"").trim());return Number.isFinite(n)?n:0;}
-  function normRate(s){
-    var u=String(s||"").trim().toUpperCase();if(!u)return"";
-    if(u==="KCT"||u==="KKKNT"||u.indexOf("KHAC")===0)return u;
-    var n=Number(u.replace("%","").trim());
-    return Number.isFinite(n)?(n+"%"):u;
-  }
-
-  function parseOneXml(raw,fileName){
-    var clean=String(raw||"").replace(/^\uFEFF/,"").trim();
-    if(!clean||clean.indexOf("<")===-1)return{ok:false,fileName:fileName};
-    var doc=new DOMParser().parseFromString(clean,"text/xml");
-    if(doc.getElementsByTagName("parsererror").length)return{ok:false,fileName:fileName};
-    var root=byLocal(doc,"DLHDon")[0]||byLocal(doc,"Content")[0]||doc.documentElement;
-    var ttchung=byLocal(root,"TTChung")[0]||root;
-    var nban=byLocal(root,"NBan")[0]||root;
-    var nmua=byLocal(root,"NMua")[0]||root;
-    var ttoan=byLocal(root,"TToan")[0]||root;
-
-    var tpl=firstText(ttchung,["KHMSHDon","InvoiceSeries"]);
-    var ser=firstText(ttchung,["KHHDon","SerialNo"]);
-    var no=firstText(ttchung,["SHDon","InvoiceNo"]);
-    var dt=firstText(ttchung,["NLap","TDLap","ArisingDate"]).slice(0,10);
-    var sName=firstText(nban,["Ten","ComName"]);
-    var sMst=firstText(nban,["MST","ComTaxCode"]);
-    var bMst=firstText(nmua,["MST","CusTaxCode"]);
-    var bName=firstText(nmua,["Ten","HVTNMHang","CusName"]);
-    if(!no&&!sMst&&!sName)return{ok:false,fileName:fileName};
-
-    var itemEls=byLocal(root,"HHDVu");
-    var items=[];
-    for(var i=0;i<itemEls.length;i++){
-      var el=itemEls[i];
-      items.push({
-        lineNo:Number(firstText(el,["STT"]))||(i+1),
-        name:firstText(el,["THHDVu"]),
-        unit:firstText(el,["DVTinh"]),
-        qty:num(firstText(el,["SLuong"])),
-        unitPrice:num(firstText(el,["DGia"])),
-        preTax:num(firstText(el,["ThTien"])),
-        taxRate:normRate(firstText(el,["TSuat"]))
-      });
-    }
-    var pre=num(firstText(ttoan,["TgTCThue"]))||items.reduce(function(a,b){return a+b.preTax;},0);
-    var vat=num(firstText(ttoan,["TgTThue"]));
-    var grand=num(firstText(ttoan,["TgTTTBSo"]))||(pre+vat);
-    return{
-      ok:true,fileName:fileName,dedupe:(sMst+"|"+tpl+"|"+ser+"|"+no).toUpperCase(),
-      tpl:tpl,ser:ser,no:no,dt:dt,sName:sName,sMst:sMst,bName:bName,bMst:bMst,
-      pre:pre,vat:vat,grand:grand,items:items
-    };
-  }
-
-  function renderResults(rawList){
-    var seen={},valid=[],dup=0,err=0;
-    for(var i=0;i<rawList.length;i++){
-      var inv=parseOneXml(rawList[i].text,rawList[i].name);
-      if(!inv.ok){err++;continue;}
-      if(seen[inv.dedupe]){dup++;continue;}
-      seen[inv.dedupe]=true;
-      valid.push(inv);
-    }
-    var flat=[],preSum=0,vatSum=0,grandSum=0,byRate={};
-    for(var j=0;j<valid.length;j++){
-      var v=valid[j];
-      preSum+=v.pre;vatSum+=v.vat;grandSum+=v.grand;
-      var lines=v.items.length?v.items:[{lineNo:1,name:"Tổng hợp hóa đơn",unit:"",qty:1,unitPrice:v.pre,preTax:v.pre,taxRate:""}];
-      for(var m=0;m<lines.length;m++){
-        var ln=lines[m];
-        var rk=ln.taxRate||"Khác";
-        byRate[rk]=(byRate[rk]||0)+ln.preTax;
-        flat.push({dt:v.dt,tpl:v.tpl,ser:v.ser,no:v.no,sMst:v.sMst,sName:v.sName,bMst:v.bMst,lineNo:ln.lineNo,name:ln.name,unit:ln.unit,qty:ln.qty,unitPrice:ln.unitPrice,preTax:ln.preTax,taxRate:ln.taxRate});
+      }else{
+        collected.push({fileName:f.name,xmlText:await f.text()});
       }
     }
-    state={invoices:valid,flatLines:flat};
-    document.getElementById("k-count").textContent=valid.length;
-    document.getElementById("k-dup").textContent=dup+" trùng / "+err+" lỗi";
-    document.getElementById("k-pretax").textContent=fmt(preSum);
-    document.getElementById("k-grand").textContent="Thuế "+fmt(vatSum)+" · Tổng "+fmt(grandSum);
-
-    var msg=document.getElementById("xml-msg");
-    var overLimit=valid.length>FREE_LIMIT&&!proUnlocked;
-    msg.className="status "+(overLimit?"err":"ok");
-    msg.innerHTML=overLimit
-      ? ("Đã đọc <b>"+valid.length+"</b> hóa đơn hợp lệ (tách thành <b>"+flat.length+"</b> dòng hàng). Bản miễn phí xuất ngay <code>"+FREE_LIMIT+"</code> hóa đơn đầu; nhập License Key hoặc mở khóa 99k ở Mục 3 để xuất trọn bộ <b>"+valid.length+"</b> hóa đơn.")
-      : ("Đã đọc xong <b>"+valid.length+"</b> hóa đơn hợp lệ (<b>"+flat.length+"</b> dòng hàng hóa) 100% trong trình duyệt. Sẵn sàng tải Excel CSV!");
-
-    document.getElementById("btn-dl-summary").disabled=valid.length===0;
-    document.getElementById("btn-dl-lines").disabled=flat.length===0;
-    document.getElementById("sec-preview").hidden=valid.length===0;
-    var rateBadges=Object.keys(byRate).map(function(k){return "<span class='tag'>Thuế suất "+esc(k)+": "+fmt(byRate[k])+"</span>";}).join(" ");
-    document.getElementById("tax-summary-box").innerHTML="<b>Tổng hợp doanh số trước thuế theo thuế suất:</b> "+rateBadges;
-    document.getElementById("tb-invoices").innerHTML=valid.map(function(x){
-      return "<tr><td>"+esc(x.dt)+"</td><td><code>"+esc(x.tpl+"/"+x.ser+" - "+x.no)+"</code></td><td>"+esc(x.sName)+" <span class='muted'>("+esc(x.sMst)+")</span></td><td>"+fmt(x.pre)+"</td><td>"+fmt(x.vat)+"</td><td><b>"+fmt(x.grand)+"</b></td><td>"+x.items.length+" dòng</td></tr>";
-    }).join("");
+    renderResults(collected);
+  }catch(err){
+    msg.className="status err";
+    msg.textContent="Lỗi đọc tệp: "+((err&&err.message)||"Định dạng ZIP/XML không hợp lệ.");
   }
+});
 
-  function downloadCsv(name,rows){
-    var text="\uFEFF"+rows.map(function(r){return r.map(csvCell).join(",");}).join("\n");
-    var blob=new Blob([text],{type:"text/csv;charset=utf-8"});
-    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+document.getElementById("btn-xml-sample").addEventListener("click",function(){
+  var s1='<TDiep><DLieu><HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TAA</KHHDon><SHDon>00001234</SHDon><NLap>2026-12-10</NLap></TTChung><NDHDon><NBan><Ten>Công ty VPP &amp; Thiết Bị ABC</Ten><MST>0101234567</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Giấy in nhiệt K80x45mm</THHDVu><DVTinh>Thùng</DVTinh><SLuong>5</SLuong><DGia>420000</DGia><ThTien>2100000</ThTien><TSuat>8%</TSuat></HHDVu><HHDVu><STT>2</STT><TChat>3</TChat><THHDVu>Chiết khấu thương mại đơn sỉ</THHDVu><DVTinh></DVTinh><SLuong>1</SLuong><DGia>100000</DGia><ThTien>100000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2000000</TgTCThue><TgTThue>160000</TgTThue><TgTTTBSo>2160000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon></DLieu></TDiep>';
+  var s2='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26MAA</KHHDon><SHDon>00000089</SHDon><NLap>2026-12-12</NLap><THDon>Hóa đơn GTGT khởi tạo từ máy tính tiền</THDon></TTChung><NDHDon><NBan><Ten>Cửa Hàng Cà Phê POS NĐ 70</Ten><MST>0108889999</MST></NBan><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Combo đóng gói xuất kho</THHDVu><DVTinh>Lô</DVTinh><SLuong>1,5</SLuong><DGia>800000</DGia><ThTien>1200000</ThTien><TSuat>8%</TSuat></HHDVu><HHDVu><STT>2</STT><TChat>4</TChat><THHDVu>Ghi chú giao ca chiều</THHDVu></HHDVu></DSHHDVu><TToan><TgTCThue>1200000</TgTCThue><TgTThue>96000</TgTThue><TgTTTBSo>1296000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
+  var s3='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TCC</KHHDon><SHDon>00000412</SHDon><NLap>2026-12-13</NLap></TTChung><NDHDon><NBan><Ten>Nhà Cung Cấp Phần Mềm C</Ten><MST>0305556667</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Gia hạn chữ ký số Token 1 năm</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>850000</DGia><ThTien>850000</ThTien><TSuat>KCT</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>850000</TgTCThue><TgTThue>0</TgTThue><TgTTTBSo>850000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
+  renderResults([{fileName:"mau_1.xml",xmlText:s1},{fileName:"mau_2_nd70_pos.xml",xmlText:s2},{fileName:"mau_3.xml",xmlText:s3}]);
+});
+
+document.getElementById("btn-dl-summary").addEventListener("click",function(){
+  var batch=mergeVnEInvoiceBatch(rawEntriesState,{proUnlocked:proUnlocked,freeLimit:FREE_LIMIT,maxProLimit:500});
+  downloadBlobText("bang-ke-hoa-don-xml-2026.csv",batch.summaryCsvBom);
+});
+
+document.getElementById("btn-dl-lines").addEventListener("click",function(){
+  var batch=mergeVnEInvoiceBatch(rawEntriesState,{proUnlocked:proUnlocked,freeLimit:FREE_LIMIT,maxProLimit:500});
+  downloadBlobText("chi-tiet-hang-hoa-import-misa.csv",batch.linesCsvBom);
+});
+
+function runNd117Csv(rawCsv){
+  var out=document.getElementById("nd117-out");if(!out)return;
+  var lines=String(rawCsv||"").replace(/^\uFEFF/,"").trim().split(/\r?\n/).filter(Boolean);
+  if(lines.length<2){out.hidden=false;out.className="status err";out.textContent="CSV cần dòng tiêu đề và ít nhất 1 dòng đơn hàng.";return;}
+  var delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
+  var cols0=lines[0].split(delim).map(function(x){return x.trim().toLowerCase();});
+  var findC=function(ks){for(var i=0;i<cols0.length;i++){for(var j=0;j<ks.length;j++){if(cols0[i].indexOf(ks[j])>=0)return i;}}return -1;};
+  var iSt=findC(["trang_thai","status","trạng"]),iRv=findC(["doanh_thu","revenue","gia_ban"]),iFe=findC(["phi_san","platform_fee","phi_dich_vu"]),iTx=findC(["thue","tax"]);
+  var grossRev=0,refundRev=0,compCnt=0,canCnt=0,csvFee=0,csvTax=0;
+  for(var r=1;r<lines.length;r++){
+    var cs=lines[r].split(delim);
+    var st=String(iSt>=0?cs[iSt]:"hoàn thành").toLowerCase();
+    var okComp=/(hoàn thành|hoan thanh|thành công|thanh cong|completed|delivered)/.test(st);
+    var isCan=!okComp&&/(huy|hủy|cancel|hoan|hoàn|return|refund)/.test(st);
+    var rv=parseVnNumber(iRv>=0?cs[iRv]:cs[2]),fe=parseVnNumber(iFe>=0?cs[iFe]:cs[3]),tx=parseVnNumber(iTx>=0?cs[iTx]:cs[4]);
+    grossRev+=rv;
+    if(isCan){canCnt++;refundRev+=rv;}else{compCnt++;}
+    csvFee+=fe;csvTax+=tx;
   }
+  var xmlSum=lastBatch?{preTaxTotalVnd:lastBatch.preTaxTotalVnd,vatTotalVnd:lastBatch.vatTotalVnd}:{preTaxTotalVnd:0,vatTotalVnd:0};
+  var nd=reconcileEcommerceNd117({grossSalesVnd:grossRev,refundAndCancelVnd:refundRev,cogsInputVnd:csvFee,packagingAndOpsVnd:0,xmlInputSummary:xmlSum});
+  var taxDiff=Math.max(0,Math.round(csvTax-nd.totalNd117TaxWithheldVnd));
+  out.hidden=false;out.className=(nd.missingInputInvoiceGapVnd>0||taxDiff>0)?"status err":"status ok";
+  out.innerHTML="<b>Kết quả đối soát NĐ 117/2025:</b> "+compCnt+" đơn hoàn thành (DT "+fmt(nd.taxableRevenueVnd)+") · "+canCnt+" đơn hoàn/hủy ("+fmt(nd.refundedVnd)+")."+
+    "<br>• <b>Phí sàn trừ trên ví:</b> "+fmt(csvFee)+" vs <b>Tổng XML phí sàn:</b> "+fmt(xmlSum.preTaxTotalVnd)+" &rarr; <b>Thiếu hóa đơn XML đầu vào: "+fmt(nd.missingInputInvoiceGapVnd)+"</b> (đã phủ "+nd.invoiceCoveragePct+"%)"+
+    "<br>• <b>Thuế NĐ 117 (1% GTGT "+fmt(nd.vatWithheldVnd)+" + 0,5% TNCN "+fmt(nd.pitWithheldVnd)+" = "+fmt(nd.totalNd117TaxWithheldVnd)+"):</b> CSV trừ "+fmt(csvTax)+" &rarr; <b>Chênh lệch cần rà: "+fmt(taxDiff)+"</b>";
+}
+var ndCsvEl=document.getElementById("nd117-csv-file");
+if(ndCsvEl)ndCsvEl.addEventListener("change",function(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  f.text().then(runNd117Csv);
+});
+var btnNdSample=document.getElementById("btn-nd117-sample");
+if(btnNdSample)btnNdSample.addEventListener("click",function(){
+  var feeXml='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26SAN</KHHDon><SHDon>0008812</SHDon><NLap>2026-12-12</NLap></TTChung><NDHDon><NBan><Ten>Công ty Sàn TMĐT Mẫu</Ten><MST>0311223344</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Phí dịch vụ + cố định sàn tháng 12</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>2500000</DGia><ThTien>2500000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2500000</TgTCThue><TgTThue>200000</TgTThue><TgTTTBSo>2700000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
+  renderResults([{fileName:"hoa_don_phi_san_mau.xml",xmlText:feeXml}]);
+  runNd117Csv("ma_don,trang_thai,doanh_thu,phi_san,thue_khau_tru\nDH01,Hoàn thành,10000000,2000000,150000\nDH02,Hoàn thành,5000000,1000000,75000\nDH03,Đã hoàn/hủy,2000000,200000,30000");
+});
 
-  document.getElementById("xml-files").addEventListener("change",function(e){
-    var files=[].slice.call(e.target.files||[]).slice(0,500);
-    if(!files.length)return;
-    Promise.all(files.map(function(f){return f.text().then(function(t){return{name:f.name,text:t};});})).then(renderResults);
-  });
+document.getElementById("btn-verify-lic").addEventListener("click",function(){
+  var key=document.getElementById("lic-key").value.trim();
+  var out=document.getElementById("lic-out");
+  out.hidden=false;out.className="status";out.textContent="Đang kiểm tra mã bản quyền...";
+  fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-license",{
+    method:"POST",
+    body:JSON.stringify({licenseKey:key})
+  }).then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){out.className="status err";out.textContent=d.error||"Mã license không hợp lệ hoặc đã hoàn tiền.";return;}
+    activateProUnlock("",out,"Đã mở khóa Pro (500 hóa đơn/lần + xuất đủ sheet chi tiết)!");
+  }).catch(function(){out.className="status err";out.textContent="Lỗi kết nối máy chủ xác thực.";});
+});
 
-  document.getElementById("btn-xml-sample").addEventListener("click",function(){
-    var s1='<TDiep><DLieu><HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TAA</KHHDon><SHDon>00001234</SHDon><NLap>2026-12-10</NLap></TTChung><NDHDon><NBan><Ten>Công ty VPP &amp; Thiết Bị ABC</Ten><MST>0101234567</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><THHDVu>Giấy in nhiệt K80x45mm</THHDVu><DVTinh>Thùng</DVTinh><SLuong>5</SLuong><DGia>420000</DGia><ThTien>2100000</ThTien><TSuat>8%</TSuat></HHDVu><HHDVu><STT>2</STT><THHDVu>Băng dính đóng hàng 100yard</THHDVu><DVTinh>Cuộn</DVTinh><SLuong>100</SLuong><DGia>9000</DGia><ThTien>900000</ThTien><TSuat>10%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>3000000</TgTCThue><TgTThue>258000</TgTThue><TgTTTBSo>3258000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon></DLieu></TDiep>';
-    var s2='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26TBB</KHHDon><SHDon>00000089</SHDon><NLap>2026-12-12</NLap></TTChung><NDHDon><NBan><Ten>Công ty Chuyển Phát Nhanh B</Ten><MST>0108889999</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><THHDVu>Cước vận chuyển lô hàng tháng 12</THHDVu><DVTinh>Lô</DVTinh><SLuong>1</SLuong><DGia>1200000</DGia><ThTien>1200000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>1200000</TgTCThue><TgTThue>96000</TgTThue><TgTTTBSo>1296000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
-    var s3='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TCC</KHHDon><SHDon>00000412</SHDon><NLap>2026-12-13</NLap></TTChung><NDHDon><NBan><Ten>Nhà Cung Cấp Phần Mềm C</Ten><MST>0305556667</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><THHDVu>Gia hạn chữ ký số Token 1 năm</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>850000</DGia><ThTien>850000</ThTien><TSuat>KCT</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>850000</TgTCThue><TgTThue>0</TgTThue><TgTTTBSo>850000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
-    renderResults([{name:"mau_1.xml",text:s1},{name:"mau_2.xml",text:s2},{name:"mau_3.xml",text:s3}]);
-  });
-
-  document.getElementById("btn-dl-summary").addEventListener("click",function(){
-    var slice=proUnlocked?state.invoices:state.invoices.slice(0,FREE_LIMIT);
-    var rows=[["Ngay_Lap","Mau_So","Ky_Hieu","So_HD","MST_Nguoi_Ban","Ten_Nguoi_Ban","MST_Nguoi_Mua","Tien_Chua_Thue","Tien_Thue_GTGT","Tong_Thanh_Toan"]];
-    slice.forEach(function(x){rows.push([x.dt,x.tpl,x.ser,x.no,x.sMst,x.sName,x.bMst,x.pre,x.vat,x.grand]);});
-    downloadCsv("bang-ke-hoa-don-xml-2026.csv",rows);
-  });
-
-  document.getElementById("btn-dl-lines").addEventListener("click",function(){
-    var allowedNos={};
-    var sliceInv=proUnlocked?state.invoices:state.invoices.slice(0,FREE_LIMIT);
-    sliceInv.forEach(function(x){allowedNos[x.dedupe]=true;});
-    var rows=[["Ngay_Lap","Mau_So","Ky_Hieu","So_HD","MST_Nguoi_Ban","Ten_Nguoi_Ban","Dong_STT","Ten_Hang_Hoa_Dich_Vu","Don_Vi","So_Luong","Don_Gia","Thanh_Tien_Chua_Thue","Thue_Suat"]];
-    state.flatLines.forEach(function(l){
-      var dk=(l.sMst+"|"+l.tpl+"|"+l.ser+"|"+l.no).toUpperCase();
-      if(!proUnlocked&&!allowedNos[dk])return;
-      rows.push([l.dt,l.tpl,l.ser,l.no,l.sMst,l.sName,l.lineNo,l.name,l.unit,l.qty,l.unitPrice,l.preTax,l.taxRate]);
-    });
-    downloadCsv("chi-tiet-hang-hoa-import-misa.csv",rows);
-  });
-
-  document.getElementById("btn-verify-lic").addEventListener("click",function(){
-    var key=document.getElementById("lic-key").value.trim();
-    var out=document.getElementById("lic-out");
-    out.hidden=false;out.className="status";out.textContent="Đang kiểm tra mã bản quyền...";
-    fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-license",{
-      method:"POST",
-      body:JSON.stringify({licenseKey:key})
-    }).then(function(r){return r.json();}).then(function(d){
-      if(!d.ok){out.className="status err";out.textContent=d.error||"Mã license không hợp lệ hoặc đã hoàn tiền.";return;}
-      proUnlocked=true;
-      try{localStorage.setItem("xml_pro_ok","1");}catch(_){}
-      out.className="status ok";out.textContent="Đã mở khóa Pro (500 hóa đơn/lần + xuất đủ sheet chi tiết)!";
-    }).catch(function(){out.className="status err";out.textContent="Lỗi kết nối máy chủ xác thực.";});
-  });
-
-  document.getElementById("xml-lead-form").addEventListener("submit",function(e){
-    e.preventDefault();
-    var btn=document.getElementById("xl-btn"),out=document.getElementById("xl-out");
-    btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
-    fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
-      method:"POST",
-      body:JSON.stringify({
-        name:document.getElementById("xl-name").value.trim(),
-        contact:document.getElementById("xl-contact").value.trim(),
-        pkg:document.getElementById("xl-pkg").value,
-        task:"[XML E-Invoice Tool] Yeu cau mo khoa/cau hinh mau import XML sang Excel"
-      })
-    }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
-    .then(function(res){
-      if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
-      out.className="status ok";out.textContent="Đã nhận yêu cầu #"+res.d.leadId+"! Nếu đã chuyển khoản TAMAI XML, Tâm sẽ gửi mã mở khóa qua "+document.getElementById("xl-contact").value.trim()+" ngay.";
-      document.getElementById("xml-lead-form").reset();
-    }).catch(function(err){
-      out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
-    }).finally(function(){btn.disabled=false;});
-  });
-})();
+document.getElementById("xml-lead-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  var btn=document.getElementById("xl-btn"),out=document.getElementById("xl-out");
+  btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
+  fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
+    method:"POST",
+    body:JSON.stringify({
+      name:document.getElementById("xl-name").value.trim(),
+      contact:document.getElementById("xl-contact").value.trim(),
+      pkg:document.getElementById("xl-pkg").value,
+      task:"[XML E-Invoice Tool] Yeu cau mo khoa/cau hinh mau import XML sang Excel"
+    })
+  }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
+  .then(function(res){
+    if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
+    out.className="status ok";out.textContent="Đã nhận yêu cầu #"+res.d.leadId+"! Nếu cần hỗ trợ mẫu MISA/Fast riêng, kỹ sư sẽ liên hệ qua "+document.getElementById("xl-contact").value.trim()+".";
+    document.getElementById("xml-lead-form").reset();
+  }).catch(function(err){
+    out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
+  }).finally(function(){btn.disabled=false;});
+});
 </script>
 </body>
 </html>

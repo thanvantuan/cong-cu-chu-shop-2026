@@ -108,7 +108,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
     <img id="koc-qr-img" src="" alt="VietQR 450k Gói B2K Bot KOC" style="max-width:200px;border:1px solid #CBD5E1;border-radius:8px">
     <div style="flex:1;min-width:250px">
-      <p class="muted">Quét mã <b>VietQR VPBank 450.000đ</b> (giữ nguyên nội dung <code id="koc-order-code">HD58KOC...</code>) rồi bấm kiểm tra tự động T+0 và để lại Telegram/Zalo ở form bên trên.</p>
+      <p class="muted">Quét mã <b>VietQR VPBank 450.000đ</b> (giữ nguyên nội dung <code id="koc-order-code">HD58BOT...</code>) rồi bấm kiểm tra tự động T+0 và để lại Telegram/Zalo ở form bên trên.</p>
       <p><button type="button" class="btn green" id="btn-check-koc-pay">Kiểm Tra Thanh Toán B2K 450k (T+0)</button></p>
       <div id="koc-pay-out" class="status" hidden aria-live="polite"></div>
     </div>
@@ -119,9 +119,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <footer>
   Bộ Công Cụ Mã Nguồn Mở Chủ Shop 2026 · Minh bạch liên kết tiếp thị Shopee (giá mua không đổi) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
-<script>
-(function(){
-  var f=document.getElementById("d1-lead-form");if(!f)return;
+<script type="module">
+import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
+  var f=document.getElementById("d1-lead-form");if(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();
     var btn=document.getElementById("l-btn"),out=document.getElementById("l-out");
@@ -137,19 +137,18 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
     .then(function(res){
       if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
-      out.className="status ok";out.textContent="Đã nhận yêu cầu #"+res.d.leadId+"! Tâm sẽ phản hồi qua Zalo/Email bạn vừa nhập.";
+      out.className="status ok";out.textContent="Đã nhận yêu cầu #"+res.d.leadId+"! Yêu cầu đã lưu vào hệ thống.";
       f.reset();
     }).catch(function(err){
       out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");
     }).finally(function(){btn.disabled=false;});
   });
-})();
-(function(){
+  }
   var kocCode="";
-  try{kocCode=localStorage.getItem("hd58_koc_code")||"";}catch(_){}
-  if(!/^HD58KOC[A-Z0-9]{4,8}$/.test(kocCode)){
-    kocCode="HD58KOC"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"5");
-    try{localStorage.setItem("hd58_koc_code",kocCode);}catch(_){}
+  try{kocCode=localStorage.getItem("hd58_bot_code")||"";}catch(_){}
+  if(!/^HD58BOT[A-Z0-9]{6}$/.test(kocCode)){
+    kocCode=generateUniqueHd58OrderCode("BOT");
+    try{localStorage.setItem("hd58_bot_code",kocCode);}catch(_){}
   }
   var kq=document.getElementById("koc-qr-img"),kc=document.getElementById("koc-order-code");
   if(kc)kc.textContent=kocCode;
@@ -162,10 +161,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       .then(function(r){return r.json();})
       .then(function(d){
         ko.className="status "+(d.paid?"ok":"");
-        ko.textContent=d.paid?("Đã nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+kocCode+")! Gửi ID nhóm Telegram ở form trên để kích hoạt bot trong 15 phút."):("Chưa thấy giao dịch "+kocCode+" — thử lại sau 5 giây.");
+        ko.innerHTML=d.paid?("Đã nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+kocCode+")! Gửi ID nhóm Telegram ở form trên để kích hoạt bot trong 15 phút."+(d.unlockToken?("<br>Mã khôi phục: <code>"+d.unlockToken+"</code>"):"")):("Chưa thấy giao dịch "+kocCode+" — thử lại sau 5 giây.");
       }).catch(function(){ko.className="status err";ko.textContent="Lỗi kết nối kiểm tra.";});
   });
-})();
 </script>
 </body>
 </html>

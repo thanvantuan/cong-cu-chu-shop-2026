@@ -92,9 +92,61 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <footer>
   Bộ Công Cụ Mã Nguồn Mở Chủ Shop 2026 · Minh bạch liên kết tiếp thị Shopee (giá mua không đổi) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
-<script>
+<script type="module">
+import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
+
 (function(){
   var af=document.getElementById("pub-audit-form");if(!af)return;
+  function downloadText(name,content,mime){
+    var blob=new Blob([content],{type:(mime||"text/plain")+";charset=utf-8"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+  }
+  function buildFiveFiles(d){
+    var host=(d&&d.hostname)||"domain.vn";
+    var origin=(d&&d.origin)||("https://"+host);
+    var robotsTxt=(d&&d.previewFixes&&d.previewFixes.robotsTxt)||("User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: "+origin+"/sitemap.xml\n");
+    var llmsTxt="# "+host+"\n\n> Tóm tắt cấu trúc dịch vụ & bảng giá chuẩn AI Search cho "+host+".\n\n## Trang Trọng Tâm\n- [Trang chủ]("+origin+"/): Giới thiệu & định vị chính\n- [Bảng giá / Sản phẩm]("+origin+"/san-pham): Danh mục sản phẩm và chính sách minh bạch\n- [Liên hệ]("+origin+"/lien-he): Hotline & kênh hỗ trợ trực tiếp\n";
+    var today=new Date().toISOString().slice(0,10);
+    var sitemapXml="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>"+origin+"/</loc><lastmod>"+today+"</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>"+origin+"/llms.txt</loc><lastmod>"+today+"</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>\n</urlset>\n";
+    var schemaJson=JSON.stringify({
+      "@context":"https://schema.org",
+      "@type":"Organization",
+      "name":host,
+      "url":origin,
+      "description":"Hồ sơ dữ liệu có cấu trúc chuẩn AI Search & Schema.org cho "+host
+    },null,2)+"\n";
+    var metaHead="<!-- Dán vào <head> của "+host+" -->\n<link rel=\"canonical\" href=\""+origin+"/\" />\n<meta name=\"robots\" content=\"index,follow,max-image-preview:large\" />\n<meta property=\"og:type\" content=\"website\" />\n<meta property=\"og:url\" content=\""+origin+"/\" />\n<meta property=\"og:title\" content=\""+host+"\" />\n<meta name=\"twitter:card\" content=\"summary_large_image\" />\n";
+    return [
+      {name:"robots.txt",content:robotsTxt,mime:"text/plain"},
+      {name:"llms.txt",content:llmsTxt,mime:"text/markdown"},
+      {name:"sitemap.xml",content:sitemapXml,mime:"application/xml"},
+      {name:"schema.jsonld",content:schemaJson,mime:"application/ld+json"},
+      {name:"meta-head.html",content:metaHead,mime:"text/html"}
+    ];
+  }
+  function unlockFiveFiles(d,tokenStr,autoDl){
+    var box=document.getElementById("pub-seo-unlocked-pack");if(!box)return;
+    var files=buildFiveFiles(d);
+    box.hidden=false;
+    box.innerHTML="<b>Đã mở khóa T+0 đủ 5 tệp vá SEO &amp; AI Search cho "+d.hostname+"</b>"+
+      (tokenStr?"<div class='muted' style='margin:4px 0'>Mã lưu khôi phục (lưu trình duyệt): <code>"+tokenStr.replace(/</g,"&lt;")+"</code></div>":"")+
+      "<div style='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px'>"+
+      files.map(function(f,idx){return "<button type='button' class='btn green' data-seo-idx='"+idx+"'>Tải "+f.name+"</button>";}).join("")+
+      "<button type='button' class='btn' id='pub-dl-all-5'>Tải Lại Cả 5 Tệp</button></div>";
+    box.querySelectorAll("[data-seo-idx]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var f=files[+b.getAttribute("data-seo-idx")];
+        if(f)downloadText(f.name,f.content,f.mime);
+      });
+    });
+    var allBtn=document.getElementById("pub-dl-all-5");
+    function dlAll(){
+      files.forEach(function(f,i){setTimeout(function(){downloadText(f.name,f.content,f.mime);},i*180);});
+    }
+    if(allBtn)allBtn.addEventListener("click",dlAll);
+    if(autoDl)dlAll();
+  }
   af.addEventListener("submit",function(e){
     e.preventDefault();
     var out=document.getElementById("pub-audit-out"),btn=document.getElementById("pub-audit-btn");
@@ -103,8 +155,12 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     fetch("https://radar-day-gia.radardaygia.workers.dev/api/site-audit?url="+encodeURIComponent(urlVal)).then(function(r){return r.json();}).then(function(d){
       if(!d.ok){out.className="status err";out.textContent=d.error||"Không kiểm tra được tên miền này.";return;}
       var list=d.checks.map(function(c){return "<div>"+(c.pass?"✅ ":"❌ ")+"<b>"+c.label.replace(/</g,"&lt;")+"</b>: <span class='muted'>"+c.detail.replace(/</g,"&lt;")+"</span></div>";}).join("");
-      var slug=d.hostname.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6)||"WEB";
-      var memo=("HD58SEO"+slug).slice(0,15);
+      var memo="";
+      try{memo=localStorage.getItem("hd58_seo_code")||"";}catch(_){}
+      if(!/^HD58SEO[A-Z0-9]{4,10}$/.test(memo)){
+        memo=generateUniqueHd58OrderCode("SEO");
+        try{localStorage.setItem("hd58_seo_code",memo);}catch(_){}
+      }
       var qr="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(memo);
       out.className="status ok";
       out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
@@ -113,24 +169,59 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         "<p><button type='button' class='btn' id='pub-dl-robots'>Tải Miễn Phí robots.txt Chuẩn AI Cho "+d.hostname+" (0đ)</button></p>"+
         "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b></p>"+
         "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
-        "<p><button type='button' class='btn' id='pub-check-seo-pay'>Kiểm Tra Đã Thanh Toán (T+0)</button> <a class='btn green' href='#seo-lead-form'>Điền Zalo/Email Bên Dưới Để Nhận 5 Tệp</a></p>"+
-        "<div id='pub-seo-pay-msg' class='muted'></div>";
+        "<p><button type='button' class='btn' id='pub-check-seo-pay'>Kiểm Tra Đã Thanh Toán &amp; Tải 5 Tệp (T+0)</button> <a class='btn green' href='#seo-lead-form'>Nhờ Kỹ Sư Hỗ Trợ Thêm</a></p>"+
+        "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0'><input id='pub-seo-token-in' type='text' placeholder='Đã có mã HD58PRO...? Dán để tải lại 5 tệp' style='max-width:340px;margin:0'><button type='button' class='btn slate' id='pub-seo-verify-btn'>Khôi Phục Bằng HD58PRO</button></div>"+
+        "<div id='pub-seo-pay-msg' class='muted'></div>"+
+        "<div id='pub-seo-unlocked-pack' class='card' style='background:#F0FDF4;margin-top:10px' hidden></div>";
+      var savedTok="";
+      try{savedTok=localStorage.getItem("hd58_seo_unlock_token")||"";}catch(_){}
+      if(savedTok){
+        fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:savedTok})
+        }).then(function(r){return r.json();}).then(function(v){
+          if(v&&v.valid)unlockFiveFiles(d,savedTok,false);
+        }).catch(function(){});
+      }
       var chkBtn=document.getElementById("pub-check-seo-pay");
       if(chkBtn)chkBtn.addEventListener("click",function(){
         var mEl=document.getElementById("pub-seo-pay-msg");
         mEl.textContent="Đang kiểm tra giao dịch "+memo+"...";
         fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(memo)+"&minAmount=99000")
           .then(function(r){return r.json();})
-          .then(function(p){mEl.textContent=p.paid?("Đã xác nhận "+Number(p.paidVnd).toLocaleString("vi-VN")+"đ ("+memo+")!"):("Chưa thấy giao dịch "+memo+" — thử lại sau 5 giây.");})
+          .then(function(p){
+            if(p.paid){
+              if(p.unlockToken){try{localStorage.setItem("hd58_seo_unlock_token",p.unlockToken);}catch(_){}}
+              mEl.textContent="Đã xác nhận "+Number(p.paidVnd).toLocaleString("vi-VN")+"đ ("+memo+")! Đang tự động tải 5 tệp...";
+              unlockFiveFiles(d,p.unlockToken||"",true);
+            }else{
+              mEl.textContent="Chưa thấy giao dịch "+memo+" — thử lại sau 5 giây.";
+            }
+          })
           .catch(function(){mEl.textContent="Lỗi kết nối kiểm tra.";});
+      });
+      var verBtn=document.getElementById("pub-seo-verify-btn");
+      if(verBtn)verBtn.addEventListener("click",function(){
+        var mEl=document.getElementById("pub-seo-pay-msg");
+        var tok=(document.getElementById("pub-seo-token-in").value||"").trim();
+        if(!tok){mEl.textContent="Hãy dán mã HD58PRO... trước.";return;}
+        mEl.textContent="Đang xác thực mã HD58PRO...";
+        fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})
+        }).then(function(r){return r.json();}).then(function(v){
+          if(v&&v.valid){
+            try{localStorage.setItem("hd58_seo_unlock_token",tok);}catch(_){}
+            mEl.textContent="Mã HD58PRO hợp lệ! Đang mở khóa 5 tệp cho "+d.hostname+".";
+            unlockFiveFiles(d,tok,false);
+          }else{
+            mEl.textContent="Mã không hợp lệ hoặc đã hết hạn ("+((v&&v.error)||"INVALID")+").";
+          }
+        }).catch(function(){mEl.textContent="Lỗi kết nối xác thực mã.";});
       });
       var sd=document.getElementById("s-domain");if(sd&&!sd.value)sd.value=d.hostname;
       var dlBtn=document.getElementById("pub-dl-robots");
       if(dlBtn&&d.previewFixes&&d.previewFixes.robotsTxt){
         dlBtn.addEventListener("click",function(){
-          var blob=new Blob([d.previewFixes.robotsTxt],{type:"text/plain;charset=utf-8"});
-          var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="robots.txt";a.click();
-          setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+          downloadText("robots.txt",d.previewFixes.robotsTxt,"text/plain");
         });
       }
     }).catch(function(){out.className="status err";out.textContent="Lỗi mạng, vui lòng thử lại.";}).finally(function(){btn.disabled=false;});
@@ -149,7 +240,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
     .then(function(res){
       if(!res.ok||!res.d||!res.d.ok)throw new Error((res.d&&res.d.error)||"Lỗi gửi form");
-      out.className="status ok";out.textContent="Đã nhận đơn #"+res.d.leadId+" cho "+dom+"! Tâm sẽ gửi đủ 5 tệp qua "+contact+" ngay.";
+      out.className="status ok";out.textContent="Đã nhận đơn #"+res.d.leadId+" cho "+dom+"! Kỹ thuật viên sẽ phản hồi qua "+contact+" sớm nhất.";
       sf.reset();
     }).catch(function(err){
       out.className="status err";out.textContent="Lỗi: "+(err&&err.message||"Vui lòng thử lại.");

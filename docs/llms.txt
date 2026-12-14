@@ -2,15 +2,15 @@
 
 ## Công Cụ Trực Tuyến Miễn Phí (100% Offline Trên Trình Duyệt)
 - Trang chính Gộp CSV Shopee/TikTok & Đặt Việc Tự Động Hóa: https://thanvantuan.github.io/cong-cu-chu-shop-2026/index.html
+- Gộp Hóa Đơn Điện Tử XML & .zip Sang Excel (NĐ 70/2025 & NĐ 117/2025): https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-hoa-don-dien-tu-xml-sang-excel.html
 - Hướng dẫn Gộp & Khử Trùng CSV Shopee/TikTok: https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-file-csv-don-hang-shopee-tiktok.html
-- Máy Tính Phí Sàn Shopee 2026 & Giá Hòa Vốn: https://thanvantuan.github.io/cong-cu-chu-shop-2026/tinh-phi-san-shopee-2026.html
+- Máy Tính Phí Sàn Shopee 2026 & Đối Soát Thuế NĐ 117/2025: https://thanvantuan.github.io/cong-cu-chu-shop-2026/tinh-phi-san-shopee-2026.html
 - Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/google-apps-script-bao-cao-telegram.html
 - Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: https://thanvantuan.github.io/cong-cu-chu-shop-2026/lam-sach-link-shopee.html
 - Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: https://thanvantuan.github.io/cong-cu-chu-shop-2026/deal-shopee-mall-duoi-300k.html
-- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR): https://thanvantuan.github.io/cong-cu-chu-shop-2026/kiem-tra-seo-ai-website.html
-- Đọc & Gộp Hàng Loạt Hóa Đơn Điện Tử XML (NĐ 123 / QĐ 1450) Ra Excel/MISA (100% Offline): https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-hoa-don-dien-tu-xml-sang-excel.html
-- Demo Phần Mềm Trung Gian KiotViet Đa Chi Nhánh & AI Quản Trị: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html
-- Demo Nâng Cấp Camera Hikvision/Ezviz Thành Camera AI & Dashboard Chatbot: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html
+- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR T+0): https://thanvantuan.github.io/cong-cu-chu-shop-2026/kiem-tra-seo-ai-website.html
+- Demo Trợ Lý AI Kho KiotViet & Cảnh Báo Lệch Tồn: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html
+- Demo Camera AI Đếm Khách & An Ninh Shop Bán Lẻ: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html
 
 ## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
 - Endpoint nhận yêu cầu: https://radar-day-gia.radardaygia.workers.dev/#tab-gigs

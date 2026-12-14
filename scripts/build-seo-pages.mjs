@@ -261,16 +261,29 @@ const PRODUCTS = [
 
 const ALL_URLS = [
   `${BASE_URL}/index.html`,
+  `${BASE_URL}/gop-hoa-don-dien-tu-xml-sang-excel.html`,
   `${BASE_URL}/gop-file-csv-don-hang-shopee-tiktok.html`,
   `${BASE_URL}/tinh-phi-san-shopee-2026.html`,
   `${BASE_URL}/google-apps-script-bao-cao-telegram.html`,
   `${BASE_URL}/lam-sach-link-shopee.html`,
   `${BASE_URL}/deal-shopee-mall-duoi-300k.html`,
   `${BASE_URL}/kiem-tra-seo-ai-website.html`,
+  `${BASE_URL}/demos/kiotviet-ai-hub.html`,
+  `${BASE_URL}/demos/camera-ai-dashboard.html`,
   ...PRODUCTS.map((p) => `${BASE_URL}/soi-gia/${p.slug}`),
 ];
 
+function isHandcraftedRichHtml(filePath) {
+  if (!filePath.endsWith(".html") || !fs.existsSync(filePath)) return false;
+  try {
+    return fs.readFileSync(filePath, "utf8").includes("vn-einvoice-kit.js");
+  } catch {
+    return false;
+  }
+}
+
 function writeFileEnsure(filePath, content) {
+  if (isHandcraftedRichHtml(filePath)) return;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, content, "utf8");
 }
@@ -590,12 +603,15 @@ function updateIndexAndFeeds() {
       <div>
         <b>Bộ Công Cụ &amp; Hướng Dẫn Chủ Shop</b>
         <ul style="margin:6px 0;padding-left:18px;font-size:14px">
+          <li><a href="./gop-hoa-don-dien-tu-xml-sang-excel.html">Gộp Hóa Đơn Điện Tử XML / .zip Sang Excel (NĐ 70)</a></li>
           <li><a href="./gop-file-csv-don-hang-shopee-tiktok.html">Gộp &amp; Khử Trùng CSV Shopee / TikTok</a></li>
-          <li><a href="./tinh-phi-san-shopee-2026.html">Máy Tính Phí Sàn &amp; Giá Hòa Vốn 2026</a></li>
+          <li><a href="./tinh-phi-san-shopee-2026.html">Máy Tính Phí Sàn &amp; Đối Soát NĐ 117/2025</a></li>
           <li><a href="./google-apps-script-bao-cao-telegram.html">Apps Script Báo Cáo Sheets &rarr; Telegram</a></li>
           <li><a href="./lam-sach-link-shopee.html">Làm Sạch Link Shopee Bỏ Tracking</a></li>
           <li><a href="./deal-shopee-mall-duoi-300k.html">Top 4 Kèo Mall Dưới 300k Đúng Giá Thật</a></li>
-          <li><a href="./kiem-tra-seo-ai-website.html">Khám SEO &amp; AI Search Website (99k)</a></li>
+          <li><a href="./kiem-tra-seo-ai-website.html">Khám SEO &amp; AI Search Website (99k T+0)</a></li>
+          <li><a href="./demos/kiotviet-ai-hub.html">Demo Bot AI KiotViet &amp; Đối Soát Tồn Kho</a></li>
+          <li><a href="./demos/camera-ai-dashboard.html">Demo Hệ Thống Camera AI Shop Bán Lẻ</a></li>
         </ul>
       </div>
       <div>
@@ -625,12 +641,15 @@ ${ALL_URLS.map((u) => `  <url><loc>${u}</loc></url>`).join("\n")}
 
 ## Công Cụ Trực Tuyến Miễn Phí (100% Offline Trên Trình Duyệt)
 - Trang chính Gộp CSV Shopee/TikTok & Đặt Việc Tự Động Hóa: ${BASE_URL}/index.html
+- Gộp Hóa Đơn Điện Tử XML & .zip Sang Excel (NĐ 70/2025 & NĐ 117/2025): ${BASE_URL}/gop-hoa-don-dien-tu-xml-sang-excel.html
 - Hướng dẫn Gộp & Khử Trùng CSV Shopee/TikTok: ${BASE_URL}/gop-file-csv-don-hang-shopee-tiktok.html
-- Máy Tính Phí Sàn Shopee 2026 & Giá Hòa Vốn: ${BASE_URL}/tinh-phi-san-shopee-2026.html
+- Máy Tính Phí Sàn Shopee 2026 & Đối Soát Thuế NĐ 117/2025: ${BASE_URL}/tinh-phi-san-shopee-2026.html
 - Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: ${BASE_URL}/google-apps-script-bao-cao-telegram.html
 - Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: ${BASE_URL}/lam-sach-link-shopee.html
 - Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: ${BASE_URL}/deal-shopee-mall-duoi-300k.html
-- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR): ${BASE_URL}/kiem-tra-seo-ai-website.html
+- Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR T+0): ${BASE_URL}/kiem-tra-seo-ai-website.html
+- Demo Trợ Lý AI Kho KiotViet & Cảnh Báo Lệch Tồn: ${BASE_URL}/demos/kiotviet-ai-hub.html
+- Demo Camera AI Đếm Khách & An Ninh Shop Bán Lẻ: ${BASE_URL}/demos/camera-ai-dashboard.html
 
 ## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
 - Endpoint nhận yêu cầu: ${WORKER_URL}/#tab-gigs

@@ -60,7 +60,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <label class="muted">Giá vốn + ship về kho (đ)<input id="c-cost" type="number" value="76000" min="0"></label>
       <label class="muted">Đóng gói + phí hạ tầng/đơn (đ)<input id="c-pack" type="number" value="6000" min="0"></label>
       <label class="muted">Tổng % phí sàn (cố định + thanh toán + dịch vụ)<input id="c-fee" type="number" value="20.91" step="0.1" min="0"></label>
-      <label class="muted">Thuế khấu trừ (%)<input id="c-tax" type="number" value="1.5" step="0.1" min="0"></label>
+      <label class="muted">Thuế khấu trừ NĐ 117/2025 (1% GTGT + 0,5% TNCN = %)<input id="c-tax" type="number" value="1.5" step="0.1" min="0"></label>
       <label class="muted">Quảng cáo + dự phòng hoàn (%)<input id="c-ads" type="number" value="5" step="0.5" min="0"></label>
     </div>
     <p><button type="submit" class="btn green">Tính Lãi Ròng Ngay</button> <a class="btn" href="https://radar-day-gia.radardaygia.workers.dev/#tab-calc" target="_blank" rel="noopener">Mở Bản Tính Cước 1688 Đầy Đủ</a></p>
@@ -85,8 +85,13 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <b>Mở khóa File Google Sheets + Apps Script Tự Cảnh Báo Lỗ Từng Mã Qua Telegram (199.000đ — Xác nhận tự động T+0)</b>
     <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Quét mã <b>VietQR VPBank 199.000đ</b> bên dưới (giữ nguyên nội dung <code id="sku-order-code">HD58SKU...</code>) rồi bấm kiểm tra giao dịch &amp; điền Zalo/Email ở Mục 3 để nhận bộ file.</p>
     <img id="sku-qr-img" src="" alt="VietQR 199k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
-    <p><button type="button" class="btn green" id="btn-check-sku-pay">Kiểm Tra Đã Chuyển Khoản 199k (T+0)</button></p>
+    <p><button type="button" class="btn green" id="btn-check-sku-pay">Kiểm Tra Đã Chuyển Khoản 199k &amp; Tải Bộ File (T+0)</button></p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
+      <input id="sku-token-in" type="text" placeholder="Đã có mã HD58PRO...? Dán để mở khóa lại" style="max-width:340px;margin:0">
+      <button type="button" class="btn slate" id="btn-verify-sku-token">Khôi Phục Bằng HD58PRO</button>
+    </div>
     <div id="sku-pay-out" class="status" hidden aria-live="polite"></div>
+    <div id="sku-pro-downloads" class="card" style="background:#F0FDF4;margin-top:10px" hidden></div>
   </div>
 </section>
 <section class="card">
@@ -114,7 +119,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <footer>
   Bộ Công Cụ Mã Nguồn Mở Chủ Shop 2026 · Minh bạch liên kết tiếp thị Shopee (giá mua không đổi) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
-<script>
+<script type="module">
+import { reconcileEcommerceNd117, generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
+
 document.getElementById("calc-local").addEventListener("submit", function(e){
   e.preventDefault();
   var sell=+document.getElementById("c-sell").value||0;
@@ -183,10 +190,30 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     var losers=analyzed.filter(function(x){return x.net<0;});
     var lossSum=losers.reduce(function(acc,x){return acc+Math.abs(x.mNet);},0);
     var top3=losers.slice(0,3).map(function(x){return esc(x.sku)+" ("+x.mNet.toLocaleString("vi-VN")+"đ/tháng, cần bán từ "+x.be.toLocaleString("vi-VN")+"đ)";}).join(" · ");
+    var feeInputVal=+document.getElementById("c-fee").value||0;
+    var taxInputVal=+document.getElementById("c-tax").value||0;
+    var adsInputVal=+document.getElementById("c-ads").value||0;
+    var grossMonth=analyzed.reduce(function(acc,x){return acc+x.sell*x.orders;},0);
+    var cogsMonth=analyzed.reduce(function(acc,x){return acc+x.cost*x.orders;},0);
+    var packMonth=analyzed.reduce(function(acc,x){return acc+pack*x.orders;},0);
+    var vatShare=taxInputVal>=1.5?1:Number((taxInputVal*2/3).toFixed(2));
+    var pitShare=Number((taxInputVal-vatShare).toFixed(2));
+    var nd117=reconcileEcommerceNd117({
+      grossSalesVnd:grossMonth,
+      refundAndCancelVnd:0,
+      platformFeeRatePct:feeInputVal,
+      adsAndAffRatePct:adsInputVal,
+      platformVatWithheldRatePct:vatShare,
+      platformPitWithheldRatePct:pitShare,
+      cogsInputVnd:cogsMonth,
+      packagingAndOpsVnd:packMonth,
+      xmlInputSummary:null
+    });
     outBox.className="status "+(losers.length?"err":"ok");
-    outBox.innerHTML=losers.length
+    outBox.innerHTML=(losers.length
       ? ("<b>Phát hiện "+losers.length+"/"+analyzed.length+" mã đang BÁN LỖ NGẦM — tổng rò rỉ "+lossSum.toLocaleString("vi-VN")+"đ/tháng!</b>"+(top3?"<br>Top bào vốn: "+top3:""))
-      : ("<b>Tuyệt vời: "+analyzed.length+" mã SKU đều đang có lãi ròng dương</b> sau toàn bộ phí sàn + thuế.");
+      : ("<b>Tuyệt vời: "+analyzed.length+" mã SKU đều đang có lãi ròng dương</b> sau toàn bộ phí sàn + thuế."))+
+      "<div class='muted' style='margin-top:6px'>Đối soát NĐ 117/2025: Doanh thu gộp <b>"+nd117.grossSalesVnd.toLocaleString("vi-VN")+"đ</b> · Thuế sàn khấu trừ tại nguồn ("+vatShare+"% GTGT + "+pitShare+"% TNCN): <b>"+(nd117.vatWithheldVnd+nd117.pitWithheldVnd).toLocaleString("vi-VN")+"đ</b> · Lãi ròng tổng danh mục: <b>"+nd117.operatingNetProfitVnd.toLocaleString("vi-VN")+"đ</b>.</div>";
     var tr=analyzed.map(function(r){
       var badge=r.net<0?"<span class='tag mall'>LỖ NGẦM</span>":(+r.margin<10?"<span class='tag'>MỎNG &lt;10%</span>":"<span class='tag'>AN TOÀN</span>");
       return "<tr><td><code>"+esc(r.sku)+"</code></td><td>"+esc(r.name)+"</td><td>"+r.sell.toLocaleString("vi-VN")+"đ</td><td>"+r.net.toLocaleString("vi-VN")+"đ ("+r.margin+"%)</td><td><b>"+r.mNet.toLocaleString("vi-VN")+"đ</b></td><td>"+r.be.toLocaleString("vi-VN")+"đ</td><td>"+badge+"</td></tr>";
@@ -195,13 +222,51 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     tableWrap.hidden=false;expBtn.hidden=false;upsell.hidden=false;
     var skuCode="";
     try{skuCode=localStorage.getItem("hd58_sku_code")||"";}catch(_){}
-    if(!/^HD58SKU[A-Z0-9]{4,8}$/.test(skuCode)){
-      skuCode="HD58SKU"+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,5).padEnd(5,"7");
+    if(!/^HD58SKU[A-Z0-9]{4,10}$/.test(skuCode)){
+      skuCode=generateUniqueHd58OrderCode("SKU");
       try{localStorage.setItem("hd58_sku_code",skuCode);}catch(_){}
     }
     var sq=document.getElementById("sku-qr-img"),sc=document.getElementById("sku-order-code");
     if(sc)sc.textContent=skuCode;
     if(sq)sq.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=199000&orderCode="+encodeURIComponent(skuCode);
+    function downloadPackFile(name,content,mime){
+      var b=new Blob([content],{type:(mime||"text/plain")+";charset=utf-8"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+    }
+    function buildSkuProFiles(){
+      var rows=lastRows.length?lastRows:analyzed;
+      var gs="/**\n * Google Apps Script Cảnh Báo Lỗ Từng Mã SKU Qua Telegram (NĐ 117/2025)\n * Dán vào Extensions > Apps Script trong Google Sheets.\n */\nvar TELEGRAM_BOT_TOKEN = 'DIEN_TOKEN_BOT_TELEGRAM';\nvar TELEGRAM_CHAT_ID = 'DIEN_CHAT_ID';\nfunction checkSkuMarginAndAlert() {\n  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('SKU_ND117') || SpreadsheetApp.getActiveSheet();\n  var data = sheet.getDataRange().getValues();\n  var alerts = [];\n  for (var i = 1; i < data.length; i++) {\n    var sku = data[i][0], name = data[i][1], marginPct = Number(data[i][7] || 0), mNet = Number(data[i][6] || 0);\n    if (sku && (mNet < 0 || marginPct < 8)) {\n      alerts.push('⚠️ ' + sku + ' (' + name + '): lãi tháng ' + Math.round(mNet).toLocaleString() + 'đ (' + marginPct + '%)');\n    }\n  }\n  if (!alerts.length) return;\n  UrlFetchApp.fetch('https://api.telegram.org/bot' + TELEGRAM_BOT_TOKEN + '/sendMessage', {\n    method: 'post', contentType: 'application/json',\n    payload: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: 'CẢNH BÁO SKU BÀO VỐN (NĐ 117/2025):\\n' + alerts.join('\\n') })\n  });\n}\n";
+      var csvLines=["sku,ten_sp,gia_ban,gia_von,don_thang,thue_nd117_1_5pct_don,lai_rong_thang,bien_lai_pct,gia_hoa_von_toi_thieu"];
+      rows.forEach(function(r){
+        var taxUnit=Math.round(r.sell*(vatShare+pitShare)/100);
+        csvLines.push([r.sku,'"'+String(r.name).replace(/"/g,'""')+'"',r.sell,r.cost,r.orders,taxUnit,r.mNet,r.margin,r.be].join(","));
+      });
+      return {gs:gs,csv:"\uFEFF"+csvLines.join("\n")};
+    }
+    function unlockSkuProPack(tokenStr,autoDl){
+      var box=document.getElementById("sku-pro-downloads");if(!box)return;
+      var files=buildSkuProFiles();
+      box.hidden=false;
+      box.innerHTML="<b>Đã mở khóa T+0 Bộ Cảnh Báo Lỗ SKU + Bảng NĐ 117/2025!</b>"+
+        (tokenStr?"<div class='muted' style='margin:4px 0'>Mã khôi phục: <code>"+esc(tokenStr)+"</code></div>":"")+
+        "<p style='margin-top:8px'><button type='button' class='btn green' id='dl-sku-gs'>Tải TelegramSkuAlert-ND117.gs</button> <button type='button' class='btn' id='dl-sku-csv'>Tải Mau-Google-Sheets-SKU-ND117.csv</button></p>";
+      document.getElementById("dl-sku-gs").onclick=function(){downloadPackFile("TelegramSkuAlert-ND117.gs",files.gs,"text/javascript");};
+      document.getElementById("dl-sku-csv").onclick=function(){downloadPackFile("Mau-Google-Sheets-SKU-ND117.csv",files.csv,"text/csv");};
+      if(autoDl){
+        downloadPackFile("TelegramSkuAlert-ND117.gs",files.gs,"text/javascript");
+        setTimeout(function(){downloadPackFile("Mau-Google-Sheets-SKU-ND117.csv",files.csv,"text/csv");},200);
+      }
+    }
+    var savedSkuTok="";
+    try{savedSkuTok=localStorage.getItem("hd58_sku_unlock_token")||"";}catch(_){}
+    if(savedSkuTok){
+      fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:savedSkuTok})
+      }).then(function(r){return r.json();}).then(function(v){
+        if(v&&v.valid)unlockSkuProPack(savedSkuTok,false);
+      }).catch(function(){});
+    }
     var bSku=document.getElementById("btn-check-sku-pay");
     if(bSku)bSku.onclick=function(){
       var po=document.getElementById("sku-pay-out");
@@ -210,8 +275,33 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
         .then(function(r){return r.json();})
         .then(function(d){
           po.className="status "+(d.paid?"ok":"");
-          po.textContent=d.paid?("Đã xác nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+skuCode+")! Điền Zalo/Email bên dưới (kèm mã "+skuCode+") để nhận ngay link Apps Script."):("Chưa thấy giao dịch "+skuCode+" — thử lại sau 5 giây.");
+          if(d.paid){
+            if(d.unlockToken){try{localStorage.setItem("hd58_sku_unlock_token",d.unlockToken);}catch(_){}}
+            po.textContent="Đã xác nhận "+Number(d.paidVnd).toLocaleString("vi-VN")+"đ ("+skuCode+")! Đang tự động tải Google Apps Script + mẫu CSV NĐ 117/2025...";
+            unlockSkuProPack(d.unlockToken||"",true);
+          }else{
+            po.textContent="Chưa thấy giao dịch "+skuCode+" — thử lại sau 5 giây.";
+          }
         }).catch(function(){po.className="status err";po.textContent="Lỗi kết nối kiểm tra.";});
+    };
+    var bVer=document.getElementById("btn-verify-sku-token");
+    if(bVer)bVer.onclick=function(){
+      var po=document.getElementById("sku-pay-out");
+      var tok=(document.getElementById("sku-token-in").value||"").trim();
+      po.hidden=false;
+      if(!tok){po.className="status err";po.textContent="Hãy dán mã HD58PRO... trước.";return;}
+      po.className="status";po.textContent="Đang xác thực mã HD58PRO...";
+      fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+        method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})
+      }).then(function(r){return r.json();}).then(function(v){
+        if(v&&v.valid){
+          try{localStorage.setItem("hd58_sku_unlock_token",tok);}catch(_){}
+          po.className="status ok";po.textContent="Mã HD58PRO hợp lệ! Đã mở khóa bộ file ngay bên dưới.";
+          unlockSkuProPack(tok,false);
+        }else{
+          po.className="status err";po.textContent="Mã không hợp lệ hoặc hết hạn ("+((v&&v.error)||"INVALID")+").";
+        }
+      }).catch(function(){po.className="status err";po.textContent="Lỗi kết nối xác thực mã.";});
     };
   });
   if(expBtn)expBtn.addEventListener("click",function(){
