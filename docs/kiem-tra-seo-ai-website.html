@@ -167,10 +167,10 @@ import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
         "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
         "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
         "<p><button type='button' class='btn' id='pub-dl-robots'>Tải Miễn Phí robots.txt Chuẩn AI Cho "+d.hostname+" (0đ)</button></p>"+
-        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b></p>"+
+        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b> Hoặc <a href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>mua bản quốc tế ($9 USD trên Gumroad)</a></p>"+
         "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
         "<p><button type='button' class='btn' id='pub-check-seo-pay'>Kiểm Tra Đã Thanh Toán &amp; Tải 5 Tệp (T+0)</button> <a class='btn green' href='#seo-lead-form'>Nhờ Kỹ Sư Hỗ Trợ Thêm</a></p>"+
-        "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0'><input id='pub-seo-token-in' type='text' placeholder='Đã có mã HD58PRO...? Dán để tải lại 5 tệp' style='max-width:340px;margin:0'><button type='button' class='btn slate' id='pub-seo-verify-btn'>Khôi Phục Bằng HD58PRO</button></div>"+
+        "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0'><input id='pub-seo-token-in' type='text' placeholder='Dán mã HD58PRO... hoặc License Key Gumroad' style='max-width:340px;margin:0'><button type='button' class='btn slate' id='pub-seo-verify-btn'>Mở Khóa Bằng Mã / License</button></div>"+
         "<div id='pub-seo-pay-msg' class='muted'></div>"+
         "<div id='pub-seo-unlocked-pack' class='card' style='background:#F0FDF4;margin-top:10px' hidden></div>";
       var savedTok="";
@@ -203,19 +203,33 @@ import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
       if(verBtn)verBtn.addEventListener("click",function(){
         var mEl=document.getElementById("pub-seo-pay-msg");
         var tok=(document.getElementById("pub-seo-token-in").value||"").trim();
-        if(!tok){mEl.textContent="Hãy dán mã HD58PRO... trước.";return;}
-        mEl.textContent="Đang xác thực mã HD58PRO...";
-        fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
-          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})
-        }).then(function(r){return r.json();}).then(function(v){
-          if(v&&v.valid){
-            try{localStorage.setItem("hd58_seo_unlock_token",tok);}catch(_){}
-            mEl.textContent="Mã HD58PRO hợp lệ! Đang mở khóa 5 tệp cho "+d.hostname+".";
-            unlockFiveFiles(d,tok,false);
-          }else{
-            mEl.textContent="Mã không hợp lệ hoặc đã hết hạn ("+((v&&v.error)||"INVALID")+").";
-          }
-        }).catch(function(){mEl.textContent="Lỗi kết nối xác thực mã.";});
+        if(!tok){mEl.textContent="Hãy dán mã HD58PRO... hoặc License Key Gumroad trước.";return;}
+        if(/^HD58PRO\./i.test(tok)){
+          mEl.textContent="Đang xác thực mã HD58PRO...";
+          fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
+            method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tok})
+          }).then(function(r){return r.json();}).then(function(v){
+            if(v&&v.valid){
+              try{localStorage.setItem("hd58_seo_unlock_token",tok);}catch(_){}
+              mEl.textContent="Mã HD58PRO hợp lệ! Đang mở khóa 5 tệp cho "+d.hostname+".";
+              unlockFiveFiles(d,tok,false);
+            }else{
+              mEl.textContent="Mã không hợp lệ hoặc đã hết hạn ("+((v&&v.error)||"INVALID")+").";
+            }
+          }).catch(function(){mEl.textContent="Lỗi kết nối xác thực mã.";});
+        }else{
+          mEl.textContent="Đang xác thực License Key Gumroad...";
+          fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-license",{
+            method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({licenseKey:tok})
+          }).then(function(r){return r.json();}).then(function(v){
+            if(v&&v.ok){
+              mEl.textContent="License Key Gumroad hợp lệ! Đang mở khóa 5 tệp cho "+d.hostname+".";
+              unlockFiveFiles(d,"",true);
+            }else{
+              mEl.textContent=(v&&v.error)||"License Key không hợp lệ.";
+            }
+          }).catch(function(){mEl.textContent="Lỗi kết nối xác thực Gumroad.";});
+        }
       });
       var sd=document.getElementById("s-domain");if(sd&&!sd.value)sd.value=d.hostname;
       var dlBtn=document.getElementById("pub-dl-robots");
