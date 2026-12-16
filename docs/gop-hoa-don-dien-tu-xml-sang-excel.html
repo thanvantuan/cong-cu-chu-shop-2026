@@ -349,7 +349,7 @@ var btnNdSample=document.getElementById("btn-nd117-sample");
 if(btnNdSample)btnNdSample.addEventListener("click",function(){
   var feeXml='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26SAN</KHHDon><SHDon>0008812</SHDon><NLap>2026-12-12</NLap></TTChung><NDHDon><NBan><Ten>Công ty Sàn TMĐT Mẫu</Ten><MST>0311223344</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Phí dịch vụ + cố định sàn tháng 12</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>2500000</DGia><ThTien>2500000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2500000</TgTCThue><TgTThue>200000</TgTThue><TgTTTBSo>2700000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
   renderResults([{fileName:"hoa_don_phi_san_mau.xml",xmlText:feeXml}]);
-  runNd117Csv("ma_don,trang_thai,doanh_thu,phi_san,thue_khau_tru\nDH01,Hoàn thành,10000000,2000000,150000\nDH02,Hoàn thành,5000000,1000000,75000\nDH03,Đã hoàn/hủy,2000000,200000,30000");
+  runNd117Csv("Mã đơn hàng,Mã SKU,Trạng thái,Tổng giá bán,Số tiền về ví,Phí cố định,Phí thanh toán,Phí dịch vụ,Thuế khấu trừ\nDH01,SP01,Hoàn thành,10000000,7700000,1000000,600000,550000,150000\nDH02,SP02,Hoàn thành,5000000,3825000,500000,300000,300000,75000\nDH03,SP03,Hoàn thành,100000,-12000,12000,80000,20000,1500");
 });
 
 document.getElementById("btn-verify-lic").addEventListener("click",function(){
