@@ -157,6 +157,8 @@ import {
   mergeVnEInvoiceBatch,
   reconcileEcommerceNd117,
   generateUniqueHd58OrderCode,
+  parseEcommerceSettlementCsv,
+  crossCheckSettlementWithXmlBatch,
   OCSP_OFFLINE_DISCLAIMER,
 } from "./assets/vn-einvoice-kit.js";
 
@@ -324,30 +326,19 @@ document.getElementById("btn-dl-lines").addEventListener("click",function(){
 
 function runNd117Csv(rawCsv){
   var out=document.getElementById("nd117-out");if(!out)return;
-  var lines=String(rawCsv||"").replace(/^\uFEFF/,"").trim().split(/\r?\n/).filter(Boolean);
-  if(lines.length<2){out.hidden=false;out.className="status err";out.textContent="CSV cần dòng tiêu đề và ít nhất 1 dòng đơn hàng.";return;}
-  var delim=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?";":",";
-  var cols0=lines[0].split(delim).map(function(x){return x.trim().toLowerCase();});
-  var findC=function(ks){for(var i=0;i<cols0.length;i++){for(var j=0;j<ks.length;j++){if(cols0[i].indexOf(ks[j])>=0)return i;}}return -1;};
-  var iSt=findC(["trang_thai","status","trạng"]),iRv=findC(["doanh_thu","revenue","gia_ban"]),iFe=findC(["phi_san","platform_fee","phi_dich_vu"]),iTx=findC(["thue","tax"]);
-  var grossRev=0,refundRev=0,compCnt=0,canCnt=0,csvFee=0,csvTax=0;
-  for(var r=1;r<lines.length;r++){
-    var cs=lines[r].split(delim);
-    var st=String(iSt>=0?cs[iSt]:"hoàn thành").toLowerCase();
-    var okComp=/(hoàn thành|hoan thanh|thành công|thanh cong|completed|delivered)/.test(st);
-    var isCan=!okComp&&/(huy|hủy|cancel|hoan|hoàn|return|refund)/.test(st);
-    var rv=parseVnNumber(iRv>=0?cs[iRv]:cs[2]),fe=parseVnNumber(iFe>=0?cs[iFe]:cs[3]),tx=parseVnNumber(iTx>=0?cs[iTx]:cs[4]);
-    grossRev+=rv;
-    if(isCan){canCnt++;refundRev+=rv;}else{compCnt++;}
-    csvFee+=fe;csvTax+=tx;
-  }
-  var xmlSum=lastBatch?{preTaxTotalVnd:lastBatch.preTaxTotalVnd,vatTotalVnd:lastBatch.vatTotalVnd}:{preTaxTotalVnd:0,vatTotalVnd:0};
-  var nd=reconcileEcommerceNd117({grossSalesVnd:grossRev,refundAndCancelVnd:refundRev,cogsInputVnd:csvFee,packagingAndOpsVnd:0,xmlInputSummary:xmlSum});
-  var taxDiff=Math.max(0,Math.round(csvTax-nd.totalNd117TaxWithheldVnd));
-  out.hidden=false;out.className=(nd.missingInputInvoiceGapVnd>0||taxDiff>0)?"status err":"status ok";
-  out.innerHTML="<b>Kết quả đối soát NĐ 117/2025:</b> "+compCnt+" đơn hoàn thành (DT "+fmt(nd.taxableRevenueVnd)+") · "+canCnt+" đơn hoàn/hủy ("+fmt(nd.refundedVnd)+")."+
-    "<br>• <b>Phí sàn trừ trên ví:</b> "+fmt(csvFee)+" vs <b>Tổng XML phí sàn:</b> "+fmt(xmlSum.preTaxTotalVnd)+" &rarr; <b>Thiếu hóa đơn XML đầu vào: "+fmt(nd.missingInputInvoiceGapVnd)+"</b> (đã phủ "+nd.invoiceCoveragePct+"%)"+
-    "<br>• <b>Thuế NĐ 117 (1% GTGT "+fmt(nd.vatWithheldVnd)+" + 0,5% TNCN "+fmt(nd.pitWithheldVnd)+" = "+fmt(nd.totalNd117TaxWithheldVnd)+"):</b> CSV trừ "+fmt(csvTax)+" &rarr; <b>Chênh lệch cần rà: "+fmt(taxDiff)+"</b>";
+  var settlement=parseEcommerceSettlementCsv(rawCsv);
+  if(!settlement||!settlement.ok){out.hidden=false;out.className="status err";out.textContent="CSV cần dòng tiêu đề và ít nhất 1 dòng đơn hàng.";return;}
+  var cc=crossCheckSettlementWithXmlBatch(settlement,lastBatch);
+  out.hidden=false;out.className=(cc.unbilledPlatformFeeGapVnd>0||cc.nd117WithholdingDiffVnd>0||cc.negativeNetOrderCount>0)?"status err":"status ok";
+  var allowFull=(proUnlocked||cc.orderCount<=10);
+  out.innerHTML="<b>Kết quả đối soát chéo CSV &times; XML (NĐ 117/2025):</b> "+cc.orderCount+" đơn hợp lệ · <b style='color:#B91C1C'>"+cc.negativeNetOrderCount+" đơn âm tiền</b> (lỗ "+fmt(cc.negativeLossVnd)+") · "+cc.feeOverchargeCount+" đơn phí sàn &gt; 28%."+
+    "<br>• <b>Phí sàn trừ ví:</b> "+fmt(cc.totalPlatformFeesVnd)+" vs <b>Tổng XML phí sàn:</b> "+fmt(cc.billedPlatformFeesVnd)+" &rarr; <b>Thiếu hóa đơn XML đầu vào: "+fmt(cc.unbilledPlatformFeeGapVnd)+"</b>"+
+    "<br>• <b>Thuế NĐ 117 (1,5% chuẩn "+fmt(cc.expectedNd117TaxVnd)+"):</b> CSV trừ "+fmt(cc.actualTaxWithheldVnd)+" &rarr; <b>Chênh lệch: "+fmt(cc.nd117WithholdingDiffVnd)+"</b>"+
+    "<p style='margin:8px 0 0'>"+(allowFull
+      ? "<button type='button' class='btn green' id='btn-dl-01cnkd'>Tải Phụ Lục 01-2/BK-HĐKD (CSV Chuẩn Thuế)</button>"
+      : "<a class='btn' href='#sec-pro'>Mở Khóa 299k / $9 Để Tải Trọn Phụ Lục 01-2/BK-HĐKD ("+cc.orderCount+" Đơn)</a>")+"</p>";
+  var dlBk=document.getElementById("btn-dl-01cnkd");
+  if(dlBk)dlBk.addEventListener("click",function(){downloadBlobText("phu-luc-01-2-bk-hdkd-nd117.csv",cc.declaration01CnkdCsvBom);});
 }
 var ndCsvEl=document.getElementById("nd117-csv-file");
 if(ndCsvEl)ndCsvEl.addEventListener("change",function(e){

@@ -1122,3 +1122,793 @@ export function evaluateGumroadLicenseResponse(apiJson, { expectedProductId = ""
     createdAt: p.created_at || null,
   };
 }
+
+const ALLOWED_SHOPEE_HOSTS = new Set(["shopee.vn", "www.shopee.vn", "s.shopee.vn", "shp.ee"]);
+
+const DABO_BOUNTY_DOMAINS = Object.freeze([
+  "clustly.ai",
+  "bountybook.ai",
+  "taskmarket.dev",
+  "market.daydreams.systems",
+  "fastlance.vn",
+  "workway.vn",
+  "lemonsqueezy.com",
+  "sharecode.vn",
+]);
+
+const RCE_RISK_PATTERNS = [
+  /curl\s+[^|\n]*\|\s*(?:sh|bash|zsh)\b/i,
+  /\biex\s*\(/i,
+  /taskmarket-job\.mjs/i,
+  /--check\b.*\b(?:node|npx|python)\b/i,
+  /\b(?:private\s*key|seed\s*phrase|mnemonic)\b/i,
+];
+
+const HONEYPOT_PATTERNS = [
+  /\brecount_[a-z0-9_]+/i,
+  /\bagent-conformance-quarantine\b/i,
+  /\bprotocol-conformance-relay\b/i,
+  /\bsolve\s+(?:the\s+)?captcha\b/i,
+];
+
+function normalizeHeaderKey(header) {
+  return String(header || "")
+    .replace(/^\uFEFF/, "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function detectCsvDelimiter(headerLine) {
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let inQuotes = false;
+  for (let i = 0; i < headerLine.length; i += 1) {
+    const ch = headerLine[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+    } else if (!inQuotes && Object.hasOwn(counts, ch)) {
+      counts[ch] += 1;
+    }
+  }
+  if (counts[";"] > counts[","] && counts[";"] >= counts["\t"]) return ";";
+  if (counts["\t"] > counts[","] && counts["\t"] >= counts[";"]) return "\t";
+  return ",";
+}
+
+function parseCsvMatrix(rawText) {
+  const text = String(rawText || "").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  if (!text.trim()) return [];
+  const firstBreak = text.indexOf("\n");
+  const firstLine = firstBreak === -1 ? text : text.slice(0, firstBreak);
+  const delimiter = detectCsvDelimiter(firstLine);
+
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(cell);
+      cell = "";
+    } else if (ch === "\n") {
+      row.push(cell);
+      if (row.some((c) => c.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+
+  row.push(cell);
+  if (row.some((c) => c.trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function parseSettlementVndAmount(raw) {
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : 0;
+  const clean = String(raw ?? "").trim().replace(/\s+/g, "");
+  if (!clean) return 0;
+  if (/^[+-]?\d{1,3}(?:[.,]\d{3})+$/.test(clean) || /^\(\d{1,3}(?:[.,]\d{3})+\)$/.test(clean)) {
+    return parseVnNumber(clean.replace(/[.,]/g, ""));
+  }
+  return parseVnNumber(clean);
+}
+
+function resolveSettlementColumnMap(headers) {
+  const normHeaders = headers.map(normalizeHeaderKey);
+  const findIdx = (patterns) => normHeaders.findIndex((h) => patterns.some((re) => re.test(h)));
+
+  return {
+    orderId: findIdx([/^ma don hang$/, /^order id$/, /^ma giao dich$/]),
+    status: findIdx([/trang thai/, /order status/, /status/]),
+    sku: findIdx([/^ma sku$/, /sku phan loai/, /seller sku/, /^sku$/]),
+    grossSales: findIdx([/tong gia ban/, /tong so tien/, /gia san pham/, /gross/, /tong tien hang/]),
+    netPayout: findIdx([/tong tien da thanh toan/, /so tien ve vi/, /net payout/, /doanh thu don hang/, /tien thuc nhan/]),
+    fixedFee: findIdx([/phi co dinh/, /commission fee/, /hoa hong san/]),
+    paymentFee: findIdx([/phi thanh toan/, /phi xu ly giao dich/, /transaction fee/, /payment fee/]),
+    serviceFee: findIdx([/phi dich vu/, /service fee/, /voucher xtra/, /freeship xtra/]),
+    infraFee: findIdx([/phi ha tang/, /infrastructure fee/]),
+    taxWithheld: findIdx([/thue khau tru/, /thue gtgt/, /thue tncn/, /withholding tax/, /nd 117/]),
+    returnFee: findIdx([/phi hoan/, /phi tra hang/, /cuoc van chuyen tra hang/, /return shipping fee/]),
+  };
+}
+
+/**
+ * Phân tích báo cáo quyết toán ví sàn Shopee/TikTok (`CSV` tách `,`/`;`/`\t`, có BOM/ngoặc kép),
+ * bóc từng đơn làm âm ví (`< 0đ`), đơn phí vượt trần và tổng thuế đã khấu trừ theo `NĐ 117/2025`.
+ */
+export function parseEcommerceSettlementCsv(csvText, { maxFeeAlertPct = 28 } = {}) {
+  const matrix = parseCsvMatrix(csvText);
+  if (matrix.length < 2) {
+    return {
+      ok: false,
+      error: "EMPTY_OR_MISSING_ROWS",
+      orderCount: 0,
+      cancelledCount: 0,
+      orders: [],
+      negativeNetOrders: [],
+      feeOverchargeOrders: [],
+      totals: {
+        grossSalesVnd: 0,
+        netPayoutVnd: 0,
+        fixedFeeVnd: 0,
+        paymentFeeVnd: 0,
+        serviceFeeVnd: 0,
+        infraFeeVnd: 0,
+        returnFeeVnd: 0,
+        totalPlatformFeesVnd: 0,
+        taxWithheldVnd: 0,
+        negativeLossVnd: 0,
+      },
+    };
+  }
+
+  const col = resolveSettlementColumnMap(matrix[0]);
+  if (col.orderId === -1 && col.grossSales === -1 && col.netPayout === -1) {
+    return {
+      ok: false,
+      error: "UNRECOGNIZED_SETTLEMENT_HEADERS",
+      orderCount: 0,
+      cancelledCount: 0,
+      orders: [],
+      negativeNetOrders: [],
+      feeOverchargeOrders: [],
+      totals: {
+        grossSalesVnd: 0,
+        netPayoutVnd: 0,
+        fixedFeeVnd: 0,
+        paymentFeeVnd: 0,
+        serviceFeeVnd: 0,
+        infraFeeVnd: 0,
+        returnFeeVnd: 0,
+        totalPlatformFeesVnd: 0,
+        taxWithheldVnd: 0,
+        negativeLossVnd: 0,
+      },
+    };
+  }
+
+  const seenOrders = new Set();
+  const orders = [];
+  const negativeNetOrders = [];
+  const feeOverchargeOrders = [];
+  let cancelledCount = 0;
+
+  const totals = {
+    grossSalesVnd: 0,
+    netPayoutVnd: 0,
+    fixedFeeVnd: 0,
+    paymentFeeVnd: 0,
+    serviceFeeVnd: 0,
+    infraFeeVnd: 0,
+    returnFeeVnd: 0,
+    totalPlatformFeesVnd: 0,
+    taxWithheldVnd: 0,
+    negativeLossVnd: 0,
+  };
+
+  for (let i = 1; i < matrix.length; i += 1) {
+    const row = matrix[i];
+    const orderId = col.orderId >= 0 ? String(row[col.orderId] || "").trim() : `ROW_${i}`;
+    if (!orderId || seenOrders.has(orderId)) continue;
+    seenOrders.add(orderId);
+
+    const status = col.status >= 0 ? String(row[col.status] || "").trim() : "";
+    const normStatus = normalizeHeaderKey(status);
+    const isCancelledNoShip = /\bhuy\b|\bcancel\b/.test(normStatus) && !/hoan|tra hang|return/.test(normStatus);
+    if (isCancelledNoShip) {
+      cancelledCount += 1;
+      continue;
+    }
+
+    const grossSalesVnd = Math.max(0, parseSettlementVndAmount(col.grossSales >= 0 ? row[col.grossSales] : 0));
+    const fixedFeeVnd = Math.abs(parseSettlementVndAmount(col.fixedFee >= 0 ? row[col.fixedFee] : 0));
+    const paymentFeeVnd = Math.abs(parseSettlementVndAmount(col.paymentFee >= 0 ? row[col.paymentFee] : 0));
+    const serviceFeeVnd = Math.abs(parseSettlementVndAmount(col.serviceFee >= 0 ? row[col.serviceFee] : 0));
+    const infraFeeVnd = Math.abs(parseSettlementVndAmount(col.infraFee >= 0 ? row[col.infraFee] : 0));
+    const taxWithheldVnd = Math.abs(parseSettlementVndAmount(col.taxWithheld >= 0 ? row[col.taxWithheld] : 0));
+    const returnFeeVnd = Math.abs(parseSettlementVndAmount(col.returnFee >= 0 ? row[col.returnFee] : 0));
+
+    const totalFeesVnd = fixedFeeVnd + paymentFeeVnd + serviceFeeVnd + infraFeeVnd + returnFeeVnd;
+    const rawNet = col.netPayout >= 0 && String(row[col.netPayout] || "").trim() !== ""
+      ? parseSettlementVndAmount(row[col.netPayout])
+      : grossSalesVnd - totalFeesVnd - taxWithheldVnd;
+
+    const feeRatePct = grossSalesVnd > 0 ? Number(((totalFeesVnd / grossSalesVnd) * 100).toFixed(2)) : 0;
+    const sku = col.sku >= 0 ? String(row[col.sku] || "").trim() : "";
+
+    const record = {
+      orderId,
+      sku,
+      status,
+      grossSalesVnd,
+      fixedFeeVnd,
+      paymentFeeVnd,
+      serviceFeeVnd,
+      infraFeeVnd,
+      returnFeeVnd,
+      totalFeesVnd,
+      taxWithheldVnd,
+      netPayoutVnd: rawNet,
+      feeRatePct,
+    };
+    orders.push(record);
+
+    totals.grossSalesVnd += grossSalesVnd;
+    totals.netPayoutVnd += rawNet;
+    totals.fixedFeeVnd += fixedFeeVnd;
+    totals.paymentFeeVnd += paymentFeeVnd;
+    totals.serviceFeeVnd += serviceFeeVnd;
+    totals.infraFeeVnd += infraFeeVnd;
+    totals.returnFeeVnd += returnFeeVnd;
+    totals.totalPlatformFeesVnd += totalFeesVnd;
+    totals.taxWithheldVnd += taxWithheldVnd;
+
+    if (rawNet < 0) {
+      negativeNetOrders.push(record);
+      totals.negativeLossVnd += Math.abs(rawNet);
+    }
+    if (grossSalesVnd > 0 && feeRatePct > maxFeeAlertPct) {
+      feeOverchargeOrders.push(record);
+    }
+  }
+
+  return {
+    ok: true,
+    error: null,
+    orderCount: orders.length,
+    cancelledCount,
+    orders,
+    negativeNetOrders,
+    feeOverchargeOrders,
+    totals,
+  };
+}
+
+/**
+ * Đối soát chéo Quyết toán ví sàn (`parseEcommerceSettlementCsv`) với Lô hóa đơn `.xml`/`.zip` (`mergeVnEInvoiceBatch`),
+ * tách riêng hóa đơn phí dịch vụ sàn và hóa đơn hàng hóa đầu vào để xuất phụ lục kê khai `01-2/BK-HĐKD` (`UTF-8 BOM`).
+ */
+export function crossCheckSettlementWithXmlBatch(
+  settlement,
+  xmlBatchSummary,
+  {
+    platformSellerKeywords = ["shopee", "tiktok", "lazada", "tiki"],
+    expectedNd117RatePct = 1.5,
+  } = {}
+) {
+  const sTotals = settlement?.totals || {};
+  const invoices = Array.isArray(xmlBatchSummary?.invoices) ? xmlBatchSummary.invoices : [];
+  const kws = platformSellerKeywords.map((k) => String(k || "").trim().toLowerCase()).filter(Boolean);
+
+  let billedPlatformFeesVnd = 0;
+  let billedGoodsCostVnd = 0;
+  let totalInputVatVnd = 0;
+
+  for (const inv of invoices) {
+    const sellerLower = String(inv?.sellerName || "").toLowerCase();
+    const isPlatformFeeInvoice = kws.some((kw) => sellerLower.includes(kw));
+    if (isPlatformFeeInvoice) {
+      billedPlatformFeesVnd += Number(inv?.grandTotalVnd) || 0;
+    } else {
+      billedGoodsCostVnd += Number(inv?.preTaxTotalVnd) || 0;
+    }
+    totalInputVatVnd += Number(inv?.vatTotalVnd) || 0;
+  }
+
+  const grossSalesVnd = Number(sTotals.grossSalesVnd) || 0;
+  const totalPlatformFeesVnd = Number(sTotals.totalPlatformFeesVnd) || 0;
+  const actualTaxWithheldVnd = Number(sTotals.taxWithheldVnd) || 0;
+  const rawRate = expectedNd117RatePct ?? 1.5;
+  const expectedNd117TaxVnd = Math.round((grossSalesVnd * (Number.isFinite(Number(rawRate)) ? Number(rawRate) : 1.5)) / 100);
+  const nd117WithholdingDiffVnd = actualTaxWithheldVnd - expectedNd117TaxVnd;
+  const unbilledPlatformFeeGapVnd = Math.max(0, totalPlatformFeesVnd - billedPlatformFeesVnd);
+
+  const ledgerRows = [
+    ["Hang_Muc_Ke_Khai_01_CNKD", "Gia_Tri_VND", "Ghi_Chu_Doi_Soat"],
+    ["Doanh_thu_ban_hang_giao_thanh_cong", grossSalesVnd, `So don: ${settlement?.orderCount || 0}`],
+    ["Tong_phi_san_va_hoan_hang", totalPlatformFeesVnd, `Hoa don phi san da tai XML: ${billedPlatformFeesVnd} VND`],
+    ["Chenh_lech_thieu_hoa_don_phi_san", unbilledPlatformFeeGapVnd, unbilledPlatformFeeGapVnd > 0 ? "CAN TAI THEM XML PHI SAN" : "DA DU CHUNG TU"],
+    ["Thue_ND117_thuc_tru_tren_san", actualTaxWithheldVnd, `Du tinh 1.5%: ${expectedNd117TaxVnd} VND (chenh ${nd117WithholdingDiffVnd})`],
+    ["Gia_von_nhap_hang_co_hoa_don_XML", billedGoodsCostVnd, `Thue GTGT dau vao hop le: ${totalInputVatVnd} VND`],
+    ["So_tien_thuc_ve_vi_san", Number(sTotals.netPayoutVnd) || 0, `Don am vi: ${settlement?.negativeNetOrders?.length || 0}`],
+  ];
+
+  return {
+    orderCount: settlement?.orderCount || 0,
+    negativeNetOrderCount: settlement?.negativeNetOrders?.length || 0,
+    negativeLossVnd: Number(sTotals.negativeLossVnd) || 0,
+    feeOverchargeCount: settlement?.feeOverchargeOrders?.length || 0,
+    grossSalesVnd,
+    totalPlatformFeesVnd,
+    billedPlatformFeesVnd,
+    unbilledPlatformFeeGapVnd,
+    actualTaxWithheldVnd,
+    expectedNd117TaxVnd,
+    nd117WithholdingDiffVnd,
+    billedGoodsCostVnd,
+    totalInputVatVnd,
+    declaration01CnkdCsvBom: `\uFEFF${ledgerRows.map((r) => r.map(csvSafeCell).join(",")).join("\n")}`,
+  };
+}
+
+/**
+ * Bộ xử lý giao thức `MCP Streamable-HTTP` (`JSON-RPC 2.0`, `2025-11-25`) không trạng thái cho Worker `radar-day-gia`:
+ * cho phép mọi client Cursor/Claude dùng miễn phí trong ngưỡng (`freeLimit`) và dẫn luồng nâng cấp `VietQR T+0`/`Gumroad`.
+ */
+export function handleStatelessMcpJsonRpc(
+  payload,
+  {
+    serverName = "hd58-vn-seller-tax-mcp",
+    serverVersion = "1.0.0",
+    checkoutVietQrUrl = "https://thanvantuan.github.io/cong-cu-chu-shop-2026/tinh-phi-san-shopee-2026.html",
+    checkoutGumroadUrl = "https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro",
+    freeCsvRowLimit = 10,
+    isProAuthorized = false,
+  } = {}
+) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) || payload.jsonrpc !== "2.0") {
+    return {
+      httpStatus: 400,
+      body: { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid JSON-RPC 2.0 request." } },
+    };
+  }
+
+  if (!Object.hasOwn(payload, "id") || payload.id === undefined) {
+    return { httpStatus: 204, body: null };
+  }
+
+  const id = payload.id;
+  const method = String(payload.method || "");
+
+  if (method === "initialize") {
+    return {
+      httpStatus: 200,
+      body: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion: "2025-11-25",
+          capabilities: { tools: { listChanged: false } },
+          serverInfo: { name: serverName, version: serverVersion },
+        },
+      },
+    };
+  }
+
+  if (method === "ping") {
+    return { httpStatus: 200, body: { jsonrpc: "2.0", id, result: {} } };
+  }
+
+  if (method === "tools/list") {
+    return {
+      httpStatus: 200,
+      body: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          tools: [
+            {
+              name: "reconcile_shopee_nd117_csv",
+              description:
+                "Parse Shopee/TikTok settlement CSV, detect negative-margin & fee-overcharge orders, and verify ND 117/2025 1.5% withholding.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  csvText: { type: "string", description: "Raw settlement CSV text." },
+                  maxFeeAlertPct: { type: "number", default: 28 },
+                },
+                required: ["csvText"],
+              },
+            },
+            {
+              name: "estimate_sku_nd117_break_even",
+              description:
+                "Calculate net profit and minimum break-even price for a Vietnam Shopee/TikTok SKU under 2026 platform fees and ND 117/2025.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  salePriceVnd: { type: "number" },
+                  costPriceVnd: { type: "number" },
+                  fixedFeePct: { type: "number", default: 10 },
+                  paymentFeePct: { type: "number", default: 6 },
+                  serviceFeePct: { type: "number", default: 2 },
+                  infraFeeVnd: { type: "number", default: 3000 },
+                  nd117TaxPct: { type: "number", default: 1.5 },
+                },
+                required: ["salePriceVnd", "costPriceVnd"],
+              },
+            },
+            {
+              name: "check_einvoice_xml_summary",
+              description:
+                "Validate one Vietnam QD 1450/ND 70 e-invoice XML offline (XXE-safe, isolates buyer MST, computes tax summary & OCSP disclaimer).",
+              inputSchema: {
+                type: "object",
+                properties: { xmlText: { type: "string" }, fileName: { type: "string" } },
+                required: ["xmlText"],
+              },
+            },
+            {
+              name: "get_upgrade_checkout_urls",
+              description:
+                "Generate a collision-free HD58 VietQR T+0 order code and Gumroad checkout links to unlock unlimited pro batches.",
+              inputSchema: {
+                type: "object",
+                properties: {
+                  productTag: { type: "string", enum: ["XML", "SEO", "SKU", "BOT"], default: "XML" },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  if (method === "tools/call") {
+    const toolName = String(payload.params?.name || "");
+    const args = payload.params?.arguments || {};
+
+    if (toolName === "check_einvoice_xml_summary") {
+      const parsedXml = parseVnEInvoiceXml(String(args.xmlText || ""), { fileName: String(args.fileName || "") });
+      return {
+        httpStatus: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: JSON.stringify(parsedXml) }],
+            isError: !parsedXml.ok,
+          },
+        },
+      };
+    }
+
+    if (toolName === "get_upgrade_checkout_urls") {
+      const requestedTag = String(args.productTag || "XML").trim().toUpperCase();
+      const safeTag = ["XML", "SEO", "SKU", "BOT"].includes(requestedTag) ? requestedTag : "XML";
+      const orderCode = generateUniqueHd58OrderCode(safeTag);
+      return {
+        httpStatus: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  orderCode,
+                  productTag: safeTag,
+                  vietQrPageUrl: checkoutVietQrUrl,
+                  gumroadUrl: checkoutGumroadUrl,
+                }),
+              },
+            ],
+            isError: false,
+          },
+        },
+      };
+    }
+
+    if (toolName === "estimate_sku_nd117_break_even") {
+      const price = Math.max(0, Number(args.salePriceVnd) || 0);
+      const cost = Math.max(0, Number(args.costPriceVnd) || 0);
+      const infra = Math.max(0, Number(args.infraFeeVnd ?? 3000) || 0);
+      const pctSum =
+        (Math.max(0, Number(args.fixedFeePct ?? 10) || 0) +
+          Math.max(0, Number(args.paymentFeePct ?? 6) || 0) +
+          Math.max(0, Number(args.serviceFeePct ?? 2) || 0) +
+          Math.max(0, Number(args.nd117TaxPct ?? 1.5) || 0)) /
+        100;
+      const netVnd = Math.round(price * (1 - pctSum) - infra - cost);
+      const breakEvenVnd = pctSum < 1 ? Math.ceil((cost + infra) / (1 - pctSum)) : null;
+
+      return {
+        httpStatus: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify({
+                  salePriceVnd: price,
+                  costPriceVnd: cost,
+                  totalVariablePct: Number((pctSum * 100).toFixed(2)),
+                  infraFeeVnd: infra,
+                  netProfitVnd: netVnd,
+                  breakEvenPriceVnd: breakEvenVnd,
+                  isLoss: netVnd < 0,
+                }),
+              },
+            ],
+            isError: false,
+          },
+        },
+      };
+    }
+
+    if (toolName === "reconcile_shopee_nd117_csv") {
+      const feeCap = args.maxFeeAlertPct ?? 28;
+      const parsed = parseEcommerceSettlementCsv(String(args.csvText || ""), {
+        maxFeeAlertPct: Number.isFinite(Number(feeCap)) ? Number(feeCap) : 28,
+      });
+      if (!parsed.ok) {
+        return {
+          httpStatus: 200,
+          body: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text: JSON.stringify({ ok: false, error: parsed.error }) }],
+              isError: true,
+            },
+          },
+        };
+      }
+
+      const overLimit = !isProAuthorized && parsed.orderCount > freeCsvRowLimit;
+      const summary = {
+        ok: true,
+        tier: isProAuthorized ? "PRO" : "FREE_PREVIEW",
+        totalOrdersInCsv: parsed.orderCount,
+        previewCap: isProAuthorized ? parsed.orderCount : freeCsvRowLimit,
+        truncated: overLimit,
+        negativeNetOrderCount: parsed.negativeNetOrders.length,
+        feeOverchargeCount: parsed.feeOverchargeOrders.length,
+        totals: parsed.totals,
+        negativeNetSample: (overLimit ? parsed.negativeNetOrders.slice(0, 3) : parsed.negativeNetOrders).map((o) => ({
+          orderId: o.orderId,
+          sku: o.sku,
+          netPayoutVnd: o.netPayoutVnd,
+          feeRatePct: o.feeRatePct,
+        })),
+        ...(overLimit
+          ? {
+              upgradePrompt: {
+                message: `Free MCP preview is capped at ${freeCsvRowLimit} orders; unlock unlimited settlement + XML cross-check via VietQR T+0 or Gumroad.`,
+                vietQrUrl: checkoutVietQrUrl,
+                gumroadUrl: checkoutGumroadUrl,
+              },
+            }
+          : {}),
+      };
+
+      return {
+        httpStatus: 200,
+        body: {
+          jsonrpc: "2.0",
+          id,
+          result: { content: [{ type: "text", text: JSON.stringify(summary) }], isError: false },
+        },
+      };
+    }
+
+    return {
+      httpStatus: 200,
+      body: { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown tool: ${toolName}` } },
+    };
+  }
+
+  return {
+    httpStatus: 200,
+    body: { jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } },
+  };
+}
+
+/**
+ * Tạo bản kê khai chuẩn `Official MCP Registry` (`2025-12-11/server.schema.json`) để đẩy server công khai lên `registry.modelcontextprotocol.io`.
+ */
+export function buildOfficialMcpRegistryManifest({
+  name = "io.github.thanvantuan/vn-seller-nd117-xml-mcp",
+  title = "Vietnam E-Invoice XML & E-Commerce ND 117 Settlement MCP",
+  description = "Stateless toolset to audit Vietnam Shopee/TikTok settlement CSVs under ND 117/2025 and estimate SKU break-even pricing.",
+  version = "1.0.0",
+  remoteMcpUrl = "https://radar-day-gia.radardaygia.workers.dev/mcp",
+  repositoryUrl = "https://github.com/thanvantuan/llms-txt-seo-auditor",
+} = {}) {
+  return {
+    $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    name,
+    title,
+    description,
+    version,
+    websiteUrl: repositoryUrl,
+    repository: { url: repositoryUrl, source: "github" },
+    remotes: [{ type: "streamable-http", url: remoteMcpUrl }],
+  };
+}
+
+function rewriteSafeShopeeAffiliateUrl(rawUrl, kocAffiliateId) {
+  let parsed;
+  try {
+    parsed = new URL(String(rawUrl || "").trim());
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port) return null;
+  if (!ALLOWED_SHOPEE_HOSTS.has(parsed.hostname.toLowerCase())) return null;
+
+  parsed.searchParams.set("utm_source", `an_${kocAffiliateId}`);
+  parsed.searchParams.set("utm_medium", "affiliates");
+  parsed.searchParams.set("utm_campaign", "hd58_koc_trial_48h");
+  return parsed.toString();
+}
+
+/**
+ * Tạo gói dùng thử `48 giờ` gắn sẵn `affiliate_id` của KOC (`utm_source=an_<id>`) + thông báo hết hạn thanh toán `450k` (`HD58BOT`).
+ */
+export function buildB2kKocTrialPreviewPackage({
+  kocName,
+  kocAffiliateId,
+  deals = [],
+  monthlyPriceVnd = 450000,
+  trialHours = 48,
+} = {}) {
+  const cleanName = String(kocName || "").trim();
+  const cleanAffId = String(kocAffiliateId || "").trim();
+  if (!cleanName) throw new Error("INVALID_KOC_NAME: Thiếu tên KOC/kênh cần dựng mẫu.");
+  if (!/^\d{5,20}$/.test(cleanAffId)) {
+    throw new Error("INVALID_KOC_AFFILIATE_ID: affiliate_id Shopee phải gồm 5..20 chữ số.");
+  }
+
+  const formattedDeals = [];
+  const rejectedUrls = [];
+
+  for (const deal of Array.isArray(deals) ? deals : []) {
+    const safeUrl = rewriteSafeShopeeAffiliateUrl(deal?.url, cleanAffId);
+    if (!safeUrl) {
+      rejectedUrls.push(String(deal?.url || ""));
+      continue;
+    }
+    const salePriceVnd = Math.max(0, Number(deal?.salePriceVnd) || 0);
+    const listPriceVnd = Math.max(salePriceVnd, Number(deal?.listPriceVnd) || salePriceVnd);
+    const discountPct = listPriceVnd > 0 ? Math.round(((listPriceVnd - salePriceVnd) / listPriceVnd) * 100) : 0;
+
+    formattedDeals.push({
+      title: String(deal?.title || "Sản phẩm Shopee Mall").trim().slice(0, 120),
+      salePriceVnd,
+      listPriceVnd,
+      discountPct,
+      affiliateUrl: safeUrl,
+    });
+  }
+
+  const lines = [
+    `[DÙNG THỬ ${trialHours}H] BẢN TIN KÈO ĐÁY RIÊNG CHO ${cleanName} (Mã Aff: an_${cleanAffId})`,
+    ...formattedDeals.map(
+      (d, idx) =>
+        `${idx + 1}. ${d.title} — ${d.salePriceVnd.toLocaleString("vi-VN")}đ (-${d.discountPct}%) -> ${d.affiliateUrl}`
+    ),
+    `---`,
+    `Toàn bộ click từ bản tin này đi thẳng về ví Affiliate của ${cleanName}. Duy trì Bot bơm kèo tự động chỉ ${Number(monthlyPriceVnd).toLocaleString("vi-VN")}đ/tháng.`,
+  ];
+
+  return {
+    ok: formattedDeals.length > 0,
+    kocName: cleanName,
+    kocAffiliateId: cleanAffId,
+    trialHours,
+    monthlyPriceVnd: Number(monthlyPriceVnd),
+    dealCount: formattedDeals.length,
+    rejectedCount: rejectedUrls.length,
+    deals: formattedDeals,
+    telegramDigestText: lines.join("\n"),
+  };
+}
+
+/**
+ * Bộ lọc an ninh & hiệu quả kinh tế `0-token` cho Daemon săn cơ hội:
+ * chặn các sàn `daBo`, chặn lệnh dụ chạy mã lạ (`RCE`), chặn `honeypot`, tách `HUMAN_ONLY` và lọc ổ spam bot.
+ */
+export function evaluateBountyOpportunitySafety(
+  listing,
+  { minExpectedValueUsd = 10, maxCompetitorsForAuto = 10, minHumanEscalationUsd = 200 } = {}
+) {
+  const title = String(listing?.title || "");
+  const desc = String(listing?.description || "");
+  const url = String(listing?.url || "");
+  const fullText = `${title}\n${desc}\n${url}`;
+
+  let hostname = "";
+  try {
+    hostname = new URL(url).hostname.toLowerCase();
+  } catch {
+    hostname = "";
+  }
+
+  if (DABO_BOUNTY_DOMAINS.some((dom) => hostname === dom || hostname.endsWith(`.${dom}`))) {
+    return { action: "REJECT_DABO_PLATFORM", safeForBot: false, expectedValueUsd: 0, reason: `Nền tảng thuộc danh sách daBo (${hostname}).` };
+  }
+
+  if (RCE_RISK_PATTERNS.some((re) => re.test(fullText))) {
+    return { action: "REJECT_RCE_RISK", safeForBot: false, expectedValueUsd: 0, reason: "Phát hiện dấu hiệu tải/chạy mã ngoài hoặc yêu cầu khóa ví nhạy cảm." };
+  }
+
+  if (HONEYPOT_PATTERNS.some((re) => re.test(fullText))) {
+    return { action: "REJECT_HONEYPOT_OR_CAPTCHA", safeForBot: false, expectedValueUsd: 0, reason: "Phát hiện bẫy kiểm tra bot (honeypot) hoặc CAPTCHA." };
+  }
+
+  const payoutUsd = Math.max(0, Number(listing?.payoutUsd) || 0);
+  const competitors = Math.max(0, Math.trunc(Number(listing?.competitorCount) || 0));
+  const expectedValueUsd = Number((payoutUsd / (1 + competitors)).toFixed(2));
+  const access = String(listing?.agentAccess || "UNKNOWN").trim().toUpperCase();
+
+  if (access === "HUMAN_ONLY") {
+    if (payoutUsd >= minHumanEscalationUsd && competitors <= 5) {
+      return {
+        action: "ESCALATE_HUMAN_REVIEW_HIGH_VALUE",
+        safeForBot: false,
+        expectedValueUsd,
+        reason: "Gắn nhãn HUMAN_ONLY nhưng giải cao & ít cạnh tranh — chỉ chuẩn bị nháp trình CEO xem.",
+      };
+    }
+    return { action: "SKIP_HUMAN_ONLY", safeForBot: false, expectedValueUsd, reason: "Bounty chỉ dành cho người nộp trực tiếp." };
+  }
+
+  if (competitors > maxCompetitorsForAuto) {
+    return {
+      action: "SKIP_SATURATED_SPAM",
+      safeForBot: false,
+      expectedValueUsd,
+      reason: `Quá đông đối thủ (${competitors} > ${maxCompetitorsForAuto}), tỷ lệ trúng thấp.`,
+    };
+  }
+
+  if (expectedValueUsd < minExpectedValueUsd) {
+    return {
+      action: "SKIP_LOW_EV",
+      safeForBot: false,
+      expectedValueUsd,
+      reason: `Giá trị kỳ vọng (${expectedValueUsd} USD) thấp hơn ngưỡng ${minExpectedValueUsd} USD.`,
+    };
+  }
+
+  return { action: "PURSUE_WITH_12M_DEMO", safeForBot: true, expectedValueUsd, reason: "Đạt chuẩn an toàn & giá trị kỳ vọng." };
+}

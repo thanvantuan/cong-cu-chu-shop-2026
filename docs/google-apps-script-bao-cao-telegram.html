@@ -105,6 +105,15 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <section class="card" id="b2k-koc">
   <h2>Gói B2K Cho KOC Săn Sale: Bot Telegram Bơm Kèo Đáy Giá 30 Ngày (450.000đ/tháng — Tự Động T+0)</h2>
   <p class="muted">Dành cho KOC / Reviewer cần nguồn deal giá đáy thật mỗi ngày để đăng bài nhanh mà không mất công lọc tay: hệ thống tự bắn cảnh báo sập giá, voucher thật &amp; gợi ý hook về nhóm Telegram riêng.</p>
+  <div class="card" style="background:#F0FDF4;border-color:#86EFAC;margin:0 0 14px">
+    <b>Dùng Thử 48h Ngay Trên Trình Duyệt (1-Click — Gắn Sẵn <code>affiliate_id</code> Của Riêng Bạn)</b>
+    <div class="grid" style="margin-top:8px">
+      <label class="muted">Tên Kênh / Page KOC<input id="koc-trial-name" type="text" maxlength="60" placeholder="VD: Bếp Nhà An"></label>
+      <label class="muted">Mã Affiliate ID Shopee (5–20 chữ số)<input id="koc-trial-affid" type="text" maxlength="20" placeholder="VD: 17377570661"></label>
+    </div>
+    <p style="margin-top:8px"><button type="button" class="btn green" id="btn-gen-koc-trial">Tạo Mẫu Bản Tin 48h Gắn Mã Của Tôi (0đ)</button></p>
+    <pre id="koc-trial-out" hidden style="white-space:pre-wrap"></pre>
+  </div>
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
     <img id="koc-qr-img" src="" alt="VietQR 450k Gói B2K Bot KOC" style="max-width:200px;border:1px solid #CBD5E1;border-radius:8px">
     <div style="flex:1;min-width:250px">
@@ -120,7 +129,28 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   Bộ Công Cụ Mã Nguồn Mở Chủ Shop 2026 · Minh bạch liên kết tiếp thị Shopee (giá mua không đổi) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
 <script type="module">
-import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
+import { generateUniqueHd58OrderCode, buildB2kKocTrialPreviewPackage } from "./assets/vn-einvoice-kit.js";
+  var btnTrial=document.getElementById("btn-gen-koc-trial");
+  if(btnTrial)btnTrial.addEventListener("click",function(){
+    var out=document.getElementById("koc-trial-out");
+    var kName=(document.getElementById("koc-trial-name").value||"").trim()||"KOC Săn Deal";
+    var affId=(document.getElementById("koc-trial-affid").value||"").trim();
+    out.hidden=false;
+    try{
+      var pkg=buildB2kKocTrialPreviewPackage({
+        kocName:kName,
+        kocAffiliateId:affId,
+        deals:[
+          {title:"Nồi chiên không dầu Hafele HS-AF601B (Shopee Mall)",url:"https://shopee.vn/product/15931521/26658901234",salePriceVnd:1250000,listPriceVnd:2890000},
+          {title:"Sạc dự phòng không dây Baseus Qi2 15W 10000mAh",url:"https://shopee.vn/product/52684523/24189321560",salePriceVnd:689000,listPriceVnd:1190000},
+          {title:"Kem chống nắng La Roche-Posay Anthelios XL 50ml",url:"https://shopee.vn/product/88234121/19823456123",salePriceVnd:488000,listPriceVnd:595000}
+        ]
+      });
+      out.textContent=pkg.telegramDigestText+"\n\n[Mở khóa chạy 30 ngày không giới hạn: quét VietQR 450.000đ bên dưới với mã "+kocCode+"]";
+    }catch(err){
+      out.textContent="Lỗi: "+((err&&err.message)||"Vui lòng nhập Affiliate ID gồm 5-20 chữ số.");
+    }
+  });
   var f=document.getElementById("d1-lead-form");if(f){
   f.addEventListener("submit",function(e){
     e.preventDefault();
