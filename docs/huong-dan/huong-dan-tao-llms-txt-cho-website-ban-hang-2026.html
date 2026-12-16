@@ -9,7 +9,7 @@
   <meta property="og:title" content="Hướng Dẫn Tạo Tệp llms.txt &amp; Schema JSON-LD Giúp ChatGPT, Perplexity Trích Dẫn Website">
   <meta property="og:description" content="Cách cấu hình đúng robots.txt, llms.txt và Schema.org JSON-LD để các bộ tìm kiếm AI đọc chính xác bảng giá, sản phẩm và địa chỉ liên hệ của shop trong 5 phút.">
   <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/huong-dan-tao-llms-txt-cho-website-ban-hang-2026.html">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Llms.txt là gì?","acceptedAnswer":{"@type":"Answer","text":"<p>File định nghĩa cấu trúc dữ liệu cho Large Language Models, giúp chúng hiểu nội dung website một cách nhất quán.</p>"}},{"@type":"Question","name":"Bắt buộc phải có JSON-LD không?","acceptedAnswer":{"@type":"Answer","text":"<p>Không bắt buộc nhưng strongly recommended vì giúp AI trích dẫn chính xác giá, tên sản phẩm và thông tin liên hệ.</p>"}},{"@type":"Question","name":"Làm sao để kiểm tra llms.txt có hoạt động không?","acceptedAnswer":{"@type":"Answer","text":"<p>Truy cập file trực tiếp qua <code>ten-mien/llms.txt</code> và kiểm tra phản hồi HTTP 200.</p>"}},{"@type":"Question","name":"Có thể dùng plugin tạo Schema không?","acceptedAnswer":{"@type":"Answer","text":"<p>Có, nhiều plugin SEO (Rank Math, Yoast) hỗ trợ tạo JSON-LD Product và LocalBusiness một click.</p>"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tệp llms.txt đặt ở vị trí nào trên hosting?","acceptedAnswer":{"@type":"Answer","text":"Bạn cần đặt tệp llms.txt ở thư mục gốc (root directory) của website, cùng cấp với thư mục chứa tệp robots.txt để các bot có thể truy cập qua đường dẫn https://tenmien.com/llms.txt."}},{"@type":"Question","name":"Việc mở khóa GPTBot có làm lộ dữ liệu nhạy cảm không?","acceptedAnswer":{"@type":"Answer","text":"Không, nếu bạn đã sử dụng tệp robots.txt để chặn các thư mục quản trị (như /wp-admin/, /checkout/), GPTBot chỉ đọc các nội dung công khai giống như Googlebot."}},{"@type":"Question","name":"Làm thế nào để kiểm tra Schema JSON-LD đã đúng hay chưa?","acceptedAnswer":{"@type":"Answer","text":"Bạn có thể sử dụng công cụ kiểm tra Schema chính thức từ Google (Schema Markup Validator) hoặc Rich Results Test để dán URL website và kiểm tra lỗi cú pháp."}}]}</script>
   <style>
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
     header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
@@ -39,20 +39,39 @@
 <main class="wrap">
   <section class="card cta">
     <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
-    <p class="muted" style="margin:6px 0">Khấu sát cách cấu hình robots.txt, llms.txt và Schema.org JSON-LD giúp ChatGPT, Perplexity trích dẫn chính xác thông tin sản phẩm, giá và địa chỉ liên hệ của shop chỉ trong 5 phút.</p>
+    <p class="muted" style="margin:6px 0">Trong kỷ nguyên tìm kiếm hội thoại bằng Trí tuệ Nhân tạo (AI Search) như ChatGPT, Perplexity và Claude, việc tối ưu website để các con bot này dễ dàng đọc hiểu là yếu tố then chốt giúp thương mại điện tử và dịch vụ tăng trưởng chuyển đổi. Hướng dẫn này sẽ giúp bạn cấu hình tệp llms.txt, tối ưu robots.txt và cài đặt Schema JSON-LD đúng chuẩn kỹ thuật năm 2026 chỉ trong 5 phút.</p>
     <p style="margin:8px 0 0">
       <a class="btn green" href="../kiem-tra-seo-ai-website.html">Chấm Điểm SEO &amp; AI Search Miễn Phí (3 Giây)</a>
       <a class="btn" href="../index.html">Mở Bộ Công Cụ Chủ Shop</a>
       <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Tải Agency 5-File Kit ($9 USD)</a>
     </p>
   </section>
-  <section class="card"><h2>Cấu hình robots.txt cho Bot AI</h2><p>Thêm dòng User-agent: GPTBot, PerplexityBot để cho phép thu thập nội dung. Sử dụng Directive Allow cho các file quan trọng (product, price, contact) và Deny cho admin, private.</p></section>
-<section class="card"><h2>Tạo file llms.txt chuẩn</h2><p>Tạo file llms.txt ở thư mục gốc chứa các thông tin: model, version, description, source URL, và chú thích về dữ liệu sản phẩm. Định dạng đơn giản bằng key-value giúp AI đọm nhanh.</p></section>
-<section class="card"><h2>Schema.org JSON-LD cho Sản phẩm và Địa chỉ</h2><p>Thêm đoạn code JSON-LD vào <head> với kiểu <code>Product</code> bao gồm name, price, availability, brand. Đồng thời sử dụng <code>LocalBusiness</code> cho address, geo, và telephone.</p></section>
-<section class="card"><h2>Kiểm tra và Đăng ký trong Search Console</h2><ol><li>Sử dụng công cụ Rich Results Test để verify JSON-LD.</li><li>Nộp sitemap và theo dõi Performance báo cáo cho GPTBot và PerplexityBot.</li></ol></section>
+  <section class="card"><h2>1. Mở Khóa GPTBot &amp; PerplexityBot Thông Qua robots.txt</h2><p>Trước khi các AI Agent có thể đọc dữ liệu từ website, bạn cần đảm bảo cấu hình tệp <code>robots.txt</code> không chặn các trình thu thập thông tin (crawlers) chính thống. Nhiều quản trị viên vô tình chặn toàn bộ bot khiến sản phẩm biến mất khỏi câu trả lời của AI.</p><p>Hãy thêm các dòng sau vào tệp <code>robots.txt</code> gốc của website:</p><p><code>User-agent: GPTBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /</code></p><p>Việc này cho phép các siêu AI ghé thăm website, thu thập bảng giá, dịch vụ và thông tin liên hệ mới nhất mà không ảnh hưởng đến tốc độ tải trang.</p></section>
+<section class="card"><h2>2. Tạo Tệp llms.txt Chuẩn Mực Cho Website</h2><p>Tệp <code>llms.txt</code> là tiêu chuẩn mới nổi giúp cung cấp tóm tắt thông tin dưới dạng Markdown cực kỳ thân thiện với LLM (Large Language Models). Đặt tệp này tại thư mục gốc: <code>https://tenmien.com/llms.txt</code>.</p><p>Cấu trúc mẫu tối ưu bao gồm:</p><ol><li><b>Tiêu đề & Giới thiệu ngắn:</b> Mô tả doanh nghiệp chuyên bán gì hoặc cung cấp giải pháp gì.</li><li><b>Danh mục chính:</b> Liệt kê các liên kết quan trọng như bảng giá, chính sách bảo hành, liên hệ.</li><li><b>Định dạng Markdown sạch:</b> Giúp LLM bóc tách thông tin chính xác 99% mà không bị nhiễu bởi mã nguồn HTML thừa thãi.</li></ol></section>
+<section class="card"><h2>3. Cài Đặt Schema JSON-LD Định Dạng Doanh Nghiệp &amp; Sản Phẩm</h2><p>Schema.org dạng JSON-LD là ngôn ngữ máy hiểu rõ nhất. Đối với website kinh doanh dịch vụ hoặc thương mại điện tử, bạn cần khai báo ít nhất hai loại Schema: <code>Organization</code> và <code>Product/Service</code>.</p><p>Dưới đây là đoạn mã JSON-LD mẫu chuẩn xác:</p><p><code>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Tên Thương Hiệu Của Bạn",
+  "url": "https://tenmien.com",
+  "logo": "https://tenmien.com/logo.png",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "telephone": "+84-900-000-XXX",
+    "contactType": "customer service"
+  }
+}
+&lt;/script&gt;</code></p><p>Hãy chèn đoạn mã này vào thẻ <code>&lt;head&gt;</code> của trang chủ để AI dễ dàng xác thực danh tính doanh nghiệp.</p></section>
   <section class="card">
     <h2>Câu hỏi thường gặp</h2>
-    <details open style="margin:8px 0"><summary><b>Llms.txt là gì?</b></summary><p class="muted" style="margin:4px 0 0">&lt;p&gt;File định nghĩa cấu trúc dữ liệu cho Large Language Models, giúp chúng hiểu nội dung website một cách nhất quán.&lt;/p&gt;</p></details><details open style="margin:8px 0"><summary><b>Bắt buộc phải có JSON-LD không?</b></summary><p class="muted" style="margin:4px 0 0">&lt;p&gt;Không bắt buộc nhưng strongly recommended vì giúp AI trích dẫn chính xác giá, tên sản phẩm và thông tin liên hệ.&lt;/p&gt;</p></details><details open style="margin:8px 0"><summary><b>Làm sao để kiểm tra llms.txt có hoạt động không?</b></summary><p class="muted" style="margin:4px 0 0">&lt;p&gt;Truy cập file trực tiếp qua &lt;code&gt;ten-mien/llms.txt&lt;/code&gt; và kiểm tra phản hồi HTTP 200.&lt;/p&gt;</p></details><details open style="margin:8px 0"><summary><b>Có thể dùng plugin tạo Schema không?</b></summary><p class="muted" style="margin:4px 0 0">&lt;p&gt;Có, nhiều plugin SEO (Rank Math, Yoast) hỗ trợ tạo JSON-LD Product và LocalBusiness một click.&lt;/p&gt;</p></details>
+    <details open style="margin:8px 0"><summary><b>Tệp llms.txt đặt ở vị trí nào trên hosting?</b></summary><p class="muted" style="margin:4px 0 0">Bạn cần đặt tệp llms.txt ở thư mục gốc (root directory) của website, cùng cấp với thư mục chứa tệp robots.txt để các bot có thể truy cập qua đường dẫn https://tenmien.com/llms.txt.</p></details><details open style="margin:8px 0"><summary><b>Việc mở khóa GPTBot có làm lộ dữ liệu nhạy cảm không?</b></summary><p class="muted" style="margin:4px 0 0">Không, nếu bạn đã sử dụng tệp robots.txt để chặn các thư mục quản trị (như /wp-admin/, /checkout/), GPTBot chỉ đọc các nội dung công khai giống như Googlebot.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để kiểm tra Schema JSON-LD đã đúng hay chưa?</b></summary><p class="muted" style="margin:4px 0 0">Bạn có thể sử dụng công cụ kiểm tra Schema chính thức từ Google (Schema Markup Validator) hoặc Rich Results Test để dán URL website và kiểm tra lỗi cú pháp.</p></details>
   </section>
 </main>
 <footer>
