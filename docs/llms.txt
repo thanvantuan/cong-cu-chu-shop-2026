@@ -31,3 +31,14 @@
 - Hướng Dẫn Tạo Tệp llms.txt & Schema JSON-LD Giúp ChatGPT, Perplexity Trích Dẫn Website: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/huong-dan-tao-llms-txt-cho-website-ban-hang-2026.html
 - Thư viện hướng dẫn NĐ 117 & Hóa đơn XML NĐ 70: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/index.html
 - Cách Lập Phụ Lục 01-2/BK-HĐKD Theo NĐ 117/2025 Từ File Đối Soát Shopee & TikTok Shop: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/phu-luc-01-2-bk-hdkd-nd117-shopee-tiktok.html
+- Cách Gộp & Nhập Hàng Loạt File XML Hóa Đơn Điện Tử Vào MISA Không Lệch MST Người Bán: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-nhap-xml-hoa-don-dien-tu-vao-misa-khong-loi.html
+- Cách Phát Hiện Hóa Đơn Điện Tử Lệch Ngày Lập & Ngày Ký Số SigningTime Theo NĐ 123 / NĐ 70: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-hoa-don-lech-ngay-ky-so-signingtime-nd123.html
+- Cách Tách Dòng Thuế Suất 8% Và 10% Trong Hóa Đơn Điện Tử XML Khi Quyết Toán Cuối Năm: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/tach-thue-suat-8-va-10-phan-tram-quyet-toan-cuoi-nam-2026.html
+- Cách Đối Soát Phí Thanh Toán, Phí Cố Định & Phí Hoàn Hàng Shopee Tránh Âm Ví Cuối Tháng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/doi-soat-phi-thanh-toan-va-phi-hoan-hang-shopee-am-vi.html
+- Mẫu Robots.txt Chuẩn 2026 Mở Khóa GPTBot, ClaudeBot & PerplexityBot Cho Shop Online: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/mau-robots-txt-mo-khoa-gptbot-perplexitybot-2026.html
+- Hướng Dẫn Gắn Product Schema JSON-LD & llms.txt Cho Store Shopify Tăng Chuyển Đổi AI Search: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-product-schema-json-ld-llms-txt-guide.html
+- Cách Dựng Bot Telegram Bơm Deal Shopee Tự Gắn Mã Affiliate Cho KOC Trong 10 Phút: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/bot-telegram-bom-deal-shopee-gan-ma-affiliate-koc.html
+- Cách Phát Hiện Hóa Đơn Đầu Vào Phí Sàn TikTok Shop Bị Thiếu Trước Kỳ Khai Thuế: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-kiem-tra-hoa-don-dau-vao-phi-san-tiktok-shop-thieu.html
+- Mẹo Gộp Hàng Trăm Hóa Đơn Điện Tử Xăng Dầu, Vận Tải Từng Lần Đổ Sang 1 Bảng Excel Duy Nhất: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/gop-hoa-don-dien-tu-xang-dau-van-tai-cuoi-nam-ra-excel.html
+- Cách Tính ROAS Hòa Vốn Quảng Cáo Shopee & TikTok Ads Khi Phí Sàn Tăng Cuối 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/bang-tinh-diem-hoa-von-roas-quang-cao-shopee-tiktok-2026.html
+- Checklist 10 Lỗi Canonical, OpenGraph & Sitemap XML Khiến Web Bán Hàng Mất Hạng Google: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-canonical-opengraph-sitemap-cho-web-ban-hang.html

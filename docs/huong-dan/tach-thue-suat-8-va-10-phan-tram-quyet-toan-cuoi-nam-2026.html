@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Cách Tách Dòng Thuế Suất 8% Và 10% Trong Hóa Đơn Điện Tử XML Khi Quyết Toán Cuối Năm</title>
+  <meta name="description" content="Hướng dẫn bóc tách chính xác từng dòng hàng hóa dịch vụ có mức TSuat 8%, 10% hoặc KCT từ tệp XML máy tính tiền ra Excel chỉ trong 3 giây.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/tach-thue-suat-8-va-10-phan-tram-quyet-toan-cuoi-nam-2026.html">
+  <meta property="og:title" content="Cách Tách Dòng Thuế Suất 8% Và 10% Trong Hóa Đơn Điện Tử XML Khi Quyết Toán Cuối Năm">
+  <meta property="og:description" content="Hướng dẫn bóc tách chính xác từng dòng hàng hóa dịch vụ có mức TSuat 8%, 10% hoặc KCT từ tệp XML máy tính tiền ra Excel chỉ trong 3 giây.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/tach-thue-suat-8-va-10-phan-tram-quyet-toan-cuoi-nam-2026.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao dữ liệu XML máy tính tiền lại khó tách dòng hơn hóa đơn thông thường?","acceptedAnswer":{"@type":"Answer","text":"Hóa đơn máy tính tiền thường có cấu trúc lồng nhau phức tạp để hỗ trợ việc in ấn nhanh, dẫn đến việc các dòng hàng hóa và thông tin thuế suất không nằm trên một hàng phẳng như hóa đơn điện tử thông thường, đòi hỏi kỹ thuật xử lý dữ liệu (Data Parsing) sâu hơn."}},{"@type":"Question","name":"Có cần phần mềm chuyên dụng để tách thuế suất không?","acceptedAnswer":{"@type":"Answer","text":"Không bắt buộc. Bạn hoàn toàn có thể sử dụng tính năng Power Query có sẵn trong Excel để tự động hóa việc lọc và phân loại thuế suất từ tệp XML mà không cần mua thêm phần mềm bên thứ ba."}},{"@type":"Question","name":"Cách xử lý khi phát hiện sai thuế suất trong file XML đã xuất?","acceptedAnswer":{"@type":"Answer","text":"Nếu phát hiện sai sót, bạn cần lập hóa đơn điều chỉnh theo quy định tại Nghị định 123/2020/NĐ-CP. Tuyệt đối không tự ý sửa đổi tệp XML gốc vì sẽ làm mất tính toàn vẹn dữ liệu và chữ ký số."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#16A34A}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Cách Tách Dòng Thuế Suất 8% Và 10% Trong Hóa Đơn Điện Tử XML Khi Quyết Toán Cuối Năm</h1>
+    <p class="sub">Hướng dẫn bóc tách chính xác từng dòng hàng hóa dịch vụ có mức TSuat 8%, 10% hoặc KCT từ tệp XML máy tính tiền ra Excel chỉ trong 3 giây.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
+    <p class="muted" style="margin:6px 0">Trong quá trình quyết toán thuế cuối năm, việc xử lý dữ liệu từ hóa đơn điện tử khởi tạo từ máy tính tiền (định dạng XML) thường gặp khó khăn do sự đan xen giữa các mức thuế suất 8%, 10% và các mặt hàng không chịu thuế (KCT). Hướng dẫn này cung cấp phương pháp kỹ thuật để bóc tách, chuẩn hóa dữ liệu từ tệp XML sang Excel một cách chính xác, giúp kế toán giảm thiểu sai sót khi kê khai và giải trình với cơ quan thuế.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../gop-hoa-don-dien-tu-xml-sang-excel.html">Tách Dòng Thuế Suất XML (0đ)</a>
+      <a class="btn" href="../tinh-phi-san-shopee-2026.html">Quét Lỗ SKU Sàn TMĐT</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Bản Pro Xuất Excel 2 Sheet ($9 USD)</a>
+    </p>
+  </section>
+  <section class="card"><h2>Quy trình trích xuất dữ liệu XML sang Excel</h2><p>Để tách dòng thuế suất hiệu quả, bạn cần chuyển đổi cấu trúc XML sang dạng bảng. Các bước thực hiện như sau:</p><ol><li>Sử dụng công cụ chuyển đổi XML sang CSV hoặc Excel (Excel có tính năng 'Get Data from File' -> 'From XML').</li><li>Tại bảng dữ liệu sau khi nhập, xác định các trường dữ liệu quan trọng: <code>TaxRate</code> (thuế suất), <code>TaxAmount</code> (tiền thuế), và <code>LineItemAmount</code> (thành tiền).</li><li>Sử dụng tính năng 'Filter' trong Excel để lọc cột 'TaxRate'. Bạn cần tạo các cột phụ để phân loại nhóm thuế suất 8% và 10% nhằm đối chiếu với bảng kê bán ra.</li></ol></section>
+<section class="card"><h2>Kỹ thuật kiểm soát sai lệch thuế suất</h2><p>Khi thực hiện quyết toán, sự sai lệch giữa dữ liệu XML và tờ khai thuế là rủi ro lớn nhất. Bạn cần áp dụng bảng đối chiếu dưới đây:</p><table><tr><th>Loại thuế suất</th><th>Mã ký hiệu trong XML</th><th>Cách kiểm tra</th></tr><tr><td>8%</td><td>8</td><td>Tổng tiền hàng * 0.08</td></tr><tr><td>10%</td><td>10</td><td>Tổng tiền hàng * 0.10</td></tr><tr><td>KCT/Không kê khai</td><td>KCT</td><td>Giá trị thuế = 0</td></tr></table><p>Việc sử dụng hàm <code>SUMIFS</code> trong Excel giúp bạn cộng dồn nhanh chóng doanh thu theo từng nhóm thuế suất, từ đó so sánh khớp với các chỉ tiêu trên tờ khai GTGT quý/tháng. Nếu có chênh lệch, hãy kiểm tra lại các dòng hàng có chiết khấu thương mại hoặc giảm giá, vì đây thường là nơi phát sinh sai sót về thuế suất.</p></section>
+<section class="card"><h2>Lưu ý quan trọng khi lưu trữ dữ liệu quyết toán</h2><p>Dữ liệu XML là căn cứ pháp lý cao nhất. Sau khi tách dòng và kiểm tra, bạn nên lưu trữ tệp Excel đã xử lý kèm theo tệp XML gốc trong cùng một thư mục theo cấu trúc: <code>Năm_Tháng_DữLiệuQuyếtToán</code>. Hãy đảm bảo rằng các hóa đơn điều chỉnh hoặc thay thế đã được loại trừ hoặc cập nhật đúng giá trị cuối cùng trước khi tổng hợp số liệu cho báo cáo tài chính cuối năm.</p></section>
+  <section class="card">
+    <h2>Câu hỏi thường gặp</h2>
+    <details open style="margin:8px 0"><summary><b>Tại sao dữ liệu XML máy tính tiền lại khó tách dòng hơn hóa đơn thông thường?</b></summary><p class="muted" style="margin:4px 0 0">Hóa đơn máy tính tiền thường có cấu trúc lồng nhau phức tạp để hỗ trợ việc in ấn nhanh, dẫn đến việc các dòng hàng hóa và thông tin thuế suất không nằm trên một hàng phẳng như hóa đơn điện tử thông thường, đòi hỏi kỹ thuật xử lý dữ liệu (Data Parsing) sâu hơn.</p></details><details open style="margin:8px 0"><summary><b>Có cần phần mềm chuyên dụng để tách thuế suất không?</b></summary><p class="muted" style="margin:4px 0 0">Không bắt buộc. Bạn hoàn toàn có thể sử dụng tính năng Power Query có sẵn trong Excel để tự động hóa việc lọc và phân loại thuế suất từ tệp XML mà không cần mua thêm phần mềm bên thứ ba.</p></details><details open style="margin:8px 0"><summary><b>Cách xử lý khi phát hiện sai thuế suất trong file XML đã xuất?</b></summary><p class="muted" style="margin:4px 0 0">Nếu phát hiện sai sót, bạn cần lập hóa đơn điều chỉnh theo quy định tại Nghị định 123/2020/NĐ-CP. Tuyệt đối không tự ý sửa đổi tệp XML gốc vì sẽ làm mất tính toàn vẹn dữ liệu và chữ ký số.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+</footer>
+</body>
+</html>

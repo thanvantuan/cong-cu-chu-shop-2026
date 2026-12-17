@@ -1912,3 +1912,33 @@ export function evaluateBountyOpportunitySafety(
 
   return { action: "PURSUE_WITH_12M_DEMO", safeForBot: true, expectedValueUsd, reason: "Đạt chuẩn an toàn & giá trị kỳ vọng." };
 }
+
+if (typeof window !== "undefined" && typeof document !== "undefined" && !window.__hd58BeaconInit) {
+  window.__hd58BeaconInit = true;
+  (function initHd58FunnelBeacon() {
+    var TRACK_BASE = "https://radar-day-gia.radardaygia.workers.dev/api/track";
+    var pageSlug = (window.location && window.location.pathname ? window.location.pathname.split("/").pop() : "") || "index.html";
+    pageSlug = pageSlug.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 60) || "index.html";
+    function ping(ev, id) {
+      try {
+        var url = TRACK_BASE + "?ev=" + encodeURIComponent(ev) + "&id=" + encodeURIComponent(String(id || pageSlug).slice(0, 60));
+        if (navigator.sendBeacon) navigator.sendBeacon(url);
+        else fetch(url, { mode: "cors", keepalive: true }).catch(function () {});
+      } catch (_e) {}
+    }
+    ping("page_view", pageSlug);
+    document.addEventListener("click", function (ev) {
+      var target = ev.target && ev.target.closest ? ev.target.closest("a,button") : null;
+      if (!target) return;
+      var href = target.getAttribute("href") || "";
+      var tid = target.id || "";
+      if (href.indexOf("gumroad.com") >= 0) {
+        ping("gumroad_click", pageSlug);
+      } else if (/qr|unlock|pro|vietqr/i.test(tid) || /Mở Khóa|VietQR/i.test(target.textContent || "")) {
+        ping("vietqr_intent", pageSlug);
+      } else if (/sample|mau/i.test(tid) || /Chạy Thử|Nạp Thử/i.test(target.textContent || "")) {
+        ping("sample_run", pageSlug);
+      }
+    }, { passive: true });
+  })();
+}
