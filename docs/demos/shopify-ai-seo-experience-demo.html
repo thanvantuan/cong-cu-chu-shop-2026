@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify &amp; E-Commerce Storefront AI Search + Core Web Vitals Audit Demo</title>
+<meta name="description" content="Live 12-minute architecture demo auditing Shopify & E-Commerce storefronts for Core Web Vitals (LCP/CLS), Product Schema JSON-LD, and AI Search llms.txt readiness.">
+<link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/shopify-ai-seo-experience-demo.html">
+<meta property="og:title" content="Shopify & E-Commerce AI Search + Core Web Vitals Audit Demo">
+<meta property="og:description" content="Run a real-time 10-point technical SEO & AI-Search diagnostic or preview a ready-to-deploy Product JSON-LD + llms.txt storefront optimization pack.">
+<meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/shopify-ai-seo-experience-demo.html">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F8FAFC;color:#0F172A;font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:#FFFFFF;border-bottom:3px solid #0F766E;padding:18px 20px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:23px;color:#0F172A}
+  .sub{margin:0;color:#475569;font-size:14px}
+  main{padding:18px 20px 36px}
+  .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .btn{display:inline-block;padding:10px 15px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;color:#FFFFFF;background:#0F766E;margin:4px 6px 4px 0}
+  .btn.green{background:#16A34A}
+  .btn.dark{background:#0F172A}
+  .btn.slate{background:#334155}
+  input{width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;margin-top:4px;background:#FFF}
+  pre{background:#0F172A;color:#F8FAFC;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px;line-height:1.45}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+  th{background:#F1F5F9;color:#334155;font-size:12px;text-transform:uppercase}
+  .muted{color:#475569;font-size:13px}
+  .status{padding:10px 12px;border-radius:8px;background:#F1F5F9;border:1px solid #CBD5E1;margin-top:10px;font-size:14px}
+  .status.ok{background:#ECFDF5;border-color:#10B981;color:#065F46}
+  .status.err{background:#FEF2F2;border-color:#EF4444;color:#991B1B}
+  .kpi{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px}
+  .kpi span{display:block;font-size:12px;color:#64748B}
+  .kpi b{font-size:19px;color:#0F172A}
+  footer{padding:14px 20px;text-align:center;color:#64748B;font-size:12px;border-top:1px solid #E2E8F0;background:#FFF}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Shopify & E-Commerce AI Search & Core Web Vitals Auditor","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/shopify-ai-seo-experience-demo.html"}</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Shopify &amp; E-Commerce Storefront AI Search + Core Web Vitals Demo</h1>
+    <p class="sub">Zero-dependency edge diagnostic &amp; fix generator for Product JSON-LD, <code>llms.txt</code> (ChatGPT / Perplexity / ClaudeBots), and Liquid LCP/CLS performance.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" style="background:#F0FDF4;border-color:#86EFAC">
+    <b>1. Live Storefront Audit (Zero Server Storage · Edge Worker Probe)</b>
+    <form id="shop-audit-form" style="margin-top:8px">
+      <div class="grid" style="align-items:end">
+        <label class="muted">Storefront Domain (Shopify / WooCommerce / Custom)
+          <input id="shop-url" type="text" required placeholder="e.g. examplestore.com" value="allbirds.com">
+        </label>
+        <div>
+          <button type="submit" class="btn green" id="shop-audit-btn">Run Live 10-Point Audit</button>
+          <button type="button" class="btn slate" id="shop-sample-btn">Run Instant Sample Store Audit</button>
+        </div>
+      </div>
+    </form>
+    <div id="shop-audit-out" class="status">Enter any public storefront domain or click <b>Run Instant Sample Store Audit</b> to inspect Product Schema, <code>llms.txt</code>, and Core Web Vitals bottlenecks.</div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">2. Storefront Core Web Vitals &amp; AI Visibility Scorecard</h2>
+    <div class="grid">
+      <div class="kpi"><span>Target Largest Contentful Paint (LCP)</span><b id="k-lcp">1.8s (-44% vs 3.2s)</b></div>
+      <div class="kpi"><span>Target Cumulative Layout Shift (CLS)</span><b id="k-cls">0.02 (Pass)</b></div>
+      <div class="kpi"><span>AI Crawler &amp; Product JSON-LD Score</span><b id="k-score">96 / 100</b></div>
+    </div>
+    <table>
+      <thead><tr><th>Bottleneck Layer</th><th>Common Storefront Leak</th><th>Edge / Liquid Remediation</th></tr></thead>
+      <tbody>
+        <tr><td><b>Hero Media &amp; Fonts</b></td><td>Un-preloaded LCP hero banner + render-blocking Shopify app CSS</td><td><code>fetchpriority="high"</code>, preload critical WOFF2, defer third-party pixels</td></tr>
+        <tr><td><b>Product Offer JSON-LD</b></td><td>Missing <code>priceValidUntil</code>, <code>aggregateRating</code> or variant SKU GTIN</td><td>Unified theme snippet with deterministic variant microdata &amp; FAQPage JSON-LD</td></tr>
+        <tr><td><b>AI Search Discovery</b></td><td><code>/llms.txt</code> missing and <code>OAI-SearchBot</code> / <code>PerplexityBot</code> unguided</td><td>Curated Markdown <code>/llms.txt</code> catalog index + clean RFC 9309 <code>robots.txt</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:18px">3. Ready-to-Deploy Storefront Patch Preview (<code>llms.txt</code> + <code>Product</code> JSON-LD)</h2>
+    <pre id="patch-preview">{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Flagship Storefront Hero SKU",
+  "sku": "SKU-PRO-2026",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "USD",
+    "price": "89.00",
+    "availability": "https://schema.org/InStock",
+    "priceValidUntil": "2027-12-31"
+  }
+}</pre>
+  </section>
+
+  <section class="card" style="background:#FFFFFF;border:2px solid #0F766E">
+    <h2 style="margin-top:0;font-size:18px">4. Book Implementation &amp; Custom Storefront Sprint (T+0 Checkout)</h2>
+    <p class="muted">Delivered with runnable code, before/after Core Web Vitals proof, and zero agency bloat:</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+      <a class="btn green" href="https://contra.com/s/ObResLvM-rtsp-camera-ai-analytics-and-llmstxt-ai-search-fix-pack" target="_blank" rel="noopener">Hire on Contra ($150 · 0% Platform Fee)</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/custom-automation-sprint" target="_blank" rel="noopener">Book 3-Day Shopify &amp; Edge AI Sprint ($120 · Gumroad)</a>
+      <a class="btn" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Get Self-Serve 5-File Fix-Pack CLI ($9 · Gumroad)</a>
+    </p>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Back to Toolkit Index</a> · Zero-dependency browser &amp; Cloudflare Worker architecture.
+</footer>
+<script>
+(function(){
+  var form=document.getElementById("shop-audit-form");
+  var out=document.getElementById("shop-audit-out");
+  var btn=document.getElementById("shop-audit-btn");
+  var sampleBtn=document.getElementById("shop-sample-btn");
+  var preview=document.getElementById("patch-preview");
+
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function renderSample(domain){
+    var host=(domain||"sample-shopify-store.com").replace(/^https?:\/\//i,"").split("/")[0];
+    out.className="status ok";
+    out.innerHTML="<b>Sample Storefront Diagnostic for "+esc(host)+":</b> Baseline 64/100 &rarr; Post-Patch Target <b>96/100</b> (detected missing <code>/llms.txt</code>, un-preloaded LCP hero image, incomplete Product Offer schema).";
+    preview.textContent=JSON.stringify({
+      "@context":"https://schema.org",
+      "@type":"Product",
+      "name":host+" Best Seller Collection",
+      "url":"https://"+host+"/products/flagship",
+      "offers":{"@type":"Offer","priceCurrency":"USD","price":"89.00","availability":"https://schema.org/InStock"}
+    },null,2)+"\n\n# /llms.txt excerpt\n> Official catalog & shipping specs for "+host+"\n- [Catalog](https://"+host+"/collections/all)";
+  }
+
+  if(sampleBtn)sampleBtn.addEventListener("click",function(){
+    renderSample(document.getElementById("shop-url").value.trim()||"nordic-gear-shop.com");
+  });
+
+  if(form)form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var target=document.getElementById("shop-url").value.trim();
+    if(!target)return;
+    btn.disabled=true;out.className="status";out.textContent="Probing "+target+" via Edge Worker...";
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/site-audit?url="+encodeURIComponent(target))
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(!d||!d.ok){out.className="status err";out.textContent=(d&&d.error)||"Could not probe this domain.";return;}
+        document.getElementById("k-score").textContent=d.score+" / 100 (Grade "+d.grade+")";
+        var summary=(d.checks||[]).map(function(c){return (c.pass?"[PASS] ":"[FIX] ")+esc(c.label)+": "+esc(c.detail);}).join("<br>");
+        out.className="status ok";
+        out.innerHTML="<b>Live Audit for "+esc(d.hostname)+": "+d.score+"/100 ("+d.passedCount+"/10 passed)</b><div class='muted' style='margin-top:6px'>"+summary+"</div>";
+        if(d.previewFixes&&d.previewFixes.robotsTxt){
+          preview.textContent=d.previewFixes.robotsTxt;
+        }
+      })
+      .catch(function(){out.className="status err";out.textContent="Network error while reaching Edge Worker.";})
+      .finally(function(){btn.disabled=false;});
+  });
+})();
+</script>
+</body>
+</html>

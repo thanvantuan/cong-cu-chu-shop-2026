@@ -11,6 +11,7 @@
 - Khám SEO Kỹ Thuật & Độ Sẵn Sàng AI Search (99k–299k VietQR T+0): https://thanvantuan.github.io/cong-cu-chu-shop-2026/kiem-tra-seo-ai-website.html
 - Demo Trợ Lý AI Kho KiotViet & Cảnh Báo Lệch Tồn: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html
 - Demo Camera AI Đếm Khách & An Ninh Shop Bán Lẻ: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html
+- Live Demo Shopify & E-Commerce AI Search + Core Web Vitals Auditor: https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/shopify-ai-seo-experience-demo.html
 
 ## Đặt Dịch Vụ Tự Động Hóa Việc Nhỏ (API D1)
 - Endpoint nhận yêu cầu: https://radar-day-gia.radardaygia.workers.dev/#tab-gigs

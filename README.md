@@ -22,6 +22,7 @@ Tất cả công cụ dưới đây chạy **100% offline trong RAM trình duy�
 
 - **Demo Middleware Đồng Bộ KiotViet AI Đa Chi Nhánh:** https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/kiotviet-ai-hub.html
 - **Demo Camera AI Đếm Khách & An Ninh Shop Bán Lẻ:** https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/camera-ai-dashboard.html
+- **Live Demo Shopify AI Search + Core Web Vitals Auditor (EN):** https://thanvantuan.github.io/cong-cu-chu-shop-2026/demos/shopify-ai-seo-experience-demo.html
 - **Python CLI gộp CSV cục bộ:** [`scripts/gop-don-excel-csv-shopee.py`](scripts/gop-don-excel-csv-shopee.py)
 - **Google Apps Script báo cáo Telegram:** [`scripts/bao-cao-google-sheets-telegram.gs`](scripts/bao-cao-google-sheets-telegram.gs)
 - **Đặt viết tự động hóa riêng / tích hợp theo mẫu (có kỹ sư kiểm tra mã, chỉ thanh toán sau khi chạy thử đúng ý):** https://radar-day-gia.radardaygia.workers.dev/#tab-gigs
