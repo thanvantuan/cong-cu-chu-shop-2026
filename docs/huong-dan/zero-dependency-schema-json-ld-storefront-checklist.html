@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Product &amp; FAQPage Schema JSON-LD Errors That Stop Google Rich Results on Stores</title>
+  <meta name="description" content="Fix missing priceCurrency, availability URIs, invalid SKU fields, and unescaped characters in JSON-LD blocks using instant browser validation.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-schema-json-ld-storefront-checklist.html">
+  <meta property="og:title" content="Product &amp; FAQPage Schema JSON-LD Errors That Stop Google Rich Results on Stores">
+  <meta property="og:description" content="Fix missing priceCurrency, availability URIs, invalid SKU fields, and unescaped characters in JSON-LD blocks using instant browser validation.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-schema-json-ld-storefront-checklist.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao Google vẫn chưa hiển thị Rich Results dù Schema đã không còn lỗi?","acceptedAnswer":{"@type":"Answer","text":"Google cần thời gian để thu thập lại dữ liệu (re-crawl) trang web của bạn. Quá trình này có thể mất từ vài ngày đến vài tuần. Bạn có thể sử dụng công cụ Google Search Console để yêu cầu lập chỉ mục lại (Request Indexing) nhằm đẩy nhanh quá trình."}},{"@type":"Question","name":"FAQPage Schema có bắt buộc phải trùng khớp hoàn toàn với nội dung hiển thị trên trang không?","acceptedAnswer":{"@type":"Answer","text":"Có. Google có chính sách kiểm duyệt rất nghiêm ngặt. Câu hỏi và câu trả lời trong mã JSON-LD phải xuất hiện rõ ràng, dễ đọc đối với người dùng truy cập trực tiếp vào trang web đó. Nội dung ẩn hoặc đánh lừa người dùng sẽ bị phạt thủ công."}},{"@type":"Question","name":"Làm thế nào để xử lý khi nền tảng thương mại điện tử tự động sinh ra Schema bị lỗi?","acceptedAnswer":{"@type":"Answer","text":"Bạn cần can thiệp vào tệp mã nguồn giao diện (như header.php, product.liquid) hoặc sử dụng các plugin quản lý SEO chuyên dụng để vô hiệu hóa đoạn mã mặc định, sau đó chèn đoạn mã JSON-LD tùy chỉnh đã được tối ưu và kiểm duyệt chuẩn xác."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#16A34A}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Product &amp; FAQPage Schema JSON-LD Errors That Stop Google Rich Results on Stores</h1>
+    <p class="sub">Fix missing priceCurrency, availability URIs, invalid SKU fields, and unescaped characters in JSON-LD blocks using instant browser validation.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
+    <p class="muted" style="margin:6px 0">Lỗi Product và FAQPage Schema JSON-LD là nguyên nhân hàng đầu khiến các cửa hàng thương mại điện tử tại Việt Nam đánh mất cơ chế hiển thị kết quả phong phú (Rich Results) trên Google. Việc thiếu các trường bắt buộc như &lt;code&gt;priceCurrency&lt;/code&gt;, định dạng sai URIs của thuộc tính &lt;code&gt;availability&lt;/code&gt;, lỗi mã SKU hoặc ký tự chưa thoát (unescaped characters) sẽ khiến trình thu thập dữ liệu bỏ qua đoạn mã có cấu trúc của bạn. Dưới đây là hướng dẫn kỹ thuật chi tiết giúp bạn khắc phục triệt để các lỗi này trên các nền tảng phổ biến.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../kiem-tra-seo-ai-website.html">Validate Your Store JSON-LD Now</a>
+      <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">See Shopify Score 10/10 Demo</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Download Ready Schema Pack ($9 USD)</a>
+    </p>
+  </section>
+  <section class="card"><h2>1. Khắc phục lỗi thiếu giá trị tiền tệ và định dạng Availability</h2><p>Google yêu cầu cụ thể các thuộc tính giá và tình trạng còn hàng trong cấu trúc dữ liệu Product để hiển thị trực quan mức giá trên trang kết quả tìm kiếm. Các lỗi phổ biến bao gồm bỏ quên <code>priceCurrency</code> hoặc sử dụng sai định dạng URL của schema.org cho <code>availability</code>.</p><ol><li>Đảm bảo trường <code>priceCurrency</code> luôn được khai báo chính xác bằng mã tiền tệ ISO (ví dụ: <code>VND</code> cho Việt Nam Đồng).</li><li>Thuộc tính <code>availability</code> bắt buộc phải sử dụng URL chuẩn từ schema.org, tuyệt đối không dùng chuỗi văn bản tự do.</li><li>Ví dụ mã JSON-LD chuẩn cho phần Offer:<br><code>"offers": { "@type": "Offer", "price": "550000", "priceCurrency": "VND", "availability": "https://schema.org/InStock" }</code></li></ol></section>
+<section class="card"><h2>2. Xử lý lỗi mã SKU không hợp lệ và ký tự chưa thoát trong JSON-LD</h2><p>Mã định danh sản phẩm (SKU) không được để trống hoặc chứa các ký tự đặc biệt gây phá vỡ cấu trúc chuỗi JSON. Ngoài ra, các chuỗi mô tả sản phẩm chứa dấu ngoặc kép hoặc ký tự xuống dòng mà không được escape sẽ làm vô hiệu hóa toàn bộ đoạn mã JSON-LD.</p><ol><li>Kiểm tra trường <code>sku</code>, đảm bảo nó là một chuỗi ký tự (string) hợp lệ, duy nhất cho mỗi biến thể sản phẩm.</li><li>Sử dụng ký tự thoát <code>\"</code> khi muốn chèn dấu ngoặc kép bên trong chuỗi giá trị văn bản của thuộc tính <code>name</code> hoặc <code>description</code>.</li><li>Tránh sử dụng ngắt dòng trực tiếp trong chuỗi JSON; hãy dùng ký tự điều khiển <code>\n</code> nếu cần thiết.</li></ol></section>
+<section class="card"><h2>3. Quy trình kiểm tra và xác thực thời gian thực</h2><p>Sau khi cập nhật mã nguồn giao diện hoặc chỉnh sửa tệp chứa JSON-LD, bạn cần thực hiện kiểm tra ngay lập tức trước khi yêu cầu Google lập chỉ mục lại.</p><table><thead><tr><th>Công cụ</th><th>Mục đích sử dụng</th><th>Trạng thái đạt chuẩn</th></tr></thead><tbody><tr><td>Rich Results Test</td><td>Kiểm tra tính đủ điều kiện hiển thị Rich Snippets</td><td>Không có lỗi (Errors) và không có cảnh báo nghiêm trọng (Warnings)</td></tr><tr><td>Schema Markup Validator</td><td>Kiểm tra tính cú pháp chuẩn của dữ liệu cấu trúc</td><td>Pass toàn bộ các nút thuộc tính Product và FAQPage</td></tr></tbody></table></section>
+  <section class="card">
+    <h2>Câu hỏi thường gặp</h2>
+    <details open style="margin:8px 0"><summary><b>Tại sao Google vẫn chưa hiển thị Rich Results dù Schema đã không còn lỗi?</b></summary><p class="muted" style="margin:4px 0 0">Google cần thời gian để thu thập lại dữ liệu (re-crawl) trang web của bạn. Quá trình này có thể mất từ vài ngày đến vài tuần. Bạn có thể sử dụng công cụ Google Search Console để yêu cầu lập chỉ mục lại (Request Indexing) nhằm đẩy nhanh quá trình.</p></details><details open style="margin:8px 0"><summary><b>FAQPage Schema có bắt buộc phải trùng khớp hoàn toàn với nội dung hiển thị trên trang không?</b></summary><p class="muted" style="margin:4px 0 0">Có. Google có chính sách kiểm duyệt rất nghiêm ngặt. Câu hỏi và câu trả lời trong mã JSON-LD phải xuất hiện rõ ràng, dễ đọc đối với người dùng truy cập trực tiếp vào trang web đó. Nội dung ẩn hoặc đánh lừa người dùng sẽ bị phạt thủ công.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để xử lý khi nền tảng thương mại điện tử tự động sinh ra Schema bị lỗi?</b></summary><p class="muted" style="margin:4px 0 0">Bạn cần can thiệp vào tệp mã nguồn giao diện (như header.php, product.liquid) hoặc sử dụng các plugin quản lý SEO chuyên dụng để vô hiệu hóa đoạn mã mặc định, sau đó chèn đoạn mã JSON-LD tùy chỉnh đã được tối ưu và kiểm duyệt chuẩn xác.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+</footer>
+</body>
+</html>
