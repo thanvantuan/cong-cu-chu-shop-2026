@@ -43,6 +43,7 @@ th{background:#F1F5F9;font-size:11px;text-transform:uppercase;color:#334155}
 footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hóa đơn XML của doanh nghiệp có bị gửi lên máy chủ bên thứ ba không?","acceptedAnswer":{"@type":"Answer","text":"Không. Toàn bộ tệp XML được giải mã bằng DOMParser ngay trong bộ nhớ trình duyệt của bạn, gửi 0 byte hóa đơn lên máy chủ."}},{"@type":"Question","name":"Công cụ hỗ trợ hóa đơn của những nhà cung cấp nào?","acceptedAnswer":{"@type":"Answer","text":"Hỗ trợ chuẩn XML Tổng cục Thuế theo Quyết định 1450/QĐ-TCT & Nghị định 123/2020/NĐ-CP (MISA meInvoice, VNPT, Viettel S-Invoice, Bkav eHoadon), kể cả tệp có BOM hoặc tiền tố namespace."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Cách Đối Soát 1,5% Thuế Sàn Shopee NĐ 117 & Gộp ZIP Hóa Đơn XML NĐ 70 Ra Excel","description":"Hướng dẫn 90 giây thực hành gộp hàng loạt hóa đơn điện tử .xml/.zip NĐ 70/2025 vào Excel MISA và đối chiếu chéo CSV×XML phát hiện thiếu hóa đơn phí sàn NĐ 117 ngay trong trình duyệt.","thumbnailUrl":"https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d6_xml_invoice.png","uploadDate":"2026-12-17T15:10:00+07:00","duration":"PT1M31S","contentUrl":"https://github.com/thanvantuan/cong-cu-chu-shop-2026/releases/download/v1.0.0/nd117-xml-tutorial-16x9.mp4","embedUrl":"https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-hoa-don-dien-tu-xml-sang-excel.html"}</script>
 </head>
 <body>
 <header>
@@ -60,6 +61,12 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <input type="file" id="xml-files" accept=".xml,.zip" multiple style="max-width:360px;margin:0">
       <button type="button" class="btn green" id="btn-xml-sample">&#9889; Nạp Thử 3 Hóa Đơn XML Mẫu (Gồm NĐ 70 POS &amp; TChat 3)</button>
     </div>
+    <details style="margin:10px 0">
+      <summary style="cursor:pointer;font-weight:700;color:#0F766E">&#9654; Xem Video Hướng Dẫn Thực Hành 90 Giây (Đối Soát 1,5% Thuế NĐ 117 &amp; Gộp .ZIP XML NĐ 70)</summary>
+      <video controls preload="none" width="100%" style="max-width:760px;border-radius:10px;margin-top:8px;border:1px solid #CBD5E1" poster="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d6_xml_invoice.png">
+        <source src="https://github.com/thanvantuan/cong-cu-chu-shop-2026/releases/download/v1.0.0/nd117-xml-tutorial-16x9.mp4" type="video/mp4">
+      </video>
+    </details>
     <div class="grid" style="margin:12px 0">
       <div class="kpi"><span>Hóa đơn hợp lệ (đã khử trùng)</span><b id="k-count">0</b></div>
       <div class="kpi"><span>Trùng số / lỗi định dạng</span><b id="k-dup">0</b></div>
