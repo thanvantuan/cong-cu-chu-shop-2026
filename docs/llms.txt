@@ -42,3 +42,4 @@
 - Mẹo Gộp Hàng Trăm Hóa Đơn Điện Tử Xăng Dầu, Vận Tải Từng Lần Đổ Sang 1 Bảng Excel Duy Nhất: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/gop-hoa-don-dien-tu-xang-dau-van-tai-cuoi-nam-ra-excel.html
 - Cách Tính ROAS Hòa Vốn Quảng Cáo Shopee & TikTok Ads Khi Phí Sàn Tăng Cuối 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/bang-tinh-diem-hoa-von-roas-quang-cao-shopee-tiktok-2026.html
 - Checklist 10 Lỗi Canonical, OpenGraph & Sitemap XML Khiến Web Bán Hàng Mất Hạng Google: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-canonical-opengraph-sitemap-cho-web-ban-hang.html
+- How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot & Product JSON-LD: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-llms-txt-fix-ai-search-visibility-2026.html

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot &amp; Product JSON-LD</title>
+  <meta name="description" content="Step-by-step checklist to unblock GPTBot, PerplexityBot and add /llms.txt + Product Schema JSON-LD on Shopify storefronts so AI search cites your products accurately.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-llms-txt-fix-ai-search-visibility-2026.html">
+  <meta property="og:title" content="How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot &amp; Product JSON-LD">
+  <meta property="og:description" content="Step-by-step checklist to unblock GPTBot, PerplexityBot and add /llms.txt + Product Schema JSON-LD on Shopify storefronts so AI search cites your products accurately.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-llms-txt-fix-ai-search-visibility-2026.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao việc cho phép GPTBot và PerplexityBot lại quan trọng với Shopify?","acceptedAnswer":{"@type":"Answer","text":"Khi người dùng tìm kiếm sản phẩm trên các công cụ trả lời tự động bằng AI như ChatGPT Search hoặc Perplexity, các bot này sẽ quét dữ liệu web để đưa ra gợi ý kèm nguồn trích dẫn. Nếu bạn chặn các bot này, sản phẩm của bạn sẽ vắng mặt hoàn toàn trong các câu trả lời của AI."}},{"@type":"Question","name":"Làm thế nào để kiểm tra file /llms.txt đã hoạt động trên Shopify chưa?","acceptedAnswer":{"@type":"Answer","text":"Sau khi thiết lập xong tuyến đường (route) hoặc trang hiển thị nội dung llms.txt, bạn hãy truy cập trực tiếp vào đường dẫn https://tenmiencuaban.com/llms.txt trên trình duyệt. Nếu nội dung hiển thị đúng dạng văn bản thuần túy (Plain text/Markdown) không bị lỗi 404 là thành công."}},{"@type":"Question","name":"Product Schema JSON-LD có làm chậm tốc độ tải trang của Shopify không?","acceptedAnswer":{"@type":"Answer","text":"Không. Dữ liệu JSON-LD nằm trong thẻ script dạng ẩn ở phần đầu (head) hoặc thân trang, không ảnh hưởng đến giao diện hiển thị trực quan và không làm chậm tốc độ tải trang nếu mã nguồn được viết gọn gàng, không chứa lỗi cú pháp."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#16A34A}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot &amp; Product JSON-LD</h1>
+    <p class="sub">Step-by-step checklist to unblock GPTBot, PerplexityBot and add /llms.txt + Product Schema JSON-LD on Shopify storefronts so AI search cites your products accurately.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
+    <p class="muted" style="margin:6px 0">Trong bối cảnh tìm kiếm bằng AI (AI Search Engine Optimization) ngày càng phổ biến với các công cụ như ChatGPT, Perplexity hay Claude, việc tối ưu hóa cửa hàng Shopify để các con bot thu thập dữ liệu (crawlers) nhận diện sản phẩm chính xác là yếu tố sống còn giúp tăng trưởng doanh thu Thương mại điện tử. Tài liệu này cung cấp hướng dẫn từng bước kỹ thuật để cấu hình file &lt;code&gt;/llms.txt&lt;/code&gt;, mở khóa GPTBot/PerplexityBot và bổ sung mã nguồn Product JSON-LD chuẩn xác trên nền tảng Shopify.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../kiem-tra-seo-ai-website.html">Run Free 3-Second Store Audit</a>
+      <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">Open Live Shopify Audit Demo</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Download 5-File Fix-Pack ($9 USD)</a>
+    </p>
+  </section>
+  <section class="card"><h2>1. Mở khóa GPTBot, PerplexityBot và AI Crawlers trong file robots.txt.liquid</h2><p>Mặc định, các thiết lập bảo mật cũ trên Shopify hoặc một số ứng dụng bên thứ ba có thể vô tình chặn các bot AI quan trọng truy cập vào website của bạn. Để kiểm tra và cấu hình lại, bạn cần thao tác trực tiếp với file <code>robots.txt.liquid</code>.</p><ol><li>Từ trang quản trị Shopify, truy cập <strong>Online Store</strong> > <strong>Themes</strong>.</li><li>Nhấn vào nút <strong>Actions</strong> (hoặc dấu ba chấm) > <strong>Edit code</strong>.</li><li>Tìm file có tên <code>robots.txt.liquid</code> (nằm trong thư mục Config).</li><li>Đảm bảo rằng các bot AI phổ biến không bị chặn trong cú pháp <code>Disallow</code>. Thêm các đoạn mã cho phép tường minh như sau:</li></ol><p><code>User-agent: GPTBot<br>Allow: /<br><br>User-agent: PerplexityBot<br>Allow: /<br><br>User-agent: ClaudeBot<br>Allow: /</code></p></section>
+<section class="card"><h2>2. Triển khai file /llms.txt chuẩn cho cửa hàng Shopify</h2><p>File <code>/llms.txt</code> đang trở thành tiêu chuẩn mới giúp các mô hình ngôn ngữ lớn (LLMs) đọc hiểu cấu trúc danh mục, sản phẩm và thông tin cốt lõi của một trang web thương mại điện tử một cách nhanh chóng nhất mà không cần tiêu tốn nhiều tài nguyên token.</p><p>Do Shopify không có thư mục gốc (root directory) truyền thống để tải file tĩnh lên qua FTP, bạn có thể tạo một trang template riêng hoặc dùng ứng dụng chuyển hướng (Redirect/Proxy app) để phục vụ nội dung này. Nội dung bên trong file <code>llms.txt</code> nên được trình bày rõ ràng bằng định dạng Markdown cơ bản:</p><p><code># Tên Thương Hiệu Của Bạn<br><br>> Giới thiệu ngắn gọn về cửa hàng và các dòng sản phẩm chính.<br><br>## Danh mục sản phẩm<br>- [Sản phẩm A](https://yourshop.com/products/san-pham-a): Mô tả ngắn công dụng.<br>- [Sản phẩm B](https://yourshop.com/products/san-pham-b): Mô tả ngắn công dụng.<br><br>## Chính sách<br>- [Chính sách đổi trả](https://yourshop.com/pages/doi-tra)<br>- [Chính sách vận chuyển](https://yourshop.com/pages/van-chuyen)</code></p></section>
+<section class="card"><h2>3. Tối ưu hóa Schema JSON-LD cho trang sản phẩm (Product Structured Data)</h2><p>AI Search trả về kết quả chính xác dựa trên dữ liệu có cấu trúc (Structured Data). Mặc dù nhiều theme Shopify hiện đại đã tích hợp sẵn Product Schema, nhưng thường thiếu các thuộc tính quan trọng đối với AI như <code>brand</code>, <code>gtin</code>, <code>sku</code>, <code>aggregateRating</code> hay <code>offers.priceValidUntil</code>.</p><p>Bạn cần chỉnh sửa file <code>main-product.liquid</code> hoặc file snippet chứa schema sản phẩm để bổ sung đầy đủ các trường dữ liệu sau:</p><table border="1" cellpadding="8" cellspacing="0" style="width:100%; border-collapse: collapse;"><thead><tr><th>Thuộc tính Schema</th><th>Ý nghĩa đối với AI Search</th></tr></thead><tbody><tr><td><code>@type: Product</code></td><td>Xác định thực thể là sản phẩm thương mại.</td></tr><tr><td><code>gtin / barcode</code></td><td>Giúp AI định danh chính xác sản phẩm trên thị trường toàn cầu.</td></tr><tr><td><code>offers.price</code> & <code>priceCurrency</code></td><td>Cung cấp mức giá và tiền tệ chuẩn xác cho người dùng hỏi đáp giá cả.</td></tr><tr><td><code>availability</code></td><td>Xác định tình trạng còn hàng (InStock / OutOfStock).</td></tr></tbody></table></section>
+  <section class="card">
+    <h2>Câu hỏi thường gặp</h2>
+    <details open style="margin:8px 0"><summary><b>Tại sao việc cho phép GPTBot và PerplexityBot lại quan trọng với Shopify?</b></summary><p class="muted" style="margin:4px 0 0">Khi người dùng tìm kiếm sản phẩm trên các công cụ trả lời tự động bằng AI như ChatGPT Search hoặc Perplexity, các bot này sẽ quét dữ liệu web để đưa ra gợi ý kèm nguồn trích dẫn. Nếu bạn chặn các bot này, sản phẩm của bạn sẽ vắng mặt hoàn toàn trong các câu trả lời của AI.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để kiểm tra file /llms.txt đã hoạt động trên Shopify chưa?</b></summary><p class="muted" style="margin:4px 0 0">Sau khi thiết lập xong tuyến đường (route) hoặc trang hiển thị nội dung llms.txt, bạn hãy truy cập trực tiếp vào đường dẫn https://tenmiencuaban.com/llms.txt trên trình duyệt. Nếu nội dung hiển thị đúng dạng văn bản thuần túy (Plain text/Markdown) không bị lỗi 404 là thành công.</p></details><details open style="margin:8px 0"><summary><b>Product Schema JSON-LD có làm chậm tốc độ tải trang của Shopify không?</b></summary><p class="muted" style="margin:4px 0 0">Không. Dữ liệu JSON-LD nằm trong thẻ script dạng ẩn ở phần đầu (head) hoặc thân trang, không ảnh hưởng đến giao diện hiển thị trực quan và không làm chậm tốc độ tải trang nếu mã nguồn được viết gọn gàng, không chứa lỗi cú pháp.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+</footer>
+</body>
+</html>
