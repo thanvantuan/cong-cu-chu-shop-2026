@@ -29,3 +29,5 @@
 - Xử Lý 4 Lỗi Gộp File .ZIP Hóa Đơn Điện Tử Máy Tính Tiền NĐ 70/2025 (Không Rò MST): https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/loi-gop-file-zip-hoa-don-dien-tu-may-tinh-tien-nd-70.html
 - Công Thức Tính Giá Hòa Vốn Shopee & TikTok Shop Cuối Năm 2026 Không Lỗ Ngầm: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-tinh-gia-hoa-von-shopee-2026-khong-lo-ngam.html
 - Hướng Dẫn Tạo Tệp llms.txt & Schema JSON-LD Giúp ChatGPT, Perplexity Trích Dẫn Website: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/huong-dan-tao-llms-txt-cho-website-ban-hang-2026.html
+- Thư viện hướng dẫn NĐ 117 & Hóa đơn XML NĐ 70: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/index.html
+- Cách Lập Phụ Lục 01-2/BK-HĐKD Theo NĐ 117/2025 Từ File Đối Soát Shopee & TikTok Shop: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/phu-luc-01-2-bk-hdkd-nd117-shopee-tiktok.html
