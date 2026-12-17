@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Allow GPTBot, ClaudeBot &amp; PerplexityBot Without Exposing Private Cart or Admin Routes</title>
+  <meta name="description" content="Production robots.txt rules for e-commerce brands: welcome AI citation crawlers to product and collection pages while blocking checkout, cart, and faceted duplicates.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/audit-robots-txt-chatgpt-claude-perplexity-crawlers.html">
+  <meta property="og:title" content="Allow GPTBot, ClaudeBot &amp; PerplexityBot Without Exposing Private Cart or Admin Routes">
+  <meta property="og:description" content="Production robots.txt rules for e-commerce brands: welcome AI citation crawlers to product and collection pages while blocking checkout, cart, and faceted duplicates.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/audit-robots-txt-chatgpt-claude-perplexity-crawlers.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Việc cho phép GPTBot và ClaudeBot cào dữ liệu có làm chậm website không?","acceptedAnswer":{"@type":"Answer","text":"Không đáng kể. Các bot này thường tuân thủ quy tắc máy chủ và có tần suất truy cập hợp lý. Tuy nhiên, nếu website của bạn có lượng truy cập quá lớn, bạn có thể giám sát qua file log của server và sử dụng Cloudflare để quản lý tốc độ."}},{"@type":"Question","name":"Làm thế nào để kiểm tra tệp robots.txt đã hoạt động chính xác chưa?","acceptedAnswer":{"@type":"Answer","text":"Bạn có thể sử dụng công cụ Google Search Console (mục Kiểm tra robots.txt) hoặc các công cụ kiểm tra trực tuyến như Merkle Robots.txt Tester để giả lập việc truy cập của từng User-agent cụ thể."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#16A34A}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Allow GPTBot, ClaudeBot &amp; PerplexityBot Without Exposing Private Cart or Admin Routes</h1>
+    <p class="sub">Production robots.txt rules for e-commerce brands: welcome AI citation crawlers to product and collection pages while blocking checkout, cart, and faceted duplicates.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
+    <p class="muted" style="margin:6px 0">Trong bối cảnh thương mại điện tử hiện đại, việc tối ưu hóa cho công cụ tìm kiếm AI (AI Search Engine Optimization) như ChatGPT, Claude hay Perplexity đóng vai trò quan trọng trong việc tiếp cận khách hàng. Tuy nhiên, việc cho phép các bot AI cào dữ liệu (crawling) đòi hỏi quản trị viên website phải kiểm soát chặt chẽ để bảo vệ thông tin nhạy cảm như giỏ hàng, trang thanh toán (checkout) và tránh tình trạng trùng lặp nội dung do bộ lọc sản phẩm (faceted navigation). Hướng dẫn này cung cấp cấu hình chuẩn `robots.txt` giúp doanh nghiệp thương mại điện tử đón đầu lưu lượng truy cập từ AI một cách an toàn và tuân thủ các quy định pháp lý tại Việt Nam.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../kiem-tra-seo-ai-website.html">Test Your Robots.txt Live (Free)</a>
+      <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">View Shopify Fix Demo</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Get Complete 5-File Kit ($9 USD)</a>
+    </p>
+  </section>
+  <section class="card"><h2>1. Hiểu về các AI Bot phổ biến trong thương mại điện tử</h2><p>Trước khi cấu hình tệp <code>robots.txt</code>, bạn cần xác định các tác nhân người dùng (user-agent) chính của các hệ thống AI lớn:</p><ol><li><code>GPTBot</code> và <code>OAI-SearchBot</code>: Thu thập dữ liệu cho OpenAI và ChatGPT Search.</li><li><code>ClaudeBot</code> và <code>Claude-Web</code>: Thu thập dữ liệu cho trợ lý AI Anthropic.</li><li><code>PerplexityBot</code>: Thu thập dữ liệu cho công cụ tìm kiếm thời gian thực Perplexity.ai.</li></ol><p>Việc cho phép các bot này tiếp cận trang sản phẩm giúp thương hiệu của bạn xuất hiện trong các câu trả lời gợi ý mua sắm, từ đó tăng tỷ lệ chuyển đổi tự nhiên.</p></section>
+<section class="card"><h2>2. Nguyên tắc bảo mật đường dẫn nhạy cảm</h2><p>Khi mở cửa cho AI bot, tuyệt đối không để lộ các trang giao dịch cá nhân và quản trị. Các đường dẫn cần chặn bắt buộc bao gồm:</p><table><thead><tr><th>Đường dẫn</th><th>Mục đích chặn</th></tr></thead><tbody><tr><td><code>/cart</code> hoặc <code>/gio-hang</code></td><td>Bảo vệ giỏ hàng và phiên làm việc của khách hàng.</td></tr><tr><td><code>/checkout</code> hoặc <code>/thanh-toan</code></td><td>Ngăn chặn việc index cổng thanh toán và dữ liệu nhạy cảm.</td></tr><tr><td><code>/admin</code> hoặc <code>/wp-admin</code></td><td>Bảo mật khu vực quản trị website khỏi quét lỗ hổng.</td></tr><tr><td><code>/*?*</code> hoặc các biến lọc</td><td>Tránh lãng phí crawl budget và lỗi trùng lặp nội dung (duplicate content).</td></tr></tbody></table></section>
+<section class="card"><h2>3. Mẫu tệp robots.txt chuẩn cho E-commerce</h2><p>Dưới đây là cấu hình mẫu tối ưu, vừa mở rộng cho AI bot, vừa bảo vệ dữ liệu nội bộ:</p><pre><code>User-agent: GPTBot
+Allow: /collections/
+Allow: /products/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /admin/
+Disallow: /*?*filter=*
+
+User-agent: ClaudeBot
+Allow: /collections/
+Allow: /products/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /admin/
+Disallow: /*?*filter=*
+
+User-agent: PerplexityBot
+Allow: /collections/
+Allow: /products/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /admin/
+Disallow: /*?*filter=*
+
+User-agent: *
+Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /admin/
+
+Sitemap: https://example.com/sitemap.xml</code></pre><p>Hãy thay thế <code>example.com</code> bằng tên miền thực tế của doanh nghiệp bạn trước khi đưa lên môi trường Production.</p></section>
+  <section class="card">
+    <h2>Câu hỏi thường gặp</h2>
+    <details open style="margin:8px 0"><summary><b>Việc cho phép GPTBot và ClaudeBot cào dữ liệu có làm chậm website không?</b></summary><p class="muted" style="margin:4px 0 0">Không đáng kể. Các bot này thường tuân thủ quy tắc máy chủ và có tần suất truy cập hợp lý. Tuy nhiên, nếu website của bạn có lượng truy cập quá lớn, bạn có thể giám sát qua file log của server và sử dụng Cloudflare để quản lý tốc độ.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để kiểm tra tệp robots.txt đã hoạt động chính xác chưa?</b></summary><p class="muted" style="margin:4px 0 0">Bạn có thể sử dụng công cụ Google Search Console (mục Kiểm tra robots.txt) hoặc các công cụ kiểm tra trực tuyến như Merkle Robots.txt Tester để giả lập việc truy cập của từng User-agent cụ thể.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+</footer>
+</body>
+</html>

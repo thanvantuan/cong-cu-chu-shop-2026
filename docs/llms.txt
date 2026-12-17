@@ -44,3 +44,4 @@
 - Checklist 10 Lỗi Canonical, OpenGraph & Sitemap XML Khiến Web Bán Hàng Mất Hạng Google: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-canonical-opengraph-sitemap-cho-web-ban-hang.html
 - How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot & Product JSON-LD: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-llms-txt-fix-ai-search-visibility-2026.html
 - Deploy a Stateless Streamable HTTP MCP Server on Cloudflare Workers in 5 Minutes: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cloudflare-workers-stateless-mcp-server-guide.html
+- Allow GPTBot, ClaudeBot & PerplexityBot Without Exposing Private Cart or Admin Routes: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/audit-robots-txt-chatgpt-claude-perplexity-crawlers.html
