@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Deploy a Stateless Streamable HTTP MCP Server on Cloudflare Workers in 5 Minutes</title>
+  <meta name="description" content="Architecture guide for JSON-RPC 2.0 Streamable HTTP MCP endpoints on Cloudflare Workers, Official MCP Registry server.json GitHub OIDC publishing, and zero cold starts.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cloudflare-workers-stateless-mcp-server-guide.html">
+  <meta property="og:title" content="Deploy a Stateless Streamable HTTP MCP Server on Cloudflare Workers in 5 Minutes">
+  <meta property="og:description" content="Architecture guide for JSON-RPC 2.0 Streamable HTTP MCP endpoints on Cloudflare Workers, Official MCP Registry server.json GitHub OIDC publishing, and zero cold starts.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cloudflare-workers-stateless-mcp-server-guide.html">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao nên dùng Cloudflare Workers cho MCP Server?","acceptedAnswer":{"@type":"Answer","text":"Cloudflare Workers cung cấp hạ tầng toàn cầu với tốc độ khởi động gần như bằng không, giúp các AI Agents kết nối với MCP Server mà không bị trễ do cold start."}},{"@type":"Question","name":"Làm thế nào để đăng ký vào Official MCP Registry?","acceptedAnswer":{"@type":"Answer","text":"Bạn cần tạo một file <code>server.json</code> theo đúng schema quy định, sau đó gửi Pull Request vào repository chính thức của MCP Registry trên GitHub."}},{"@type":"Question","name":"Có cần cấu hình CORS cho MCP Server không?","acceptedAnswer":{"@type":"Answer","text":"Có, nếu MCP Server của bạn được gọi từ các trình duyệt hoặc môi trường sandbox, bạn cần cấu hình header CORS để cho phép các domain tin cậy thực hiện request."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#16A34A}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Deploy a Stateless Streamable HTTP MCP Server on Cloudflare Workers in 5 Minutes</h1>
+    <p class="sub">Architecture guide for JSON-RPC 2.0 Streamable HTTP MCP endpoints on Cloudflare Workers, Official MCP Registry server.json GitHub OIDC publishing, and zero cold starts.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
+    <p class="muted" style="margin:6px 0">Hướng dẫn này cung cấp quy trình kỹ thuật để triển khai một MCP (Model Context Protocol) Server trên nền tảng Cloudflare Workers. Việc sử dụng kiến trúc Stateless HTTP giúp tối ưu hóa hiệu năng, loại bỏ độ trễ khởi động (cold starts) và đảm bảo tính tương thích với chuẩn JSON-RPC 2.0 để tích hợp vào các AI Agents hiện đại.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../kiem-tra-seo-ai-website.html">Inspect Live 6-Tool MCP Demo</a>
+      <a class="btn" href="../index.html">Explore Full Toolset</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/custom-automation-sprint" target="_blank" rel="noopener">Book Custom MCP Build ($120 USD)</a>
+    </p>
+  </section>
+  <section class="card"><h2>Kiến trúc kỹ thuật và yêu cầu hệ thống</h2><p>Để triển khai một MCP Server trên Cloudflare Workers, bạn cần đảm bảo tuân thủ giao thức JSON-RPC 2.0 qua HTTP. Cloudflare Workers cung cấp môi trường V8 isolate, cho phép thực thi mã nguồn với độ trễ cực thấp.</p><ol><li>Sử dụng framework <code>hono</code> để xử lý routing HTTP hiệu quả.</li><li>Cấu hình <code>wrangler.toml</code> để định nghĩa các biến môi trường và binding cần thiết.</li><li>Đảm bảo server phản hồi đúng các phương thức <code>initialize</code>, <code>tools/list</code>, và <code>tools/call</code> theo đặc tả MCP.</li></ol></section>
+<section class="card"><h2>Triển khai và tích hợp GitHub OIDC</h2><p>Việc tự động hóa triển khai thông qua GitHub Actions giúp quy trình CI/CD trở nên chuyên nghiệp và an toàn hơn bằng cách sử dụng OpenID Connect (OIDC) thay vì lưu trữ API Key trực tiếp.</p><table><tr><th>Bước</th><th>Mô tả</th></tr><tr><td>1</td><td>Cấu hình GitHub Actions với quyền <code>id-token: write</code>.</td></tr><tr><td>2</td><td>Sử dụng <code>cloudflare/wrangler-action</code> để thực hiện deploy.</td></tr><tr><td>3</td><td>Đăng ký MCP Server của bạn vào Official MCP Registry thông qua Pull Request trên GitHub.</td></tr></table><p>Sử dụng OIDC giúp loại bỏ rủi ro lộ mã token xác thực, đảm bảo chỉ các workflow được ủy quyền mới có thể cập nhật code lên hạ tầng Cloudflare.</p></section>
+<section class="card"><h2>Tối ưu hóa hiệu năng và Stateless</h2><p>Vì Cloudflare Workers là môi trường serverless, bạn cần thiết kế server theo hướng Stateless (không lưu trạng thái):</p><ul><li><strong>Dữ liệu:</strong> Sử dụng Cloudflare KV hoặc D1 cho các dữ liệu cần lưu trữ lâu dài.</li><li><strong>Kết nối:</strong> Tận dụng HTTP Keep-Alive và tối ưu hóa kích thước bundle để giảm thời gian tải xuống.</li><li><strong>Streamable:</strong> Đảm bảo server hỗ trợ HTTP streaming nếu cần truyền tải các phản hồi lớn từ LLM, giúp giảm thời gian phản hồi (Time to First Byte - TTFB).</li></ul><p>Việc tuân thủ các nguyên tắc trên giúp server của bạn hoạt động ổn định, chịu tải tốt và đạt hiệu suất tối ưu ngay cả khi có lưu lượng truy cập đột biến.</p></section>
+  <section class="card">
+    <h2>Câu hỏi thường gặp</h2>
+    <details open style="margin:8px 0"><summary><b>Tại sao nên dùng Cloudflare Workers cho MCP Server?</b></summary><p class="muted" style="margin:4px 0 0">Cloudflare Workers cung cấp hạ tầng toàn cầu với tốc độ khởi động gần như bằng không, giúp các AI Agents kết nối với MCP Server mà không bị trễ do cold start.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để đăng ký vào Official MCP Registry?</b></summary><p class="muted" style="margin:4px 0 0">Bạn cần tạo một file &lt;code&gt;server.json&lt;/code&gt; theo đúng schema quy định, sau đó gửi Pull Request vào repository chính thức của MCP Registry trên GitHub.</p></details><details open style="margin:8px 0"><summary><b>Có cần cấu hình CORS cho MCP Server không?</b></summary><p class="muted" style="margin:4px 0 0">Có, nếu MCP Server của bạn được gọi từ các trình duyệt hoặc môi trường sandbox, bạn cần cấu hình header CORS để cho phép các domain tin cậy thực hiện request.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+</footer>
+</body>
+</html>

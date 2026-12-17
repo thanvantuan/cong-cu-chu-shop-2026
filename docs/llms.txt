@@ -43,3 +43,4 @@
 - Cách Tính ROAS Hòa Vốn Quảng Cáo Shopee & TikTok Ads Khi Phí Sàn Tăng Cuối 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/bang-tinh-diem-hoa-von-roas-quang-cao-shopee-tiktok-2026.html
 - Checklist 10 Lỗi Canonical, OpenGraph & Sitemap XML Khiến Web Bán Hàng Mất Hạng Google: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-canonical-opengraph-sitemap-cho-web-ban-hang.html
 - How to Fix Shopify AI-Search Visibility with /llms.txt, GPTBot & Product JSON-LD: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-llms-txt-fix-ai-search-visibility-2026.html
+- Deploy a Stateless Streamable HTTP MCP Server on Cloudflare Workers in 5 Minutes: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cloudflare-workers-stateless-mcp-server-guide.html
