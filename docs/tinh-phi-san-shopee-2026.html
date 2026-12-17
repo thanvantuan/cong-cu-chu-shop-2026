@@ -94,6 +94,19 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <div id="sku-pro-downloads" class="card" style="background:#F0FDF4;margin-top:10px" hidden></div>
   </div>
 </section>
+<section class="card" id="sec-2b-cross">
+  <h2>2B. Đối Soát Chéo CSV Quyết Toán Ví Sàn &times; Lô Hóa Đơn .XML/.ZIP Phí Sàn (Xuất Phụ Lục 01-2/BK-HĐKD)</h2>
+  <p class="muted">Thả file <code>.csv</code> quyết toán ví sàn (Shopee/TikTok) cùng lô <code>.xml</code>/<code>.zip</code> hóa đơn dịch vụ sàn trong RAM trình duyệt (<code>0 byte</code> gửi server) để bắt đơn âm tiền sau <code>6%</code> phí thanh toán + hoàn hàng, soi thiếu hóa đơn phí sàn và tải phụ lục kê khai <code>01-2/BK-HĐKD</code> (<code>&lt;= 10</code> đơn miễn phí 0đ).</p>
+  <div class="grid">
+    <label class="muted">1. Chọn file CSV quyết toán ví sàn<input id="cc-csv-file" type="file" accept=".csv,.txt"></label>
+    <label class="muted">2. Chọn thêm hóa đơn phí sàn (.xml hoặc .zip, tùy chọn)<input id="cc-xml-files" type="file" accept=".xml,.zip" multiple></label>
+  </div>
+  <p style="margin-top:8px">
+    <button type="button" class="btn green" id="cc-run-btn">Chạy Đối Soát Chéo CSV &times; XML Ngay</button>
+    <button type="button" class="btn slate" id="cc-sample-btn">Chạy Thử Dữ Liệu Mẫu Lệch Phí &amp; Đơn Âm Tiền</button>
+  </p>
+  <div id="cc-out" class="status" hidden aria-live="polite"></div>
+</section>
 <section class="card">
   <h2>3. Đặt Viết Script / Tự Động Hóa Riêng Cho Shop (2 Suất Đầu 0đ · Sau 199k–499k)</h2>
   <p class="muted">Chỉ thanh toán sau khi chạy thử bản demo đúng ý bạn (có kỹ sư người thật kiểm tra mã trước khi giao).</p>
@@ -120,7 +133,14 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   Bộ Công Cụ Mã Nguồn Mở Chủ Shop 2026 · Minh bạch liên kết tiếp thị Shopee (giá mua không đổi) · <a href="./index.html" style="color:#475569">Về trang chính</a>
 </footer>
 <script type="module">
-import { reconcileEcommerceNd117, generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
+import {
+  reconcileEcommerceNd117,
+  generateUniqueHd58OrderCode,
+  extractXmlEntriesFromZipBuffer,
+  mergeVnEInvoiceBatch,
+  parseEcommerceSettlementCsv,
+  crossCheckSettlementWithXmlBatch,
+} from "./assets/vn-einvoice-kit.js";
 
 document.getElementById("calc-local").addEventListener("submit", function(e){
   e.preventDefault();
@@ -311,6 +331,66 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     var blob=new Blob(["\uFEFF"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
     var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bao-cao-lo-ngam-sku-2026.csv";a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
+})();
+(function(){
+  var csvInEl=document.getElementById("cc-csv-file");
+  var xmlInEl=document.getElementById("cc-xml-files");
+  var runBtn=document.getElementById("cc-run-btn");
+  var smpBtn=document.getElementById("cc-sample-btn");
+  var outEl=document.getElementById("cc-out");
+  var cachedCsv="",cachedXmlEntries=[];
+
+  async function runCrossCheck(csvText,xmlEntries){
+    if(!outEl)return;
+    var settlement=parseEcommerceSettlementCsv(csvText);
+    if(!settlement||!settlement.ok){
+      outEl.hidden=false;outEl.className="status err";
+      outEl.textContent="Hãy chọn file CSV quyết toán hợp lệ hoặc bấm Chạy Thử Dữ Liệu Mẫu.";
+      return;
+    }
+    var xmlBatch=xmlEntries&&xmlEntries.length?mergeVnEInvoiceBatch(xmlEntries,{proUnlocked:true,freeLimit:10,maxProLimit:500}):{invoices:[]};
+    var cc=crossCheckSettlementWithXmlBatch(settlement,xmlBatch);
+    var unlocked=false;
+    try{unlocked=Boolean(localStorage.getItem("hd58_sku_unlock_token"));}catch(_){}
+    var allowFull=unlocked||cc.orderCount<=10;
+    outEl.hidden=false;
+    outEl.className=(cc.unbilledPlatformFeeGapVnd>0||cc.negativeNetOrderCount>0||cc.nd117WithholdingDiffVnd!==0)?"status err":"status ok";
+    outEl.innerHTML="<b>Đối Soát Chéo CSV &times; XML (01-2/BK-HĐKD):</b> "+cc.orderCount+" đơn hợp lệ · <b style='color:#B91C1C'>"+cc.negativeNetOrderCount+" đơn âm ví</b> (lỗ "+cc.negativeLossVnd.toLocaleString("vi-VN")+"đ) · "+cc.feeOverchargeCount+" đơn phí &gt; 28%."+
+      "<br>• <b>Tổng phí trừ ví CSV:</b> "+cc.totalPlatformFeesVnd.toLocaleString("vi-VN")+"đ vs <b>Hóa đơn XML phí sàn:</b> "+cc.billedPlatformFeesVnd.toLocaleString("vi-VN")+"đ &rarr; <b>Thiếu chứng từ XML: "+cc.unbilledPlatformFeeGapVnd.toLocaleString("vi-VN")+"đ</b>"+
+      "<br>• <b>Thuế NĐ 117/2025 (1,5% chuẩn "+cc.expectedNd117TaxVnd.toLocaleString("vi-VN")+"đ):</b> CSV trừ "+cc.actualTaxWithheldVnd.toLocaleString("vi-VN")+"đ (lệch "+cc.nd117WithholdingDiffVnd.toLocaleString("vi-VN")+"đ)"+
+      "<p style='margin-top:8px'>"+(allowFull
+        ? "<button type='button' class='btn green' id='cc-dl-01cnkd'>Tải Phụ Lục 01-2/BK-HĐKD (CSV Chuẩn Thuế)</button>"
+        : "<a class='btn' href='./gop-hoa-don-dien-tu-xml-sang-excel.html#sec-pro'>Mở Khóa Lô Lớn &gt; 10 Đơn (VietQR 299k / Gumroad $9)</a>")+"</p>";
+    var dlBtn=document.getElementById("cc-dl-01cnkd");
+    if(dlBtn)dlBtn.addEventListener("click",function(){
+      var blob=new Blob([cc.declaration01CnkdCsvBom],{type:"text/csv;charset=utf-8"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="phu-luc-01-2-bk-hdkd-nd117.csv";a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    });
+  }
+
+  if(runBtn)runBtn.addEventListener("click",async function(){
+    if(csvInEl&&csvInEl.files&&csvInEl.files[0])cachedCsv=await csvInEl.files[0].text();
+    cachedXmlEntries=[];
+    if(xmlInEl&&xmlInEl.files&&xmlInEl.files.length){
+      var files=[].slice.call(xmlInEl.files).slice(0,200);
+      for(var i=0;i<files.length;i++){
+        if(files[i].name.toLowerCase().endsWith(".zip")){
+          var z=await extractXmlEntriesFromZipBuffer(await files[i].arrayBuffer());
+          for(var j=0;j<z.files.length;j++)cachedXmlEntries.push({fileName:z.files[j].fileName,xmlText:z.files[j].xmlText});
+        }else{
+          cachedXmlEntries.push({fileName:files[i].name,xmlText:await files[i].text()});
+        }
+      }
+    }
+    await runCrossCheck(cachedCsv,cachedXmlEntries);
+  });
+
+  if(smpBtn)smpBtn.addEventListener("click",function(){
+    var sCsv="Mã đơn hàng,Mã SKU,Trạng thái,Tổng giá bán,Số tiền về ví,Phí cố định,Phí thanh toán,Phí dịch vụ,Thuế khấu trừ,Phí hoàn\nDH101,AO-THUN,Hoàn thành,10000000,7700000,1000000,600000,550000,150000,0\nDH102,CAP-SAC,Hoàn thành,80000,-14000,12000,60000,10000,1200,10800\nDH103,OP-LUNG,Hoàn thành,5000000,3825000,500000,300000,300000,75000,0";
+    var sXml='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>K26SAN</KHHDon><SHDon>0009901</SHDon><NLap>2026-12-15</NLap></TTChung><NDHDon><NBan><Ten>Công ty TNHH Shopee Mẫu</Ten><MST>0311223344</MST></NBan><NMua><Ten>Shop Mẫu</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Phí dịch vụ + thanh toán sàn</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>2200000</DGia><ThTien>2200000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2200000</TgTCThue><TgTThue>176000</TgTThue><TgTTTBSo>2376000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
+    runCrossCheck(sCsv,[{fileName:"hoa_don_phi_san_mau.xml",xmlText:sXml}]);
   });
 })();
 (function(){
