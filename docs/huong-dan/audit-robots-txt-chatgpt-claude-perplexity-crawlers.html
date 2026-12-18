@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,7 +9,8 @@
   <meta property="og:title" content="Allow GPTBot, ClaudeBot &amp; PerplexityBot Without Exposing Private Cart or Admin Routes">
   <meta property="og:description" content="Production robots.txt rules for e-commerce brands: welcome AI citation crawlers to product and collection pages while blocking checkout, cart, and faceted duplicates.">
   <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/audit-robots-txt-chatgpt-claude-perplexity-crawlers.html">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Việc cho phép GPTBot và ClaudeBot cào dữ liệu có làm chậm website không?","acceptedAnswer":{"@type":"Answer","text":"Không đáng kể. Các bot này thường tuân thủ quy tắc máy chủ và có tần suất truy cập hợp lý. Tuy nhiên, nếu website của bạn có lượng truy cập quá lớn, bạn có thể giám sát qua file log của server và sử dụng Cloudflare để quản lý tốc độ."}},{"@type":"Question","name":"Làm thế nào để kiểm tra tệp robots.txt đã hoạt động chính xác chưa?","acceptedAnswer":{"@type":"Answer","text":"Bạn có thể sử dụng công cụ Google Search Console (mục Kiểm tra robots.txt) hoặc các công cụ kiểm tra trực tuyến như Merkle Robots.txt Tester để giả lập việc truy cập của từng User-agent cụ thể."}}]}</script>
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Will blocking GPTBot hurt my SEO?","acceptedAnswer":{"@type":"Answer","text":"Blocking GPTBot does not directly impact your Google Search rankings. However, it does prevent your content from being used in AI-powered search summaries, which is increasingly becoming a primary traffic source."}},{"@type":"Question","name":"Why block /admin/ and /cart/ explicitly?","acceptedAnswer":{"@type":"Answer","text":"Even if these pages are not linked, crawlers can find them via brute-force discovery or accidental link leaks. Blocking them prevents the risk of sensitive data exposure and keeps the bots focused on your revenue-generating pages."}},{"@type":"Question","name":"What if an AI bot ignores my robots.txt?","acceptedAnswer":{"@type":"Answer","text":"Reputable AI bots like GPTBot and ClaudeBot respect robots.txt. If you encounter rogue scrapers, you must implement IP-based blocking at the WAF (Web Application Firewall) level rather than relying on robots.txt."}}]}</script>
   <style>
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
     header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
@@ -20,7 +21,7 @@
     .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
     .cta{background:#F0FDF4;border:1px solid #86EFAC}
     .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
-    .btn.green{background:#16A34A}
+    .btn.green{background:#059669}
     .btn.dark{background:#0F172A}
     .muted{color:#475569;font-size:14px}
     table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
@@ -38,54 +39,26 @@
 </header>
 <main class="wrap">
   <section class="card cta">
-    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
-    <p class="muted" style="margin:6px 0">Trong bối cảnh thương mại điện tử hiện đại, việc tối ưu hóa cho công cụ tìm kiếm AI (AI Search Engine Optimization) như ChatGPT, Claude hay Perplexity đóng vai trò quan trọng trong việc tiếp cận khách hàng. Tuy nhiên, việc cho phép các bot AI cào dữ liệu (crawling) đòi hỏi quản trị viên website phải kiểm soát chặt chẽ để bảo vệ thông tin nhạy cảm như giỏ hàng, trang thanh toán (checkout) và tránh tình trạng trùng lặp nội dung do bộ lọc sản phẩm (faceted navigation). Hướng dẫn này cung cấp cấu hình chuẩn `robots.txt` giúp doanh nghiệp thương mại điện tử đón đầu lưu lượng truy cập từ AI một cách an toàn và tuân thủ các quy định pháp lý tại Việt Nam.</p>
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">Managing AI crawlers requires a surgical approach to robots.txt. While you want to allow GPTBot, ClaudeBot, and PerplexityBot to index your product catalog for citation and discovery, you must strictly prevent them from hitting transactional endpoints or causing index bloat via faceted navigation. This configuration ensures your SEO equity remains focused on high-value landing pages while protecting your server resources and sensitive user data.</p>
     <p style="margin:8px 0 0">
       <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Test Your Robots.txt Live (Free)</a>
       <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">View Shopify Fix Demo</a>
       <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Get Complete 5-File Kit ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
     </p>
   </section>
-  <section class="card"><h2>1. Hiểu về các AI Bot phổ biến trong thương mại điện tử</h2><p>Trước khi cấu hình tệp <code>robots.txt</code>, bạn cần xác định các tác nhân người dùng (user-agent) chính của các hệ thống AI lớn:</p><ol><li><code>GPTBot</code> và <code>OAI-SearchBot</code>: Thu thập dữ liệu cho OpenAI và ChatGPT Search.</li><li><code>ClaudeBot</code> và <code>Claude-Web</code>: Thu thập dữ liệu cho trợ lý AI Anthropic.</li><li><code>PerplexityBot</code>: Thu thập dữ liệu cho công cụ tìm kiếm thời gian thực Perplexity.ai.</li></ol><p>Việc cho phép các bot này tiếp cận trang sản phẩm giúp thương hiệu của bạn xuất hiện trong các câu trả lời gợi ý mua sắm, từ đó tăng tỷ lệ chuyển đổi tự nhiên.</p></section>
-<section class="card"><h2>2. Nguyên tắc bảo mật đường dẫn nhạy cảm</h2><p>Khi mở cửa cho AI bot, tuyệt đối không để lộ các trang giao dịch cá nhân và quản trị. Các đường dẫn cần chặn bắt buộc bao gồm:</p><table><thead><tr><th>Đường dẫn</th><th>Mục đích chặn</th></tr></thead><tbody><tr><td><code>/cart</code> hoặc <code>/gio-hang</code></td><td>Bảo vệ giỏ hàng và phiên làm việc của khách hàng.</td></tr><tr><td><code>/checkout</code> hoặc <code>/thanh-toan</code></td><td>Ngăn chặn việc index cổng thanh toán và dữ liệu nhạy cảm.</td></tr><tr><td><code>/admin</code> hoặc <code>/wp-admin</code></td><td>Bảo mật khu vực quản trị website khỏi quét lỗ hổng.</td></tr><tr><td><code>/*?*</code> hoặc các biến lọc</td><td>Tránh lãng phí crawl budget và lỗi trùng lặp nội dung (duplicate content).</td></tr></tbody></table></section>
-<section class="card"><h2>3. Mẫu tệp robots.txt chuẩn cho E-commerce</h2><p>Dưới đây là cấu hình mẫu tối ưu, vừa mở rộng cho AI bot, vừa bảo vệ dữ liệu nội bộ:</p><pre><code>User-agent: GPTBot
-Allow: /collections/
-Allow: /products/
-Disallow: /cart
-Disallow: /checkout
-Disallow: /admin/
-Disallow: /*?*filter=*
-
-User-agent: ClaudeBot
-Allow: /collections/
-Allow: /products/
-Disallow: /cart
-Disallow: /checkout
-Disallow: /admin/
-Disallow: /*?*filter=*
-
-User-agent: PerplexityBot
-Allow: /collections/
-Allow: /products/
-Disallow: /cart
-Disallow: /checkout
-Disallow: /admin/
-Disallow: /*?*filter=*
-
-User-agent: *
-Allow: /
-Disallow: /cart
-Disallow: /checkout
-Disallow: /admin/
-
-Sitemap: https://example.com/sitemap.xml</code></pre><p>Hãy thay thế <code>example.com</code> bằng tên miền thực tế của doanh nghiệp bạn trước khi đưa lên môi trường Production.</p></section>
+  <section class="card"><h2>The Production robots.txt Strategy</h2><p>For modern e-commerce platforms, the robots.txt file must prioritize clarity. We use a combination of explicit user-agent directives to invite AI crawlers, followed by a blanket disallow for sensitive paths. Note that while <code>User-agent: *</code> covers most bots, explicitly naming AI crawlers allows for granular control if you ever need to throttle their crawl rate or block them entirely during high-traffic events.</p><p>Use the following structure for your production environment:</p><code>User-agent: GPTBot<br>Allow: /products/<br>Allow: /collections/<br>Disallow: /cart/<br>Disallow: /checkout/<br>Disallow: /admin/<br>Disallow: /*?sort=<br>Disallow: /*&filter=<br><br>User-agent: Claude-Web<br>Allow: /<br>Disallow: /checkout/<br>Disallow: /cart/<br><br>User-agent: PerplexityBot<br>Allow: /<br>Disallow: /checkout/<br>Disallow: /cart/<br><br>User-agent: *<br>Disallow: /cart/<br>Disallow: /checkout/<br>Disallow: /admin/<br>Disallow: /search/<br>Disallow: /*?*</code></section>
+<section class="card"><h2>Handling Faceted Navigation and Duplicate Content</h2><p>E-commerce stores often suffer from 'crawl budget exhaustion' due to infinite URL permutations created by faceted navigation (e.g., color, size, price filters). If your site uses URL parameters for these, you must block them in robots.txt to prevent crawlers from indexing duplicate product pages.</p><ol><li><strong>Identify Parameters:</strong> Audit your site using <code>grep</code> or your CMS logs to find common query strings like <code>?sort=price-asc</code> or <code>&color=blue</code>.</li><li><strong>Implement Disallow:</strong> Use wildcard patterns to block these specific query strings.</li><li><strong>Canonical Tags:</strong> Ensure every page has a self-referencing canonical tag to reinforce the primary URL structure, even if the crawler ignores the robots.txt directive.</li></ol><p>Example of blocking common faceted parameters:</p><code># Block faceted search results to save crawl budget<br>Disallow: /*?*sort=*<br>Disallow: /*?*color=*<br>Disallow: /*?*size=*</code><p>By preventing AI bots from crawling these permutations, you ensure that the citations they generate point directly to your clean, canonical product pages rather than filtered views.</p></section>
+<section class="card"><h2>Technical Verification and Monitoring</h2><p>After deploying your configuration, you must verify that the bots are respecting your directives. Use the following CLI commands to check your current status:</p><code># Test your robots.txt against a specific bot<br>curl -A "GPTBot" https://example.com/robots.txt<br><br># Check server logs for bot activity on restricted paths<br>grep "/checkout/" /var/log/nginx/access.log | grep -E "GPTBot|Claude-Web|PerplexityBot"</code><p>If you see AI bots hitting your <code>/checkout/</code> or <code>/admin/</code> paths despite the robots.txt rules, it indicates that the bots are either ignoring the file (which is rare for reputable AI crawlers) or your server is incorrectly serving the file. Ensure your <code>Content-Type</code> header is set to <code>text/plain</code>.</p><table><tr><th>Bot</th><th>Primary Use Case</th><th>Crawl Priority</th></tr><tr><td>GPTBot</td><td>Training/Search</td><td>High</td></tr><tr><td>Claude-Web</td><td>Research</td><td>Medium</td></tr><tr><td>PerplexityBot</td><td>Direct Answers</td><td>High</td></tr></table></section>
   <section class="card">
-    <h2>Câu hỏi thường gặp</h2>
-    <details open style="margin:8px 0"><summary><b>Việc cho phép GPTBot và ClaudeBot cào dữ liệu có làm chậm website không?</b></summary><p class="muted" style="margin:4px 0 0">Không đáng kể. Các bot này thường tuân thủ quy tắc máy chủ và có tần suất truy cập hợp lý. Tuy nhiên, nếu website của bạn có lượng truy cập quá lớn, bạn có thể giám sát qua file log của server và sử dụng Cloudflare để quản lý tốc độ.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để kiểm tra tệp robots.txt đã hoạt động chính xác chưa?</b></summary><p class="muted" style="margin:4px 0 0">Bạn có thể sử dụng công cụ Google Search Console (mục Kiểm tra robots.txt) hoặc các công cụ kiểm tra trực tuyến như Merkle Robots.txt Tester để giả lập việc truy cập của từng User-agent cụ thể.</p></details>
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Will blocking GPTBot hurt my SEO?</b></summary><p class="muted" style="margin:4px 0 0">Blocking GPTBot does not directly impact your Google Search rankings. However, it does prevent your content from being used in AI-powered search summaries, which is increasingly becoming a primary traffic source.</p></details><details open style="margin:8px 0"><summary><b>Why block /admin/ and /cart/ explicitly?</b></summary><p class="muted" style="margin:4px 0 0">Even if these pages are not linked, crawlers can find them via brute-force discovery or accidental link leaks. Blocking them prevents the risk of sensitive data exposure and keeps the bots focused on your revenue-generating pages.</p></details><details open style="margin:8px 0"><summary><b>What if an AI bot ignores my robots.txt?</b></summary><p class="muted" style="margin:4px 0 0">Reputable AI bots like GPTBot and ClaudeBot respect robots.txt. If you encounter rogue scrapers, you must implement IP-based blocking at the WAF (Web Application Firewall) level rather than relying on robots.txt.</p></details>
   </section>
 </main>
 <footer>
-  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
 </footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
 </body>
 </html>

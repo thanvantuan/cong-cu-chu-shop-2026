@@ -5,6 +5,7 @@
 - Gộp Hóa Đơn Điện Tử XML & .zip Sang Excel (NĐ 70/2025 & NĐ 117/2025): https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-hoa-don-dien-tu-xml-sang-excel.html
 - Hướng dẫn Gộp & Khử Trùng CSV Shopee/TikTok: https://thanvantuan.github.io/cong-cu-chu-shop-2026/gop-file-csv-don-hang-shopee-tiktok.html
 - Máy Tính Phí Sàn Shopee 2026 & Đối Soát Thuế NĐ 117/2025: https://thanvantuan.github.io/cong-cu-chu-shop-2026/tinh-phi-san-shopee-2026.html
+- Free English E-Commerce Settlement CSV & SKU Margin Leak Auditor ($9 Pro Pack): https://thanvantuan.github.io/cong-cu-chu-shop-2026/ecommerce-settlement-csv-auditor.html
 - Code Google Apps Script Gửi Báo Cáo Telegram Mỗi Sáng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/google-apps-script-bao-cao-telegram.html
 - Công Cụ Làm Sạch Link Shopee & Tách Shop/Item ID: https://thanvantuan.github.io/cong-cu-chu-shop-2026/lam-sach-link-shopee.html
 - Top Kèo Shopee Mall Dưới 300k Đúng Giá Thật: https://thanvantuan.github.io/cong-cu-chu-shop-2026/deal-shopee-mall-duoi-300k.html
@@ -57,3 +58,17 @@
 - Quy Trình 3 Bước Cho KOC Shopee Tự Động Lọc Kèo Đáy & Bơm Link Telegram Đúng Giờ Vàng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/toi-uu-quy-trinh-koc-affiliate-shopee-tu-dong-chot-don-telegram.html
 - Connect a Zero-Install Streamable HTTP MCP Server to Cursor & Claude Desktop in 60s: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/mcp-server-streamable-http-cursor-claude-setup-2026.html
 - How to Pass Glama MCP Connector Checks & Improve Tool Disambiguation (TDQS): https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/glama-mcp-connector-tdqs-score-checklist.html
+- Publish server.json to the Official MCP Registry Using GitHub Actions OIDC (No PAT): https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/official-mcp-registry-github-oidc-publish-guide.html
+- Why ChatGPT Search & Perplexity Skip Your Store Products (And the 5-File Fix): https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/perplexitybot-oai-searchbot-product-citation-seo.html
+- Zero-Upload Client-Side XML & Nested ZIP Invoice Processing in Browser RAM: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/client-side-xml-invoice-parser-privacy-ram-architecture.html
+- Marketplace vs DTC Store Margin Math: Accounting for Payment, Infra & Return Losses: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/shopify-vietnam-cod-cross-border-fee-break-even.html
+- How to Structure /llms.txt for SaaS & Digital Agencies to Convert AI Coding Agents: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/llms-txt-markdown-structure-for-saas-and-agencies.html
+- Preventing SSRF & Redirect Leaks in Open-Source Web Audit Node.js CLIs: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-nodejs-cli-security-ssrf-checklist.html
+- Cách Xử Lý Hóa Đơn Phí Vận Chuyển Hoàn Hàng Shopee & TikTok Khi Lên Bảng Kê Thuế 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/doi-soat-hoa-don-phi-van-chuyen-hoan-hang-shopee-nd117.html
+- Kinh Nghiệm Chốt Sổ Thuế Bán Hàng Livestream TikTok Shop Tháng 12 Theo NĐ 117/2025: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/ke-khai-thue-livestream-ban-hang-tiktok-thang-12-2026.html
+- Chuẩn Hóa Cột Bảng Kê Hóa Đơn Đầu Vào Từ File XML Để Đẩy Vào MISA, Fast & Bravo: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/mau-bang-ke-csv-xml-nhap-phan-mem-fast-bravo-misa.html
+- Cách Kiểm Tra Số Thuế Sàn Đã Khấu Trừ 1,5% Khớp Với Chứng Từ Cuối Năm 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-kiem-tra-chung-tu-khau-tru-thue-1-5-phan-tram-cuoi-nam.html
+- Khắc Phục Lỗi Vỡ Font Tiếng Việt & Lồng File .ZIP Khi Tải Hóa Đơn Từ Cổng Tổng Cục Thuế: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/giai-nen-lo-file-zip-hoa-don-cqt-chong-loi-font-tieng-viet.html
+- Cách Kết Nối Cảnh Báo Tồn Kho KiotViet & Doanh Thu Ca Bán Sang Telegram Tự Động 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/quan-ly-ton-kho-kiotviet-canh-bao-nhap-hang-qua-telegram.html
+- Giải Pháp Camera AI Đếm Khách & Đối Soát Quầy Thu Ngân Chuỗi Cửa Hàng Bán Lẻ 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/chong-that-thoat-quay-thu-ngan-bang-camera-ai-cua-hang-ban-le.html
+- Cách Đưa Dữ Liệu Đơn Hàng Shopee & Lãi Ròng Từng Mã Hàng Về Google Sheets Tự Động: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/tu-dong-bao-gia-ton-kho-va-don-hang-shopee-ve-google-sheets.html

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,7 +9,8 @@
   <meta property="og:title" content="How to Find Hidden Negative-Margin SKUs in Marketplace Settlement CSV Exports">
   <meta property="og:description" content="Detect hidden marketplace commission spikes, return-shipping deductions, and payment fees inside raw UTF-8 CSV payout exports right in browser RAM with zero server upload.">
   <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/ecommerce-csv-sku-margin-leak-audit-guide.html">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao cần xử lý dữ liệu trực tiếp trên trình duyệt?","acceptedAnswer":{"@type":"Answer","text":"Việc xử lý trên trình duyệt (Client-side) đảm bảo dữ liệu kinh doanh nhạy cảm của bạn không bao giờ rời khỏi máy tính, giúp tuân thủ các chính sách bảo mật thông tin nội bộ."}},{"@type":"Question","name":"Làm thế nào để xác định SKU nào đang bị lỗ nặng nhất?","acceptedAnswer":{"@type":"Answer","text":"Sau khi tính toán Net_Profit, hãy sắp xếp danh sách theo thứ tự tăng dần. Những SKU có giá trị âm lớn nhất chính là những sản phẩm cần được xem xét điều chỉnh giá hoặc cắt giảm khuyến mãi ngay lập tức."}}]}</script>
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why process settlement CSVs in browser RAM instead of uploading to a database?","acceptedAnswer":{"@type":"Answer","text":"Processing client-side guarantees absolute data privacy compliance (GDPR, CCPA) since financial records never leave the user's device. It also eliminates backend server costs and allows instant analysis of multi-megabyte files without setting up database schemas."}},{"@type":"Question","name":"How do I handle varying CSV column names across different marketplace platforms?","acceptedAnswer":{"@type":"Answer","text":"Implement a fuzzy header mapping function that uses regular expressions to normalize column titles (e.g., matching variations like 'item_price', 'principal', or 'product sales' to a standard internal key)."}},{"@type":"Question","name":"What causes sudden negative-margin spikes in settlement reports?","acceptedAnswer":{"@type":"Answer","text":"Common culprits include silent fee tier adjustments, volumetric weight re-measurements by fulfillment centers, retroactive storage penalty fees, and high return rates where initial commissions are non-refundable."}}]}</script>
   <style>
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
     header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
@@ -20,7 +21,7 @@
     .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
     .cta{background:#F0FDF4;border:1px solid #86EFAC}
     .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
-    .btn.green{background:#16A34A}
+    .btn.green{background:#059669}
     .btn.dark{background:#0F172A}
     .muted{color:#475569;font-size:14px}
     table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
@@ -38,24 +39,59 @@
 </header>
 <main class="wrap">
   <section class="card cta">
-    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
-    <p class="muted" style="margin:6px 0">Việc kiểm soát biên lợi nhuận trên các sàn thương mại điện tử đòi hỏi sự chính xác tuyệt đối khi đối chiếu dữ liệu thanh toán (settlement). Nhiều nhà bán hàng thường bị thất thoát doanh thu do các khoản phí ẩn, phí hoàn hàng và chiết khấu sàn không được tính toán kỹ lưỡng. Hướng dẫn này giúp bạn phân tích tệp CSV xuất từ sàn trực tiếp trên trình duyệt mà không cần tải dữ liệu lên bất kỳ máy chủ nào, đảm bảo tính bảo mật và tối ưu hóa quy trình kiểm soát tài chính.</p>
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">Marketplace settlement exports often hide margin leaks through complex tiered commissions, return-shipping penalties, cross-border fulfillment fees, and storage surcharges. Relying on aggregated monthly profit-and-loss sheets hides individual SKU bleeding. By processing raw settlement CSV exports directly inside the browser using modern JavaScript and the File API, operations engineers can parse multi-gigabyte payout files in RAM without exposing sensitive merchant data to external servers. Below is a comprehensive engineering guide and client-side processing pipeline to isolate unprofitable SKUs instantly.</p>
     <p style="margin:8px 0 0">
-      <a class="btn green" href="../tinh-phi-san-shopee-2026.html">Scan Your CSV Margin Leaks (Free)</a>
+      <a class="btn green" href="../ecommerce-settlement-csv-auditor.html">Scan Your CSV Margin Leaks (Free)</a>
       <a class="btn" href="../gop-hoa-don-dien-tu-xml-sang-excel.html">Cross-Check Fee Invoices XML</a>
       <a class="btn dark" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Unlock Batch Pro ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
     </p>
   </section>
-  <section class="card"><h2>Chuẩn bị dữ liệu và cấu trúc tệp CSV</h2><p>Trước khi thực hiện phân tích, bạn cần xuất tệp báo cáo thanh toán (settlement report) từ trang quản trị sàn TMĐT. Đảm bảo định dạng tệp là UTF-8 để tránh lỗi phông chữ. Các cột quan trọng cần xác định bao gồm:</p><ul><li><code>SKU</code>: Mã định danh sản phẩm.</li><li><code>Gross_Amount</code>: Doanh thu tổng từ khách hàng.</li><li><code>Commission_Fee</code>: Phí hoa hồng sàn.</li><li><code>Payment_Fee</code>: Phí thanh toán.</li><li><code>Return_Shipping_Fee</code>: Phí vận chuyển chiều ngược khi khách hoàn hàng.</li><li><code>Promotion_Cost</code>: Chi phí trợ giá từ người bán.</li></ul><p>Việc chuẩn bị dữ liệu sạch là bước tiên quyết để thuật toán tính toán chính xác điểm hòa vốn (break-even point) cho từng mã hàng.</p></section>
-<section class="card"><h2>Phương pháp tính toán biên lợi nhuận thực tế</h2><p>Để tìm ra các mã SKU đang bị âm biên lợi nhuận, bạn cần áp dụng công thức tính toán sau cho từng dòng dữ liệu trong bộ nhớ trình duyệt:</p><code>Net_Profit = Gross_Amount - (Commission_Fee + Payment_Fee + Return_Shipping_Fee + Promotion_Cost + COGS)</code><p>Trong đó <code>COGS</code> (Giá vốn hàng bán) là tham số bạn cần nhập thủ công. Khi <code>Net_Profit < 0</code>, hệ thống sẽ đánh dấu đó là các SKU đang gây lỗ. Bạn nên sử dụng các hàm xử lý mảng trong JavaScript (như <code>reduce</code> hoặc <code>filter</code>) để lọc ra danh sách các SKU vi phạm mà không cần gửi dữ liệu ra ngoài môi trường cục bộ.</p></section>
-<section class="card"><h2>Tối ưu hóa quy trình kiểm soát rò rỉ lợi nhuận</h2><p>Để ngăn chặn tình trạng rò rỉ lợi nhuận trong tương lai, hãy thiết lập quy trình kiểm tra định kỳ hàng tuần:</p><ol><li><strong>Phân loại phí:</strong> Tách biệt phí cố định (hoa hồng) và phí biến đổi (phí hoàn hàng, phí chạy quảng cáo).</li><li><strong>Đối soát hoàn hàng:</strong> Theo dõi tỷ lệ hoàn hàng của từng SKU. Nếu SKU có tỷ lệ hoàn hàng cao, phí vận chuyển chiều ngược sẽ nhanh chóng làm âm biên lợi nhuận.</li><li><strong>Cập nhật giá vốn:</strong> Giá nhập hàng thường xuyên thay đổi, hãy đảm bảo bảng tính giá vốn được cập nhật theo thời gian thực trước khi chạy báo cáo đối soát.</li></ol><table><tr><th>Loại phí</th><th>Tác động</th><th>Giải pháp</th></tr><tr><td>Hoa hồng</td><td>Cố định</td><td>Điều chỉnh giá bán</td></tr><tr><td>Phí hoàn hàng</td><td>Biến đổi</td><td>Kiểm tra mô tả sản phẩm</td></tr><tr><td>Chi phí quảng cáo</td><td>Biến đổi</td><td>Tối ưu hóa ROI</td></tr></table></section>
+  <section class="card"><h2>Architecture of Client-Side Settlement Processing</h2><p>When dealing with sensitive e-commerce financial records, server uploads introduce latency, security vulnerabilities, and infrastructure costs. Modern browsers support chunked file reading using the <code>FileReader</code> API and Web Workers, allowing high-performance parsing of massive CSV exports entirely client-side.</p><p>We initialize the processing engine by streaming the CSV lines into memory, mapping columns dynamically to account for varying marketplace export schemas (Amazon, Walmart, Shopify, etc.). The goal is to aggregate gross sales, promotional discounts, referral fees, variable closing fees, refund administration fees, and logistics cost per distinct SKU.</p><ol><li>Load raw UTF-8 settlement CSV via drag-and-drop or file input picker.</li><li>Stream lines using <code>TextDecoderStream</code> to prevent browser thread locking on large payloads.</li><li>Map column headers dynamically using regex matching for fee names.</li><li>Aggregate financial metrics into a Map data structure keyed by SKU.</li></ol></section>
+<section class="card"><h2>JavaScript Parsing Pipeline &amp; Margin Calculation CLI</h2><p>The following vanilla JavaScript module processes an uploaded settlement CSV file, computes net margin per SKU, and flags items falling below your minimum acceptable break-even threshold.</p><code>const analyzeSettlementCSV = async (file, cogsMap) => {
+  const text = await file.text();
+  const lines = text.split('\n');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  
+  const skuIndex = headers.indexOf('sku');
+  const principalIndex = headers.indexOf('principal');
+  const feeIndex = headers.indexOf('total_fees');
+  const shippingIndex = headers.indexOf('shipping_credits');
+
+  const skuLedger = new Map();
+
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const row = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+    if (row.length < headers.length) continue;
+
+    const sku = row[skuIndex]?.trim().replace(/^"|"$/g, '');
+    const principal = parseFloat(row[principalIndex]) || 0;
+    const fees = parseFloat(row[feeIndex]) || 0;
+    const shipping = parseFloat(row[shippingIndex]) || 0;
+
+    if (!skuLedger.has(sku)) {
+      skuLedger.set(sku, { revenue: 0, fees: 0, volume: 0 });
+    }
+    
+    const current = skuLedger.get(sku);
+    current.revenue += (principal + shipping);
+    current.fees += Math.abs(fees);
+    current.volume += 1;
+  }
+
+  return skuLedger;
+};</code><p>Once aggregated, compare the net payout per unit against your baseline Cost of Goods Sold (COGS) loaded via a sidecar JSON configuration.</p></section>
+<section class="card"><h2>Detecting Hidden Fee Spikes &amp; Return Arbitrage</h2><p>Standard reporting often bundles return processing fees into generalized operating expenses. However, settlement exports detail precise item-level return reversals. Negative-margin SKUs frequently stem from high-velocity returns where the marketplace retains the initial referral fee while charging return label penalties and restocking fees.</p><p>Use the following diagnostic matrix to classify your catalog health based on settlement data:</p><table><thead><tr><th>Metric Category</th><th>Calculation Logic</th><th>Warning Threshold</th></tr></thead><tbody><tr><td>Net Margin %</td><td>(Net Payout - COGS) / Gross Revenue</td><td>&lt; 15%</td></tr><tr><td>Fee-to-Revenue Ratio</td><td>Total Marketplace Fees / Gross Sales</td><td>&gt; 35%</td></tr><tr><td>Return Erosion Index</td><td>Refund Fees + Retained Commissions / Sales</td><td>&gt; 5% of catalog value</td></tr></tbody></table><p>Run regular audits to intercept algorithmic commission adjustments or unexpected dimensional weight surcharges applied by fulfillment networks.</p></section>
   <section class="card">
-    <h2>Câu hỏi thường gặp</h2>
-    <details open style="margin:8px 0"><summary><b>Tại sao cần xử lý dữ liệu trực tiếp trên trình duyệt?</b></summary><p class="muted" style="margin:4px 0 0">Việc xử lý trên trình duyệt (Client-side) đảm bảo dữ liệu kinh doanh nhạy cảm của bạn không bao giờ rời khỏi máy tính, giúp tuân thủ các chính sách bảo mật thông tin nội bộ.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để xác định SKU nào đang bị lỗ nặng nhất?</b></summary><p class="muted" style="margin:4px 0 0">Sau khi tính toán Net_Profit, hãy sắp xếp danh sách theo thứ tự tăng dần. Những SKU có giá trị âm lớn nhất chính là những sản phẩm cần được xem xét điều chỉnh giá hoặc cắt giảm khuyến mãi ngay lập tức.</p></details>
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Why process settlement CSVs in browser RAM instead of uploading to a database?</b></summary><p class="muted" style="margin:4px 0 0">Processing client-side guarantees absolute data privacy compliance (GDPR, CCPA) since financial records never leave the user's device. It also eliminates backend server costs and allows instant analysis of multi-megabyte files without setting up database schemas.</p></details><details open style="margin:8px 0"><summary><b>How do I handle varying CSV column names across different marketplace platforms?</b></summary><p class="muted" style="margin:4px 0 0">Implement a fuzzy header mapping function that uses regular expressions to normalize column titles (e.g., matching variations like 'item_price', 'principal', or 'product sales' to a standard internal key).</p></details><details open style="margin:8px 0"><summary><b>What causes sudden negative-margin spikes in settlement reports?</b></summary><p class="muted" style="margin:4px 0 0">Common culprits include silent fee tier adjustments, volumetric weight re-measurements by fulfillment centers, retroactive storage penalty fees, and high return rates where initial commissions are non-refundable.</p></details>
   </section>
 </main>
 <footer>
-  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
 </footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
 </body>
 </html>

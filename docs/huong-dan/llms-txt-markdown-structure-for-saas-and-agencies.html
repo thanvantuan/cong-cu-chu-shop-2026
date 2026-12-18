@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to Structure /llms.txt for SaaS &amp; Digital Agencies to Convert AI Coding Agents</title>
+  <meta name="description" content="Turn passive documentation into agent-ready Markdown endpoints listing stateless MCP URLs, CLI commands, pricing tiers, and verified GitHub releases.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/llms-txt-markdown-structure-for-saas-and-agencies.html">
+  <meta property="og:title" content="How to Structure /llms.txt for SaaS &amp; Digital Agencies to Convert AI Coding Agents">
+  <meta property="og:description" content="Turn passive documentation into agent-ready Markdown endpoints listing stateless MCP URLs, CLI commands, pricing tiers, and verified GitHub releases.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/llms-txt-markdown-structure-for-saas-and-agencies.html">
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Should I include my entire documentation in /llms.txt?","acceptedAnswer":{"@type":"Answer","text":"No. Use /llms.txt as a high-level index and summary. Point to /llms-full.txt for the comprehensive, recursive documentation tree to keep the primary file lightweight and fast for agent parsing."}},{"@type":"Question","name":"How often should I update the file?","acceptedAnswer":{"@type":"Answer","text":"Update it automatically via your CI/CD pipeline whenever your API schema, CLI tool version, or MCP server configuration changes. Treat it as a build artifact."}},{"@type":"Question","name":"Do agents actually read this file?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern IDEs and AI coding assistants are increasingly checking for /llms.txt to understand the context of a project or library before generating code."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#059669}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>How to Structure /llms.txt for SaaS &amp; Digital Agencies to Convert AI Coding Agents</h1>
+    <p class="sub">Turn passive documentation into agent-ready Markdown endpoints listing stateless MCP URLs, CLI commands, pricing tiers, and verified GitHub releases.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">The /llms.txt file is the modern interface for AI coding agents. By providing a structured, machine-readable summary of your SaaS API, CLI tools, and integration patterns, you reduce hallucination and ensure agents consume your documentation as a reliable source of truth. This guide outlines how to architect a high-converting /llms.txt for software agencies and SaaS providers.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Run Live /llms.txt Check</a>
+      <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">View Storefront Demo</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Download Agency Template ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
+    </p>
+  </section>
+  <section class="card"><h2>Architecting the LLM-First Documentation Schema</h2><p>To optimize for agents like Cursor, Windsurf, or Claude Code, your <code>/llms.txt</code> must prioritize context over marketing fluff. Start with a clear <code>#</code> header defining your service scope, followed by a concise <code>##</code> section for API endpoints and auth flows. Agents function best when they can parse your authentication requirements and rate limits immediately.</p><p>Use the following structure to ensure high-fidelity context injection:</p><code># SaaS-Name API Documentation
+
+## Authentication
+- Header: X-API-KEY
+- Base URL: https://api.yourdomain.com/v1
+
+## Core Endpoints
+- GET /projects: List active workspaces
+- POST /deploy: Trigger CI/CD pipeline
+
+## MCP Servers
+- Name: your-service-mcp
+- Command: npx -y @your-scope/mcp-server
+- Config: { "apiKey": "env_var" }</code><p>By defining your MCP (Model Context Protocol) server configuration directly in the text file, you allow agents to self-configure their tools, drastically reducing the time-to-first-code for your users.</p></section>
+<section class="card"><h2>Optimizing for Agentic Discovery and Tooling</h2><p>Agencies should treat <code>/llms.txt</code> as a dynamic manifest. If your agency provides custom SDKs or CLI tools, include the exact installation commands and versioning constraints. Agents often struggle with outdated documentation; therefore, include a link to a verified <code>/llms-full.txt</code> that contains the complete, recursive documentation tree.</p><p>Consider this table for representing pricing and tier limitations, which helps agents choose the correct API parameters:</p><table><tr><th>Tier</th><th>Rate Limit</th><th>Features</th></tr><tr><td>Free</td><td>60 req/min</td><td>Basic</td></tr><tr><td>Pro</td><td>1000 req/min</td><td>Advanced</td></tr></table><p>Furthermore, ensure you include a <code>## Integration Guides</code> section that provides code snippets in the language most relevant to your users (e.g., TypeScript or Python). Keep these snippets under 20 lines to prevent token truncation during the agent's context window initialization.</p></section>
+<section class="card"><h2>Implementation Best Practices</h2><p>Deploy your <code>/llms.txt</code> at the root of your domain. Ensure it is cached for high performance but updated via your CI/CD pipeline whenever your API schema changes. Use a <code>rel="llms"</code> link tag in your website's HTML header to signal its location to crawlers:</p><code>&lt;link rel="llms" href="/llms.txt"&gt;</code><p>Finally, keep the content stateless. Do not include user-specific data or session tokens. The file should be a static roadmap that describes your system's capabilities, constraints, and operational requirements. By maintaining a clean, versioned manifest, you turn your documentation into a functional API that coding agents can navigate with zero friction.</p></section>
+  <section class="card">
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Should I include my entire documentation in /llms.txt?</b></summary><p class="muted" style="margin:4px 0 0">No. Use /llms.txt as a high-level index and summary. Point to /llms-full.txt for the comprehensive, recursive documentation tree to keep the primary file lightweight and fast for agent parsing.</p></details><details open style="margin:8px 0"><summary><b>How often should I update the file?</b></summary><p class="muted" style="margin:4px 0 0">Update it automatically via your CI/CD pipeline whenever your API schema, CLI tool version, or MCP server configuration changes. Treat it as a build artifact.</p></details><details open style="margin:8px 0"><summary><b>Do agents actually read this file?</b></summary><p class="muted" style="margin:4px 0 0">Yes. Modern IDEs and AI coding assistants are increasingly checking for /llms.txt to understand the context of a project or library before generating code.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
+</footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
+</body>
+</html>

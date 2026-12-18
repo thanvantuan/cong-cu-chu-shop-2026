@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Publish server.json to the Official MCP Registry Using GitHub Actions OIDC (No PAT)</title>
+  <meta name="description" content="Avoid 401 errors with gho_ tokens: automate mcp-publisher login github-oidc in GitHub Actions to list your io.github namespace on registry.modelcontextprotocol.io.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/official-mcp-registry-github-oidc-publish-guide.html">
+  <meta property="og:title" content="Publish server.json to the Official MCP Registry Using GitHub Actions OIDC (No PAT)">
+  <meta property="og:description" content="Avoid 401 errors with gho_ tokens: automate mcp-publisher login github-oidc in GitHub Actions to list your io.github namespace on registry.modelcontextprotocol.io.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/official-mcp-registry-github-oidc-publish-guide.html">
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why use OIDC instead of a PAT?","acceptedAnswer":{"@type":"Answer","text":"OIDC provides short-lived, identity-based tokens that expire automatically, eliminating the security risk associated with long-lived static tokens stored in GitHub Secrets."}},{"@type":"Question","name":"What happens if my OIDC token request fails?","acceptedAnswer":{"@type":"Answer","text":"Ensure your repository has 'Workflow permissions' set to 'Read and write' and that your organization does not have restrictive OIDC policies blocking the publisher tool."}},{"@type":"Question","name":"Can I publish to multiple namespaces?","acceptedAnswer":{"@type":"Answer","text":"The registry enforces a one-to-one mapping between your GitHub identity and the registry namespace. You must publish from the repository that matches your requested namespace."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#059669}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Publish server.json to the Official MCP Registry Using GitHub Actions OIDC (No PAT)</h1>
+    <p class="sub">Avoid 401 errors with gho_ tokens: automate mcp-publisher login github-oidc in GitHub Actions to list your io.github namespace on registry.modelcontextprotocol.io.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">Deploying your MCP server configuration to the official registry requires a secure, authenticated handshake. By leveraging GitHub Actions OIDC (OpenID Connect) instead of legacy Personal Access Tokens (PATs), you eliminate the risk of credential leakage and avoid common 401 Unauthorized errors. This guide outlines the workflow to automate your registry listing using the official mcp-publisher CLI.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Inspect Live Storefront Tools</a>
+      <a class="btn" href="../index.html">Explore Full Suite</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/custom-automation-sprint" target="_blank" rel="noopener">Order Edge MCP Setup ($120 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
+    </p>
+  </section>
+  <section class="card"><h2>Prerequisites for OIDC Authentication</h2><p>To authenticate via OIDC, your GitHub repository must be configured to allow the workflow to request a short-lived JWT from GitHub. Ensure your repository settings under <strong>Settings > Actions > General</strong> have 'Read and write permissions' enabled for 'Workflow permissions'.</p><p>You must also have a <code>server.json</code> file at the root of your repository that adheres to the official MCP registry schema. This file acts as the manifest for your MCP server, defining the execution command, environment variables, and metadata required for the registry to index your tool.</p></section>
+<section class="card"><h2>Configuring the GitHub Actions Workflow</h2><p>Create or update your workflow file (e.g., <code>.github/workflows/publish.yml</code>). The key is to define the <code>id-token: write</code> permission, which allows the <code>mcp-publisher</code> tool to exchange the OIDC token for a registry-signed session.</p><code>name: Publish to MCP Registry
+on:
+  push:
+    branches: [main]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish to Registry
+        run: npx @modelcontextprotocol/publisher publish --oidc
+        env:
+          MCP_REGISTRY_NAMESPACE: "your-github-username"</code><p>The <code>--oidc</code> flag instructs the publisher to ignore local environment variables like <code>MCP_TOKEN</code> and instead fetch the GitHub-issued OIDC token automatically.</p></section>
+<section class="card"><h2>Troubleshooting Registry Sync</h2><p>If you encounter issues during the <code>mcp-publisher</code> execution, verify the following configuration table:</p><table><tr><th>Check</th><th>Requirement</th></tr><tr><td>Namespace</td><td>Must match your GitHub organization or username.</td></tr><tr><td>Permissions</td><td>OIDC requires <code>id-token: write</code> in the workflow YAML.</td></tr><tr><td>Schema</td><td>Run <code>npx @modelcontextprotocol/publisher validate</code> before pushing.</td></tr></table><p>Ensure your <code>server.json</code> does not contain relative paths that the registry cannot resolve. The registry expects a publicly accessible command or a standard npx execution string. If your server requires specific dependencies, ensure they are bundled or available via standard package managers to avoid runtime failures after the registry listing is live.</p></section>
+  <section class="card">
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Why use OIDC instead of a PAT?</b></summary><p class="muted" style="margin:4px 0 0">OIDC provides short-lived, identity-based tokens that expire automatically, eliminating the security risk associated with long-lived static tokens stored in GitHub Secrets.</p></details><details open style="margin:8px 0"><summary><b>What happens if my OIDC token request fails?</b></summary><p class="muted" style="margin:4px 0 0">Ensure your repository has 'Workflow permissions' set to 'Read and write' and that your organization does not have restrictive OIDC policies blocking the publisher tool.</p></details><details open style="margin:8px 0"><summary><b>Can I publish to multiple namespaces?</b></summary><p class="muted" style="margin:4px 0 0">The registry enforces a one-to-one mapping between your GitHub identity and the registry namespace. You must publish from the repository that matches your requested namespace.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
+</footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
+</body>
+</html>

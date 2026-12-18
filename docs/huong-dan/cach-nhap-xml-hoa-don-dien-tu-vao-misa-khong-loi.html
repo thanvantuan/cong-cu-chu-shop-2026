@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-nhap-xml-hoa-don-dien-tu-vao-misa-khong-loi.html">
   <meta property="og:title" content="Cách Gộp &amp; Nhập Hàng Loạt File XML Hóa Đơn Điện Tử Vào MISA Không Lệch MST Người Bán">
   <meta property="og:description" content="Mẹo lọc sạch thẻ NBAn/NMua và đổi dấu dòng chiết khấu TChat 3 trong file XML trước khi đẩy vào bảng kê Excel nhập MISA cuối quý.">
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
   <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-nhap-xml-hoa-don-dien-tu-vao-misa-khong-loi.html">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao khi nhập file XML vào MISA lại báo lỗi 'Mã số thuế người bán không hợp lệ'?","acceptedAnswer":{"@type":"Answer","text":"Lỗi này xảy ra do định dạng thẻ NBAn trong file XML có chứa khoảng trắng thừa, ký tự đặc biệt ẩn hoặc thiếu số 0 ở đầu (đối với doanh nghiệp có MST bắt đầu bằng số 0). Bạn cần dùng Notepad++ để xóa khoảng trắng trước khi import."}},{"@type":"Question","name":"Xử lý dòng chiết khấu TChat 3 trong XML như thế nào để không lệch tiền thuế trên MISA?","acceptedAnswer":{"@type":"Answer","text":"Dòng chiết khấu (TChat = 3) thường thể hiện khoản giảm trừ. Bạn cần đảm bảo giá trị tiền hàng và tiền thuế của dòng này phải mang dấu âm (-) trên bảng kê Excel thì khi nạp vào MISA mới cân đối được tổng số thuế GTGT phải nộp."}},{"@type":"Question","name":"Có thể gộp hàng nghìn file XML cùng lúc để import vào MISA không?","acceptedAnswer":{"@type":"Answer","text":"Có. Tuy nhiên, để tránh phần mềm bị treo hoặc lỗi tràn bộ nhớ, bạn nên chia nhỏ thành các lô khoảng 200 đến 500 file XML mỗi lần xử lý và làm sạch dữ liệu trước bằng công cụ lọc văn bản."}}]}</script>
   <style>
@@ -57,5 +58,6 @@
 <footer>
   <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
 </footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
 </body>
 </html>

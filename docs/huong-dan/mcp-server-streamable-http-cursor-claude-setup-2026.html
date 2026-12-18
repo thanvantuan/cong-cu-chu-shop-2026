@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,7 +9,8 @@
   <meta property="og:title" content="Connect a Zero-Install Streamable HTTP MCP Server to Cursor &amp; Claude Desktop in 60s">
   <meta property="og:description" content="Copy-paste mcp.json configuration for Streamable HTTP MCP servers with zero local npm installs, readOnlyHint tool annotations, and Cloudflare Workers edge latency.">
   <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/mcp-server-streamable-http-cursor-claude-setup-2026.html">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tại sao nên dùng HTTP thay vì Stdio cho MCP?","acceptedAnswer":{"@type":"Answer","text":"HTTP cho phép tách biệt hoàn toàn máy chủ và máy khách, giúp dễ dàng mở rộng, giám sát và cập nhật logic mà không cần khởi động lại ứng dụng AI."}},{"@type":"Question","name":"Làm thế nào để kiểm tra kết nối đã thành công?","acceptedAnswer":{"@type":"Answer","text":"Bạn có thể kiểm tra tab 'MCP' trong giao diện Claude Desktop hoặc Cursor. Nếu biểu tượng sáng màu xanh, kết nối đã thiết lập thành công; nếu có lỗi, hãy kiểm tra logs tại thư mục log tương ứng của ứng dụng."}}]}</script>
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why use curl in the mcp.json config instead of running the code directly?","acceptedAnswer":{"@type":"Answer","text":"Using curl as a proxy allows the client to interface with the HTTP/SSE stream provided by the remote server without needing a local runtime environment like Node or Python installed on the host machine."}},{"@type":"Question","name":"Is it safe to expose MCP tools over HTTP?","acceptedAnswer":{"@type":"Answer","text":"It is safe only if you implement robust authentication (e.g., Bearer tokens) and run your server over HTTPS to encrypt the communication channel between the IDE and the edge worker."}}]}</script>
   <style>
     body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
     header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
@@ -20,7 +21,7 @@
     .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
     .cta{background:#F0FDF4;border:1px solid #86EFAC}
     .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
-    .btn.green{background:#16A34A}
+    .btn.green{background:#059669}
     .btn.dark{background:#0F172A}
     .muted{color:#475569;font-size:14px}
     table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
@@ -38,32 +39,26 @@
 </header>
 <main class="wrap">
   <section class="card cta">
-    <b>Chạy Công Cụ Thực Hành Ngay (100% Trong RAM Trình Duyệt · 0 Byte Gửi Server)</b>
-    <p class="muted" style="margin:6px 0">Hướng dẫn này cung cấp quy trình cấu hình tích hợp các máy chủ MCP (Model Context Protocol) dựa trên giao thức HTTP vào Cursor và Claude Desktop mà không cần cài đặt môi trường Node.js cục bộ. Phương pháp này tận dụng kiến trúc Streamable HTTP, cho phép các ứng dụng AI kết nối trực tiếp với các điểm cuối (endpoints) từ xa, giúp tối ưu hóa tài nguyên hệ thống và giảm thiểu độ trễ thông qua các nền tảng như Cloudflare Workers.</p>
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">Deploying a zero-install, streamable HTTP MCP server allows you to bypass local dependency hell and environment drift. By leveraging edge-compute platforms like Cloudflare Workers or Vercel Edge, you can expose your MCP tools directly to Cursor and Claude Desktop via a stable URL, ensuring low-latency execution and instant updates without running local npm install processes.</p>
     <p style="margin:8px 0 0">
       <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Test Our 6-Tool Live MCP</a>
       <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">Run npx Audit CLI</a>
       <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Download 5-File SEO Pack ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
     </p>
   </section>
-  <section class="card"><h2>Cấu hình tệp mcp.json</h2><p>Để kết nối máy chủ MCP HTTP vào Cursor hoặc Claude Desktop, bạn cần chỉnh sửa tệp cấu hình <code>mcp.json</code> nằm trong thư mục <code>~/Library/Application Support/Claude/</code> (macOS) hoặc <code>%APPDATA%\Claude\</code> (Windows). Dưới đây là cấu trúc mẫu:</p><pre>{
-  "mcpServers": {
-    "my-http-server": {
-      "command": "curl",
-      "args": ["-s", "https://your-worker-url.com/sse"],
-      "env": { "READ_ONLY": "true" }
-    }
-  }
-}</pre><p>Lưu ý rằng việc sử dụng <code>curl</code> hoặc các trình chạy lệnh có sẵn giúp loại bỏ nhu cầu cài đặt <code>npm</code> hay <code>node</code> trên máy trạm.</p></section>
-<section class="card"><h2>Tối ưu hóa với Cloudflare Workers</h2><p>Việc triển khai máy chủ MCP trên Cloudflare Workers mang lại lợi thế về độ trễ thấp nhờ mạng lưới Edge toàn cầu. Các lưu ý kỹ thuật cần thiết:</p><ol><li><strong>Streamable Response:</strong> Đảm bảo máy chủ phản hồi với <code>Content-Type: text/event-stream</code> để duy trì kết nối liên tục với AI.</li><li><strong>Cấu trúc dữ liệu:</strong> Sử dụng định dạng JSON-RPC 2.0 chuẩn hóa để giao tiếp giữa client và server.</li><li><strong>Bảo mật:</strong> Luôn sử dụng HTTPS kết hợp với API Token trong header của yêu cầu để xác thực truy cập.</li></ol></section>
-<section class="card"><h2>Bảng so sánh phương thức kết nối</h2><table><thead><tr><th>Tiêu chí</th><th>Local Node.js</th><th>HTTP Streamable</th></tr></thead><tbody><tr><td>Cài đặt</td><td>Phức tạp (npm install)</td><td>Zero-install</td></tr><tr><td>Độ trễ</td><td>Thấp</td><td>Thấp (Edge-optimized)</td></tr><tr><td>Bảo trì</td><td>Cần cập nhật thủ công</td><td>Tự động qua Cloud</td></tr></tbody></table></section>
+  <section class="card"><h2>The Architectural Advantage of HTTP-based MCP</h2><p>Traditional MCP servers rely on Stdio (Standard Input/Output), which requires the host machine to manage the process lifecycle, Node.js versions, and local pathing. Switching to an HTTP-based transport layer provides several key operational benefits:</p><ol><li><strong>Decoupling:</strong> The MCP server runs as a stateless microservice, allowing you to update tool logic without restarting your IDE.</li><li><strong>Edge Performance:</strong> By hosting on global edge networks, you reduce the latency between the LLM's request and the tool execution.</li><li><strong>Zero-Install:</strong> Since the server is reachable via a URL, your local machine only needs a configuration file, removing the need for <code>node_modules</code> or local environment variables.</li></ol></section>
+<section class="card"><h2>Configuring Cursor and Claude Desktop</h2><p>To connect your HTTP MCP server, locate your configuration file. For Claude Desktop, edit <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) or <code>%APPDATA%\Claude\claude_desktop_config.json</code> (Windows). For Cursor, access the MCP settings via the IDE interface or the <code>.cursor/mcp.json</code> project file.</p><p>Use the following configuration pattern to point the client to your remote endpoint:</p><code>{<br>&nbsp;&nbsp;"mcpServers": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"remote-edge-service": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"command": "curl",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"args": ["-s", "https://your-edge-worker.dev/mcp"],<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"env": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"MCP_AUTH_TOKEN": "your-secure-secret"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>}</code><p>Note: While the command above uses <code>curl</code> as a bridge, ensure your edge server supports the MCP SSE (Server-Sent Events) protocol for full duplex communication.</p></section>
+<section class="card"><h2>Implementing readOnlyHint and Security</h2><p>When defining tools for your MCP server, use the <code>readOnlyHint</code> annotation to guide the LLM's behavior and prevent accidental state mutation. This is critical for production systems where tools interact with external APIs or databases.</p><table><tr><th>Annotation</th><th>Purpose</th></tr><tr><td>readOnlyHint</td><td>Signals the LLM that the tool is idempotent and safe to call frequently.</td></tr><tr><td>cacheControl</td><td>Defines how long the tool output remains valid for the context window.</td></tr></table><p>Ensure your server enforces strict authentication via the <code>Authorization</code> header. Since HTTP MCP servers are public-facing, always implement a middleware layer that validates the <code>MCP_AUTH_TOKEN</code> before executing any tool logic.</p></section>
   <section class="card">
-    <h2>Câu hỏi thường gặp</h2>
-    <details open style="margin:8px 0"><summary><b>Tại sao nên dùng HTTP thay vì Stdio cho MCP?</b></summary><p class="muted" style="margin:4px 0 0">HTTP cho phép tách biệt hoàn toàn máy chủ và máy khách, giúp dễ dàng mở rộng, giám sát và cập nhật logic mà không cần khởi động lại ứng dụng AI.</p></details><details open style="margin:8px 0"><summary><b>Làm thế nào để kiểm tra kết nối đã thành công?</b></summary><p class="muted" style="margin:4px 0 0">Bạn có thể kiểm tra tab 'MCP' trong giao diện Claude Desktop hoặc Cursor. Nếu biểu tượng sáng màu xanh, kết nối đã thiết lập thành công; nếu có lỗi, hãy kiểm tra logs tại thư mục log tương ứng của ứng dụng.</p></details>
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Why use curl in the mcp.json config instead of running the code directly?</b></summary><p class="muted" style="margin:4px 0 0">Using curl as a proxy allows the client to interface with the HTTP/SSE stream provided by the remote server without needing a local runtime environment like Node or Python installed on the host machine.</p></details><details open style="margin:8px 0"><summary><b>Is it safe to expose MCP tools over HTTP?</b></summary><p class="muted" style="margin:4px 0 0">It is safe only if you implement robust authentication (e.g., Bearer tokens) and run your server over HTTPS to encrypt the communication channel between the IDE and the edge worker.</p></details>
   </section>
 </main>
 <footer>
-  <a href="../index.html" style="color:#0F766E;font-weight:700">Trang chủ Bộ Công Cụ Chủ Shop 2026</a> · Mọi thao tác xử lý hóa đơn &amp; đơn hàng chạy cục bộ 100% trên trình duyệt.
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
 </footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
 </body>
 </html>

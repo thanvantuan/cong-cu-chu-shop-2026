@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preventing SSRF &amp; Redirect Leaks in Open-Source Web Audit Node.js CLIs</title>
+  <meta name="description" content="Checklist for public domain validation: blocking loopback, RFC1918 private subnets, IP literals, and 3xx Location redirects targeting cloud metadata endpoints.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-nodejs-cli-security-ssrf-checklist.html">
+  <meta property="og:title" content="Preventing SSRF &amp; Redirect Leaks in Open-Source Web Audit Node.js CLIs">
+  <meta property="og:description" content="Checklist for public domain validation: blocking loopback, RFC1918 private subnets, IP literals, and 3xx Location redirects targeting cloud metadata endpoints.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-nodejs-cli-security-ssrf-checklist.html">
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is regular expression URL validation insufficient for preventing SSRF in Node.js CLIs?","acceptedAnswer":{"@type":"Answer","text":"Regex checks can easily be bypassed using alternative IP representations such as hexadecimal, octal, dotless integer formats, or mixed encoding schemes. Utilizing the native Node.js URL parser combined with explicit DNS resolution and IP address range checks provides robust protection against these obfuscation techniques."}},{"@type":"Question","name":"How do cloud metadata endpoints expose vulnerabilities to web auditors?","acceptedAnswer":{"@type":"Answer","text":"Cloud environments (AWS, GCP, Azure) host non-routable metadata services at 169.254.169.254. If an auditing tool makes an unvalidated HTTP request to a user-controlled URL that redirects or directly queries this IP, sensitive IAM instance credentials, environment variables, and configuration data can be exfiltrated."}},{"@type":"Question","name":"What is the best way to handle relative redirects safely?","acceptedAnswer":{"@type":"Answer","text":"When processing a 3xx redirect, always resolve the relative <code>Location</code> header using the parent URL context (e.g., <code>new URL(locationHeader, currentBaseUrl)</code>). Immediately pass the resulting absolute URL through your domain, protocol, and IP blocklist validation functions before dispatching the next network request."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#059669}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Preventing SSRF &amp; Redirect Leaks in Open-Source Web Audit Node.js CLIs</h1>
+    <p class="sub">Checklist for public domain validation: blocking loopback, RFC1918 private subnets, IP literals, and 3xx Location redirects targeting cloud metadata endpoints.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">Building a secure open-source web auditing CLI in Node.js requires rigorous validation of user-supplied URLs. Without defensive architecture, attackers can exploit your tool to perform Server-Side Request Forgery (SSRF) against internal networks, cloud metadata services (like AWS 169.254.169.254), or local loopback interfaces. Furthermore, careless HTTP redirect handling can bypass initial validation checks by chaining 3xx responses into restricted private endpoints. This technical guide outlines production-grade strategies, DNS rebinding mitigation patterns, and strict redirect inspection checklists for Node.js-based web audit CLIs.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Test Auditor Tool Live</a>
+      <a class="btn" href="../index.html">Explore Full Suite</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Get Pro SEO Fix-Pack ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
+    </p>
+  </section>
+  <section class="card"><h2>1. URL Parsing and Strict Scheme Whitelisting</h2><p>Never rely on basic regex matching for URL validation. Always utilize the native Node.js <code>URL</code> API to parse user inputs and explicitly restrict protocols to HTTP and HTTPS.</p><p>Malicious actors often attempt scheme injection using protocols like <code>file://</code>, <code>gopher://</code>, or <code>ftp://</code> to read local files or interact with internal daemons. Enforce protocol whitelisting at the ingestion boundary:</p><ol><li>Instantiate the <code>new URL(userInput)</code> constructor within a try/catch block.</li><li>Verify that <code>parsed.protocol</code> strictly equals <code>http:</code> or <code>https:</code>.</li><li>Strip user credentials (username and password components) from the URL string to prevent header injection or authentication spoofing attacks.</li></ol><p>Example parsing configuration in Node.js:</p><code>const { URL } = require('url');
+function sanitizeInputUrl(rawInput) {
+  try {
+    const parsed = new URL(rawInput);
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      throw new Error('Unsupported protocol detected.');
+    }
+    parsed.username = '';
+    parsed.password = '';
+    return parsed;
+  } catch (err) {
+    throw new Error('Invalid URL structure provided.');
+  }
+}</code></section>
+<section class="card"><h2>2. Blocking Loopback, RFC1918 Subnets, and Metadata APIs</h2><p>Once the URL is parsed, resolve its hostname to an IP address before establishing any network connection. You must evaluate the resulting IP against prohibited address spaces to eliminate SSRF vectors targeting internal infrastructure.</p><p>Your Node.js CLI must check and drop connections targeting the following ranges:</p><table><thead><tr><th>Category</th><th>CIDR / IP Range</th><th>Target Risk</th></tr></thead><tbody><tr><td>Loopback</td><td>127.0.0.0/8, ::1</td><td>Local services, Docker admin panels</td></tr><tr><td>Private IPv4</td><td>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td><td>Internal corporate network resources</td></tr><tr><td>Link-Local</td><td>169.254.0.0/16, fe80::/10</td><td>Cloud IMDS (AWS, GCP, Azure metadata)</td></tr><tr><td>Carrier-Grade NAT</td><td>100.64.0.0/10</td><td>Kubernetes internal routing nodes</td></tr></tbody></table><p>Implement asynchronous IP lookup using <code>dns.promises.lookup</code> and pass the resulting IP address to an IPv4/IPv6 CIDR checking library or custom validator to ensure safety before invoking <code>fetch</code> or <code>axios</code>.</p></section>
+<section class="card"><h2>3. Mitigating DNS Rebinding Vulnerabilities</h2><p>A sophisticated attack vector against web audit tools is DNS Rebinding. In this scenario, an attacker controls a nameserver that returns a public IP address during the initial validation check, but switches to a private IP (e.g., <code>169.254.169.254</code>) when your HTTP client resolves the hostname for the actual request.</p><p>To neutralize DNS rebinding in your Node.js CLI:</p><ol><li>Resolve the domain name explicitly using <code>dns.promises.resolve4()</code> or <code>resolve6()</code>.</li><li>Validate the returned IP addresses against your blocklist array.</li><li>Pin the validated IP address directly into your HTTP agent configuration so the request connects straight to the verified IP without issuing a secondary DNS query.</li></ol><p>Configuring a pinned IP agent guarantees that the IP evaluated during security checks matches the destination of the outgoing TCP handshake.</p></section>
+<section class="card"><h2>4. Safe 3xx Redirect Traversal and Chain Inspection</h2><p>HTTP redirection is a primary bypass mechanism for SSRF defenses. An auditor tool that blindly follows <code>Location</code> headers can be redirected from a benign public domain (<code>https://example.com/audit</code>) directly to an internal target (<code>http://169.254.169.254/latest/meta-data/</code>).</p><p>To secure your redirect handling logic:</p><ol><li>Disable automatic redirects in your HTTP client (e.g., set <code>maxRedirects: 0</code> in Axios or <code>redirect: 'manual'</code> in native <code>fetch</code>).</li><li>Implement a manual redirect loop counter (maximum allowed hops, e.g., 3 to 5).</li><li>For every received <code>301</code>, <code>302</code>, <code>307</code>, or <code>308</code> response, extract the <code>Location</code> header.</li><li>Resolve relative redirect paths against the current base URL, then re-run the entire validation pipeline (Protocol check -> DNS resolution -> IP blocklist check) on the new destination URL before making the subsequent request.</li></ol><p>Sample manual redirect validation loop concept:</p><code>async function safeFetchWithRedirects(initialUrl, maxHops = 3) {
+  let currentUrl = new URL(initialUrl);
+  let hops = 0;
+  while (hops < maxHops) {
+    validateIpBlocklist(currentUrl);
+    const response = await customFetchWithPinnedIp(currentUrl);
+    if ([301, 302, 307, 308].includes(response.status)) {
+      const location = response.headers.get('location');
+      if (!location) break;
+      currentUrl = new URL(location, currentUrl);
+      hops++;
+      continue;
+    }
+    return response;
+  }
+  throw new Error('Too many redirects or potential redirect loop.');
+}</code></section>
+  <section class="card">
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Why is regular expression URL validation insufficient for preventing SSRF in Node.js CLIs?</b></summary><p class="muted" style="margin:4px 0 0">Regex checks can easily be bypassed using alternative IP representations such as hexadecimal, octal, dotless integer formats, or mixed encoding schemes. Utilizing the native Node.js URL parser combined with explicit DNS resolution and IP address range checks provides robust protection against these obfuscation techniques.</p></details><details open style="margin:8px 0"><summary><b>How do cloud metadata endpoints expose vulnerabilities to web auditors?</b></summary><p class="muted" style="margin:4px 0 0">Cloud environments (AWS, GCP, Azure) host non-routable metadata services at 169.254.169.254. If an auditing tool makes an unvalidated HTTP request to a user-controlled URL that redirects or directly queries this IP, sensitive IAM instance credentials, environment variables, and configuration data can be exfiltrated.</p></details><details open style="margin:8px 0"><summary><b>What is the best way to handle relative redirects safely?</b></summary><p class="muted" style="margin:4px 0 0">When processing a 3xx redirect, always resolve the relative &lt;code&gt;Location&lt;/code&gt; header using the parent URL context (e.g., &lt;code&gt;new URL(locationHeader, currentBaseUrl)&lt;/code&gt;). Immediately pass the resulting absolute URL through your domain, protocol, and IP blocklist validation functions before dispatching the next network request.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
+</footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
+</body>
+</html>

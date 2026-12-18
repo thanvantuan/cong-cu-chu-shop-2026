@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why ChatGPT Search &amp; Perplexity Skip Your Store Products (And the 5-File Fix)</title>
+  <meta name="description" content="Diagnose blocked OAI-SearchBot crawlers, missing /llms.txt Markdown indexes, and incomplete Offer availability fields hurting AI shopping citations in 2026.">
+  <link rel="canonical" href="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/perplexitybot-oai-searchbot-product-citation-seo.html">
+  <meta property="og:title" content="Why ChatGPT Search &amp; Perplexity Skip Your Store Products (And the 5-File Fix)">
+  <meta property="og:description" content="Diagnose blocked OAI-SearchBot crawlers, missing /llms.txt Markdown indexes, and incomplete Offer availability fields hurting AI shopping citations in 2026.">
+  <meta property="og:url" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/perplexitybot-oai-searchbot-product-citation-seo.html">
+  <meta property="og:image" content="https://thanvantuan.github.io/cong-cu-chu-shop-2026/assets/pin_d5_csvtool.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is my product showing in Google but not in ChatGPT Search?","acceptedAnswer":{"@type":"Answer","text":"Google relies on traditional link equity and indexing. ChatGPT Search and Perplexity prioritize RAG readiness. If your site is heavy on JavaScript or lacks a structured /llms.txt file, the AI cannot confidently 'read' your product data to form a citation."}},{"@type":"Question","name":"Does /llms.txt replace sitemap.xml?","acceptedAnswer":{"@type":"Answer","text":"No. sitemap.xml is for traditional search engines to discover URLs. /llms.txt is for LLMs to understand the content and hierarchy of your site quickly. Use both for maximum coverage."}},{"@type":"Question","name":"How can I verify if OAI-SearchBot is crawling my site?","acceptedAnswer":{"@type":"Answer","text":"Check your server access logs for the User-Agent string 'OAI-SearchBot'. If you see 404s or 500s associated with that agent, your infrastructure is likely blocking the crawler."}}]}</script>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;background:#F8FAFC;color:#0F172A;line-height:1.6}
+    header{background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:18px 20px}
+    .wrap{max-width:920px;margin:0 auto}
+    h1{margin:0 0 6px;font-size:24px;color:#0F172A}
+    .sub{color:#475569;margin:0}
+    main{padding:18px 20px 36px}
+    .card{background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+    .cta{background:#F0FDF4;border:1px solid #86EFAC}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:#0F766E;color:#FFF;text-decoration:none;font-weight:700;margin:4px 6px 4px 0}
+    .btn.green{background:#059669}
+    .btn.dark{background:#0F172A}
+    .muted{color:#475569;font-size:14px}
+    table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+    th,td{border:1px solid #E2E8F0;padding:8px 10px;text-align:left}
+    th{background:#F1F5F9}
+    footer{padding:14px 20px;text-align:center;color:#475569;font-size:13px;border-top:1px solid #E2E8F0;background:#FFF}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Why ChatGPT Search &amp; Perplexity Skip Your Store Products (And the 5-File Fix)</h1>
+    <p class="sub">Diagnose blocked OAI-SearchBot crawlers, missing /llms.txt Markdown indexes, and incomplete Offer availability fields hurting AI shopping citations in 2026.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card cta">
+    <b>Run the Interactive Tool Now (100% Client-Side RAM &middot; Zero Upload)</b>
+    <p class="muted" style="margin:6px 0">As AI-driven search engines like ChatGPT Search and Perplexity shift from traditional keyword indexing to RAG (Retrieval-Augmented Generation) architectures, e-commerce stores are facing a new visibility crisis. If your products are missing from AI shopping results, it is likely because your site fails to provide the structured context these models need to 'read' your inventory as a coherent dataset. This guide outlines the technical requirements to ensure your store is fully indexable by OAI-SearchBot and PerplexityBot.</p>
+    <p style="margin:8px 0 0">
+      <a class="btn green" href="../ai-seo-llms-txt-auditor.html">Check Your Store Score (Free)</a>
+      <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">See 10/10 Shopify Demo</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Get 5-File Fix-Pack ($9 USD)</a>
+      <a class="btn" style="background:#0369A1" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer on Toku ($19&ndash;$49)</a>
+    </p>
+  </section>
+  <section class="card"><h2>1. The OAI-SearchBot and PerplexityBot Access Layer</h2><p>AI crawlers respect the <code>robots.txt</code> file, but they often struggle with aggressive rate limiting or JavaScript-heavy rendering. Ensure your <code>robots.txt</code> does not inadvertently block these agents. Furthermore, verify that your server is not returning 403 or 429 errors during the initial crawl.</p><p>Add the following to your <code>robots.txt</code> to explicitly allow discovery:</p><code>User-agent: OAI-SearchBot<br>Allow: /<br><br>User-agent: PerplexityBot<br>Allow: /</code><p>If your site uses a headless front-end (Next.js, Nuxt), ensure that your server-side rendering (SSR) or static generation (SSG) delivers the full HTML product payload. AI bots often struggle with client-side hydration for product pricing and availability data.</p></section>
+<section class="card"><h2>2. Implementing the llms.txt Standard</h2><p>The <code>/llms.txt</code> file is the new sitemap for LLMs. It provides a human-readable, machine-parsed index of your site's core offerings. By exposing a simplified Markdown version of your product catalog, you allow models to ingest your inventory without parsing complex DOM structures.</p><p>Example content for <code>/llms.txt</code>:</p><code># Product Catalog Index<br>## Electronics<br>- [Wireless Headphones](/products/wireless-headphones) - High-fidelity sound, 40hr battery.<br>- [Mechanical Keyboard](/products/mechanical-keyboard) - RGB, tactile switches.<br><br>## Availability<br>All items are in stock and ship within 24 hours.</code><p>This file acts as a 'context window' optimizer, allowing the AI to summarize your store's value proposition without needing to crawl hundreds of individual product pages.</p></section>
+<section class="card"><h2>3. Schema.org and Offer Availability Optimization</h2><p>Structured data is the primary signal for AI shopping engines. If your <code>Product</code> schema is missing the <code>Offer</code> object, the AI cannot confirm price, currency, or stock status, leading it to skip your products in 'best price' comparisons.</p><p>Use the following JSON-LD structure to ensure full compatibility:</p><code>{<br>  "@context": "https://schema.org/",<br>  "@type": "Product",<br>  "name": "Premium Running Shoe",<br>  "offers": {<br>    "@type": "Offer",<br>    "priceCurrency": "USD",<br>    "price": "120.00",<br>    "availability": "https://schema.org/InStock",<br>    "url": "https://example.com/product/running-shoe"<br>  }<br>}</code><p>Always include the <code>availability</code> field. AI models are programmed to filter out products that do not explicitly state they are in stock, as providing dead links or out-of-stock items degrades the user experience of the AI search engine.</p></section>
+  <section class="card">
+    <h2>Frequently Asked Questions</h2>
+    <details open style="margin:8px 0"><summary><b>Why is my product showing in Google but not in ChatGPT Search?</b></summary><p class="muted" style="margin:4px 0 0">Google relies on traditional link equity and indexing. ChatGPT Search and Perplexity prioritize RAG readiness. If your site is heavy on JavaScript or lacks a structured /llms.txt file, the AI cannot confidently 'read' your product data to form a citation.</p></details><details open style="margin:8px 0"><summary><b>Does /llms.txt replace sitemap.xml?</b></summary><p class="muted" style="margin:4px 0 0">No. sitemap.xml is for traditional search engines to discover URLs. /llms.txt is for LLMs to understand the content and hierarchy of your site quickly. Use both for maximum coverage.</p></details><details open style="margin:8px 0"><summary><b>How can I verify if OAI-SearchBot is crawling my site?</b></summary><p class="muted" style="margin:4px 0 0">Check your server access logs for the User-Agent string 'OAI-SearchBot'. If you see 404s or 500s associated with that agent, your infrastructure is likely blocking the crawler.</p></details>
+  </section>
+</main>
+<footer>
+  <a href="../ai-seo-llms-txt-auditor.html" style="color:#0F766E;font-weight:700">AI SEO &amp; Margin Tool Suite</a> &middot; <a href="https://glama.ai/mcp/connectors/io.github.thanvantuan/vn-seller-nd117-xml-mcp" target="_blank" rel="noopener" style="color:#0F766E;font-weight:700">Verified Glama MCP Connector</a>
+</footer>
+<script type="module" src="../assets/vn-einvoice-kit.js"></script>
+</body>
+</html>
