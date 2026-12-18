@@ -1934,9 +1934,13 @@ if (typeof window !== "undefined" && typeof document !== "undefined" && !window.
       var tid = target.id || "";
       if (href.indexOf("gumroad.com") >= 0) {
         ping("gumroad_click", pageSlug);
+      } else if (href.indexOf("toku.agency") >= 0) {
+        ping("toku_click", pageSlug);
       } else if (/qr|unlock|pro|vietqr/i.test(tid) || /Mở Khóa|VietQR/i.test(target.textContent || "")) {
         ping("vietqr_intent", pageSlug);
-      } else if (/sample|mau/i.test(tid) || /Chạy Thử|Nạp Thử/i.test(target.textContent || "")) {
+      } else if (/audit-btn|pub-audit-btn/i.test(tid)) {
+        ping("audit_run", pageSlug);
+      } else if (/sample|mau/i.test(tid) || /Chạy Thử|Nạp Thử|Try Sample/i.test(target.textContent || "")) {
         ping("sample_run", pageSlug);
       }
     }, { passive: true });
