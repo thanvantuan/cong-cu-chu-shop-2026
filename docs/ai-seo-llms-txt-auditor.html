@@ -115,9 +115,31 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         <button type="submit" class="btn green" id="pub-audit-btn">Run 10-Point AI &amp; SEO Audit</button>
         <button type="button" class="btn outline" id="en-sample-btn">Try Sample (glama.ai)</button>
       </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center">
+        <span class="muted" style="font-size:12px">Quick 1-click audits:</span>
+        <button type="button" class="btn outline" id="sample-stripe-btn" data-sample-url="https://stripe.com" style="padding:4px 10px;font-size:12px;margin:0">Try Sample: stripe.com</button>
+        <button type="button" class="btn outline" id="sample-shopify-btn" data-sample-url="https://shopify.com" style="padding:4px 10px;font-size:12px;margin:0">Try Sample: shopify.com</button>
+        <button type="button" class="btn outline" id="sample-hn-btn" data-sample-url="https://news.ycombinator.com" style="padding:4px 10px;font-size:12px;margin:0">Try Sample: news.ycombinator.com</button>
+      </div>
     </form>
     <div id="pub-audit-out" class="status">
-      Enter your public domain above to score your site out of <code>100</code>, inspect every failing signal, download a free AI-crawler <code>robots.txt</code> preview, or unlock the complete domain-tailored 5-file fix-pack for <b>$9 USD</b>.
+      <p style="margin:0 0 10px">Enter your public domain above (or click any quick sample) to score your site out of <code>100</code>, inspect every failing signal, download a free AI-crawler <code>robots.txt</code> preview, or unlock the complete domain-tailored 5-file fix-pack for <b>$9 USD</b>.</p>
+      <div class="card" style="background:#FFFFFF;margin:0;border-color:#CBD5E1">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+          <b>Example Storefront Gap Preview &mdash; <code>example-store.com</code></b>
+          <span class="badge" style="background:#FEF3C7;color:#92400E">Score: 60/100 (Grade C)</span>
+        </div>
+        <div style="display:grid;gap:4px;font-size:13px;margin-bottom:10px">
+          <div>&#9989; HTTPS + Title + H1 + Canonical <span class="muted">(4/4 base signals present)</span></div>
+          <div>&#10060; <b>Missing <code>/llms.txt</code></b> <span class="muted">&mdash; ChatGPT Search, Perplexity &amp; Claude have no structured product/pricing index</span></div>
+          <div>&#10060; <b>Missing <code>JSON-LD Offer / SoftwareApplication</code></b> <span class="muted">&mdash; price &amp; availability absent from AI rich answers</span></div>
+          <div>&#10060; <b>Missing explicit <code>GPTBot / OAI-SearchBot / ClaudeBot Allow</code></b> <span class="muted">&mdash; ambiguous AI crawler directives</span></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <a class="btn green" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy $9 Instant 5-File Fix-Pack (Gumroad)</a>
+          <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire $19 24h Done-For-You PR/Fix-Pack (Toku)</a>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -514,6 +536,15 @@ import "./assets/vn-einvoice-kit.js";
       runAudit("https://glama.ai");
     });
   }
+  document.querySelectorAll("[data-sample-url]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-sample-url") || "";
+      if (target) {
+        urlIn.value = target;
+        runAudit(target);
+      }
+    });
+  });
   var quickVerBtn = document.getElementById("quick-verify-btn");
   if (quickVerBtn) {
     quickVerBtn.addEventListener("click", function () {
@@ -522,10 +553,17 @@ import "./assets/vn-einvoice-kit.js";
     });
   }
 
-  var qUrl = new URLSearchParams(window.location.search).get("url");
-  if (qUrl && qUrl.trim()) {
-    urlIn.value = qUrl.trim();
-    runAudit(qUrl.trim());
+  function triggerQueryParamAudit() {
+    var qUrl = new URLSearchParams(window.location.search).get("url");
+    if (qUrl && qUrl.trim()) {
+      urlIn.value = qUrl.trim();
+      runAudit(qUrl.trim());
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", triggerQueryParamAudit);
+  } else {
+    triggerQueryParamAudit();
   }
 
   var sf = document.getElementById("seo-lead-form");
