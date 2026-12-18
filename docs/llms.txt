@@ -51,3 +51,4 @@
 - Cách Phân Biệt Hóa Đơn Điều Chỉnh & Thay Thế (TChat 2 / LHD) Khi Gộp XML Cuối Năm: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/xu-ly-hoa-don-dieu-chinh-thay-the-xml-nd123-ra-excel.html
 - Cách Tìm Khoản Phí Giao Dịch & Hoa Hồng TikTok Shop Chưa Có Hóa Đơn Đầu Vào XML: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/doi-soat-hoa-don-cho-xuat-va-phi-giao-dich-tiktok-shop-2026.html
 - Cách Tách Doanh Thu Trong Sàn Đã Khấu Trừ 1,5% Và Đơn Ngoại Sàn Cho Hộ Kinh Doanh 2026: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/tinh-thue-ho-kinh-doanh-ban-da-kenh-shopee-ngoai-san-2026.html
+- Cách Lọc Nhanh Đơn Hủy, Đơn Hoàn Một Phần & Lệch Tiền Về Ví Shopee Từ File CSV: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/cach-loc-don-huy-hoan-tien-lech-tien-ve-vi-shopee-cuoi-thang.html
