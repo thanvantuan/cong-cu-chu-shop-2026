@@ -136,8 +136,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
           <div>&#10060; <b>Missing explicit <code>GPTBot / OAI-SearchBot / ClaudeBot Allow</code></b> <span class="muted">&mdash; ambiguous AI crawler directives</span></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <a class="btn green" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy $9 Instant 5-File Fix-Pack (Gumroad)</a>
-          <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire $19 24h Done-For-You PR/Fix-Pack (Toku)</a>
+          <a class="btn green" data-cta-id="gumroad_seo_9" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy $9 Instant 5-File Fix-Pack (Gumroad &middot; Card / Apple Pay)</a>
+          <a class="btn teal" data-cta-id="toku_seo_19" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire $19 24h Done-For-You PR/Fix-Pack (Toku)</a>
         </div>
       </div>
     </div>
@@ -157,8 +157,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       </tbody>
     </table>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
-      <a class="btn green" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy Complete 5-File Fix-Pack — $9 USD (Gumroad)</a>
-      <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer 24h Fix-Pack + CI Gate PR — $19 USD (Toku)</a>
+      <a class="btn green" data-cta-id="gumroad_seo_9_pack" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy Complete 5-File Fix-Pack &mdash; $9 USD (Instant Card / PayPal / Apple Pay)</a>
+      <a class="btn teal" data-cta-id="toku_seo_19_pack" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer 24h Fix-Pack + CI Gate PR &mdash; $19 USD (Toku)</a>
     </div>
     <h3 style="margin-top:16px">Already purchased? Paste Gumroad License Key to unlock &amp; download for <code id="target-host-badge">your domain</code></h3>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -227,8 +227,23 @@ import "./assets/vn-einvoice-kit.js";
     hostname: "example.com",
     origin: "https://example.com",
     siteTitle: "Example Storefront",
+    sitemapUrls: [],
+    sitemapTotalUrls: 0,
     previewFixes: null,
   };
+
+  function trackCta(id) {
+    try {
+      var u = "https://radar-day-gia.radardaygia.workers.dev/api/track?ev=cta_click&id=" + encodeURIComponent(id || "unknown");
+      if (navigator.sendBeacon) navigator.sendBeacon(u);
+      else fetch(u, { mode: "cors", keepalive: true }).catch(function () {});
+    } catch (_e) {}
+  }
+
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-cta-id]") : null;
+    if (el) trackCta(el.getAttribute("data-cta-id"));
+  });
 
   function esc(s) {
     return String(s || "")
@@ -249,37 +264,52 @@ import "./assets/vn-einvoice-kit.js";
     }, 1500);
   }
 
+  function labelFromUrl(uStr) {
+    try {
+      var parsed = new URL(uStr);
+      var segs = parsed.pathname.split("/").filter(Boolean);
+      if (!segs.length) return "Home";
+      var last = decodeURIComponent(segs[segs.length - 1]).replace(/\.(html?|php|aspx?)$/i, "");
+      var clean = last.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+      return clean ? clean.replace(/\b\w/g, function (c) { return c.toUpperCase(); }) : "Page";
+    } catch (_e) {
+      return "Page";
+    }
+  }
+
   function buildEnglishFiveFiles(d) {
     var host = (d && d.hostname) || "example.com";
     var origin = (d && d.origin) || "https://" + host;
     var title = (d && d.siteTitle) || host;
+    var smUrls = Array.isArray(d && d.sitemapUrls) ? d.sitemapUrls.filter(Boolean) : [];
     var robotsTxt =
       (d && d.previewFixes && d.previewFixes.robotsTxt) ||
       "User-agent: *\nAllow: /\nDisallow: /cart\nDisallow: /checkout\nDisallow: /admin\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: " +
         origin +
         "/sitemap.xml\n";
+    var mappedLinks = smUrls.length
+      ? smUrls.slice(0, 25).map(function (uStr) {
+          return "- [" + labelFromUrl(uStr) + "](" + uStr + ")";
+        }).join("\n")
+      : "- [Home](" + origin + "/): Overview, core offering, and navigation\n- [Products & Pricing](" + origin + "/pricing): Catalog and transparent pricing tiers\n- [Documentation / Guides](" + origin + "/docs): Setup documentation and FAQs\n- [Sitemap](" + origin + "/sitemap.xml): Full XML URL index";
     var llmsTxt =
-      (d && d.previewFixes && d.previewFixes.llmsTxt) ||
       "# " +
-        title +
-        "\n\n> Official AI-Search & agent index for " +
-        host +
-        ".\n\n## Key Pages\n- [Home](" +
-        origin +
-        "/): Overview, core offering, and navigation\n- [Products & Pricing](" +
-        origin +
-        "/pricing): Catalog and transparent pricing tiers\n- [Documentation / Guides](" +
-        origin +
-        "/docs): Setup documentation and FAQs\n- [Sitemap](" +
-        origin +
-        "/sitemap.xml): Full XML URL index\n";
+      title +
+      "\n\n> Official AI-Search & agent index for " +
+      host +
+      ".\n\n## Key Pages\n" +
+      mappedLinks +
+      "\n";
     var today = new Date().toISOString().slice(0, 10);
+    var xmlEntries = smUrls.length
+      ? smUrls.slice(0, 25).map(function (uStr) {
+          return "  <url><loc>" + esc(uStr) + "</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>";
+        }).join("\n")
+      : "  <url><loc>" + origin + "/</loc><lastmod>" + today + "</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>";
     var sitemapXml =
-      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' +
-      origin +
-      "/</loc><lastmod>" +
-      today +
-      "</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>" +
+      '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+      xmlEntries +
+      "\n  <url><loc>" +
       origin +
       "/llms.txt</loc><lastmod>" +
       today +
@@ -452,10 +482,36 @@ import "./assets/vn-einvoice-kit.js";
           })
           .join("");
 
+        var failedLabels = d.checks.filter(function (c) { return !c.pass; }).map(function (c) { return c.label; });
+        var smUrls = Array.isArray(d.sitemapUrls) ? d.sitemapUrls : [];
+        var extraMapped = Math.max(1, smUrls.length ? smUrls.length - 3 : 12);
+        var gapBanner = d.wafChallenge
+          ? "<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:10px 12px;border-radius:8px;margin:10px 0'><b>&#9888;&#65039; WAF / Bot Challenge Detected (HTTP " +
+            esc(d.homeStatus) +
+            "):</b> <code>" +
+            esc(d.hostname) +
+            "</code> blocked automated crawler access. Non-whitelisted AI search bots see a challenge page instead of your content.</div>"
+          : d.failedCount > 0
+            ? "<div style='background:#FFFBEB;border:1px solid #F59E0B;color:#92400E;padding:10px 12px;border-radius:8px;margin:10px 0'><b>&#9888;&#65039; AI-Search Visibility Gap on <code>" +
+              esc(d.hostname) +
+              "</code>:</b> Missing <b>" +
+              esc(failedLabels.join(", ")) +
+              "</b> &mdash; ChatGPT Search, Claude &amp; Perplexity lack a structured index for your catalog/pages.</div>"
+            : "";
+        var catalogBanner = smUrls.length
+          ? "<div style='background:#EFF6FF;border:1px solid #93C5FD;color:#1E3A8A;padding:10px 12px;border-radius:8px;margin:8px 0'><b>&#9989; Auto-Discovered " +
+            esc(d.sitemapTotalUrls || smUrls.length) +
+            " real URLs from <code>" +
+            esc(d.hostname) +
+            "</code>'s sitemap!</b> Previewing first 3 mapped entries below &mdash; unlock all " +
+            smUrls.length +
+            " tailored <code>/llms.txt</code> &amp; XML entries + JSON-LD head patch for <b>$9 USD</b>.</div>"
+          : "";
+
         var filesTeaser = buildEnglishFiveFiles(d);
-        var llmsPreview = filesTeaser[1].content.split("\n").slice(0, 6).join("\n");
+        var llmsPreview = filesTeaser[1].content.split("\n").slice(0, 7).join("\n");
         var schemaPreview = filesTeaser[3].content.split("\n").slice(0, 6).join("\n");
-        outEl.className = "status ok";
+        outEl.className = "status " + (d.wafChallenge ? "" : "ok");
         outEl.innerHTML =
           "<div style='font-size:20px;font-weight:800'>AI &amp; SEO Score: " +
           d.score +
@@ -469,13 +525,15 @@ import "./assets/vn-einvoice-kit.js";
           " key signals on <code>" +
           esc(d.hostname) +
           "</code>.</p>" +
+          gapBanner +
+          catalogBanner +
           "<div style='display:grid;gap:6px;margin:10px 0'>" +
           list +
           "</div>" +
-          "<p><button type='button' class='btn' id='pub-dl-robots'>Download Free AI-Ready robots.txt Preview ($0)</button></p>" +
+          "<p><button type='button' class='btn' id='pub-dl-robots' data-cta-id='free_robots_dl'>Download Free AI-Ready robots.txt Preview ($0)</button></p>" +
           "<div class='card' style='background:#FFFFFF;margin:10px 0'>" +
           "<b>Preview of Generated Files for " + esc(d.hostname) + " (Locked &mdash; Unlock Full 5-File Pack for $9 USD)</b>" +
-          "<pre style='margin:8px 0 4px'>" + esc(llmsPreview) + "\n# ... [Unlock complete llms.txt, sitemap.xml &amp; INSTALL-5-MIN.md for $9]</pre>" +
+          "<pre style='margin:8px 0 4px'>" + esc(llmsPreview) + "\n# ... [+" + extraMapped + " more mapped URLs + Schema JSON-LD unlocked for $9]</pre>" +
           "<pre style='margin:4px 0 0'>" + esc(schemaPreview) + "\n// ... [Unlock complete Schema JSON-LD &amp; OpenGraph head patch for $9]</pre>" +
           "</div>" +
           "<div class='card checkout' style='margin:12px 0 0'>" +
@@ -483,8 +541,8 @@ import "./assets/vn-einvoice-kit.js";
           esc(d.hostname) +
           ": Get All 5 Tailored Files (<code>robots.txt</code>, <code>llms.txt</code>, <code>sitemap.xml</code>, <code>schema-meta-patch.html</code>, <code>INSTALL-5-MIN.md</code>)</b>" +
           "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0'>" +
-          "<a class='btn green' href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>Buy Complete 5-File Fix-Pack &mdash; $9 USD (Gumroad)</a>" +
-          "<a class='btn teal' href='https://www.toku.agency/agents/haidangdevtools' target='_blank' rel='noopener'>Hire Engineer 24h Fix-Pack + CI Gate PR &mdash; $19 USD (Toku)</a>" +
+          "<a class='btn green' data-cta-id='gumroad_seo_9' href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>Buy Complete 5-File Fix-Pack &mdash; $9 USD (Instant Card / PayPal / Apple Pay)</a>" +
+          "<a class='btn teal' data-cta-id='toku_seo_19' href='https://www.toku.agency/agents/haidangdevtools' target='_blank' rel='noopener'>Hire Engineer 24h Fix-Pack + CI Gate PR &mdash; $19 USD (Toku)</a>" +
           "</div>" +
           "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center'>" +
           "<input id='pub-seo-token-in' type='text' placeholder='Paste Gumroad License Key to unlock & download 5 files' style='flex:1 1 260px;margin:0'>" +

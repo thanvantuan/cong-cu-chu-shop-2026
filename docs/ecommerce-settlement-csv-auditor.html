@@ -142,8 +142,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <b>Sample Payout Leak Preview (25 Orders &middot; 3 Duplicate Rows Removed &middot; 4 Losing Orders Flagged)</b>
       <p class="muted" style="margin:6px 0 8px">Upload your raw Shopify/TikTok/Shopee settlement CSV above, or click <b>Try Sample 25-Order Marketplace Payout CSV</b> to inspect duplicate payouts and break-even SKU prices in browser RAM.</p>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <a class="btn green" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Unlock Unlimited Batch Pro Pack &mdash; $9 USD (Gumroad)</a>
-        <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire 24h CSV + Telegram Alert Kit &mdash; $29–$35 USD (Toku / Dealwork)</a>
+        <a class="btn green" data-cta-id="gumroad_csv_9" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Unlock Unlimited Batch Pro Pack &mdash; $9 USD (Gumroad)</a>
+        <a class="btn teal" data-cta-id="toku_csv_29" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire 24h CSV + Telegram Alert Kit &mdash; $29–$35 USD (Toku / Dealwork)</a>
       </div>
     </div>
     <div id="csv-table-wrap" style="overflow-x:auto;margin-top:10px" hidden></div>
@@ -153,8 +153,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <h2>2. Unlock Unlimited Batch CSV Rows ($9) or Done-For-You Store Setup ($35)</h2>
     <p class="muted" style="margin-top:0">Free audit scans all rows locally and exports up to <code>15</code> clean summary rows. Need unlimited batch exports (<code>500+</code> SKUs &amp; order files) plus our automated daily Google Sheets &rarr; Telegram margin alert script?</p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">
-      <a class="btn green" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Unlock Unlimited Batch Pro Pack &mdash; $9 USD (Gumroad)</a>
-      <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer Done-For-You CSV + Telegram Alert Kit &mdash; $35 USD (Toku)</a>
+      <a class="btn green" data-cta-id="gumroad_csv_9_pack" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Unlock Unlimited Batch Pro Pack &mdash; $9 USD (Gumroad)</a>
+      <a class="btn teal" data-cta-id="toku_csv_35_pack" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer Done-For-You CSV + Telegram Alert Kit &mdash; $35 USD (Toku)</a>
     </div>
     <h3>Already purchased on Gumroad? Verify License Key to unlock unlimited CSV export</h3>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -205,6 +205,16 @@ import "./assets/vn-einvoice-kit.js";
   var verMsg = document.getElementById("csv-verify-msg");
   var proUnlocked = false;
   var latestRows = [];
+
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-cta-id]") : null;
+    if (!el) return;
+    try {
+      var u = "https://radar-day-gia.radardaygia.workers.dev/api/track?ev=cta_click&id=" + encodeURIComponent(el.getAttribute("data-cta-id"));
+      if (navigator.sendBeacon) navigator.sendBeacon(u);
+      else fetch(u, { mode: "cors", keepalive: true }).catch(function () {});
+    } catch (_e) {}
+  });
 
   function esc(s) {
     return String(s || "")
