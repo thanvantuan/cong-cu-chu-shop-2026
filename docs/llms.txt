@@ -49,3 +49,4 @@
 - Product & FAQPage Schema JSON-LD Errors That Stop Google Rich Results on Stores: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/zero-dependency-schema-json-ld-storefront-checklist.html
 - Zero-Server Daily Store Margin & Order Anomaly Alerts via Google Sheets + Telegram: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/automate-daily-store-margin-telegram-alerts-apps-script.html
 - Cách Phân Biệt Hóa Đơn Điều Chỉnh & Thay Thế (TChat 2 / LHD) Khi Gộp XML Cuối Năm: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/xu-ly-hoa-don-dieu-chinh-thay-the-xml-nd123-ra-excel.html
+- Cách Tìm Khoản Phí Giao Dịch & Hoa Hồng TikTok Shop Chưa Có Hóa Đơn Đầu Vào XML: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/doi-soat-hoa-don-cho-xuat-va-phi-giao-dich-tiktok-shop-2026.html
