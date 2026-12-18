@@ -540,6 +540,7 @@ import "./assets/vn-einvoice-kit.js";
       out.textContent = "Submitting request...";
       fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name, contact: contact, pkg: pkg, task: "[EN CSV Margin Audit] Package " + pkg + " for " + name }),
       })
         .then(function (r) {

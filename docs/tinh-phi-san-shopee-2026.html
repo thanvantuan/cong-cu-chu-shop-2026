@@ -411,6 +411,7 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
     fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
       method:"POST",
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         name:document.getElementById("l-name").value.trim(),
         contact:document.getElementById("l-contact").value.trim(),

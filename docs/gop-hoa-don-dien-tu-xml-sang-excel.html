@@ -58,9 +58,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
       <div><b>Mở Khóa Lô Quyết Toán 500 Hóa Đơn XML / .ZIP &amp; Đối Soát NĐ 117/2025:</b> <span class="muted">Tự mở khóa tức thì sau 3–5 giây qua VietQR VPBank T+0 (99k–299k) hoặc Gumroad $9.</span></div>
       <div>
-        <a class="btn green" href="#sec-pro">Mở Khóa 500 XML (Từ 29k T+0)</a>
-        <a class="btn" href="#sec-nd117">Đối Soát NĐ 117</a>
-        <a class="btn slate" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Bản Quốc Tế ($9)</a>
+        <a class="btn green" data-cta-id="xml_sec_pro" href="#sec-pro">Mở Khóa 500 XML (Từ 29k T+0)</a>
+        <a class="btn" data-cta-id="xml_nd117" href="#sec-nd117">Đối Soát NĐ 117</a>
+        <a class="btn slate" data-cta-id="gumroad_xml_9" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Bản Quốc Tế ($9)</a>
       </div>
     </div>
   </section>
@@ -123,7 +123,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
           <option value="990000">990.000đ — Đại lý Kế toán Đa Shop + Mẫu MISA/Fast tùy biến</option>
         </select>
       </label>
-      <label class="muted">Nhập Mã License Key (<a href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Mua $9 trên Gumroad</a>)
+      <label class="muted">Nhập Mã License Key (<a data-cta-id="gumroad_xml_9_lic" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Mua $9 trên Gumroad</a>)
         <input id="lic-key" type="text" placeholder="VD: XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX">
       </label>
       <div><button type="button" class="btn green" id="btn-verify-lic">Xác Thực Gumroad T+0</button></div>
@@ -195,6 +195,17 @@ var lastBatch=null;
 
 function fmt(n){return Math.round(Number(n)||0).toLocaleString("vi-VN")+"đ";}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+function trackEv(ev,id){
+  try{
+    var u="https://radar-day-gia.radardaygia.workers.dev/api/track?ev="+encodeURIComponent(ev)+(id?"&id="+encodeURIComponent(id):"");
+    if(navigator.sendBeacon)navigator.sendBeacon(u);
+    else fetch(u,{mode:"cors",keepalive:true}).catch(function(){});
+  }catch(_){}
+}
+document.addEventListener("click",function(e){
+  var el=e.target&&e.target.closest?e.target.closest("[data-cta-id]"):null;
+  if(el)trackEv("cta_click",el.getAttribute("data-cta-id"));
+});
 
 var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
 var tierEl=document.getElementById("xml-tier"),tierLbl=document.getElementById("xml-tier-label");
@@ -241,6 +252,7 @@ function checkXmlPayment(){
 
 var btnCheckXml=document.getElementById("btn-check-xml-pay");
 if(btnCheckXml)btnCheckXml.addEventListener("click",function(){
+  trackEv("vietqr_check","xml_29k");
   checkXmlPayment();
   if(!pollTimer){
     pollTries=0;
@@ -304,6 +316,7 @@ function downloadBlobText(name,text){
 document.getElementById("xml-files").addEventListener("change",async function(e){
   var files=[].slice.call(e.target.files||[]).slice(0,500);
   if(!files.length)return;
+  trackEv("xml_upload","gop-xml");
   var msg=document.getElementById("xml-msg");
   msg.className="status";msg.textContent="Đang giải nén .zip / đọc XML 100% cục bộ...";
   var collected=[];
@@ -326,12 +339,18 @@ document.getElementById("xml-files").addEventListener("change",async function(e)
   }
 });
 
-document.getElementById("btn-xml-sample").addEventListener("click",function(){
+function loadXmlSample(isAuto){
   var s1='<TDiep><DLieu><HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TAA</KHHDon><SHDon>00001234</SHDon><NLap>2026-12-10</NLap></TTChung><NDHDon><NBan><Ten>Công ty VPP &amp; Thiết Bị ABC</Ten><MST>0101234567</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Giấy in nhiệt K80x45mm</THHDVu><DVTinh>Thùng</DVTinh><SLuong>5</SLuong><DGia>420000</DGia><ThTien>2100000</ThTien><TSuat>8%</TSuat></HHDVu><HHDVu><STT>2</STT><TChat>3</TChat><THHDVu>Chiết khấu thương mại đơn sỉ</THHDVu><DVTinh></DVTinh><SLuong>1</SLuong><DGia>100000</DGia><ThTien>100000</ThTien><TSuat>8%</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>2000000</TgTCThue><TgTThue>160000</TgTThue><TgTTTBSo>2160000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon></DLieu></TDiep>';
   var s2='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26MAA</KHHDon><SHDon>00000089</SHDon><NLap>2026-12-12</NLap><THDon>Hóa đơn GTGT khởi tạo từ máy tính tiền</THDon></TTChung><NDHDon><NBan><Ten>Cửa Hàng Cà Phê POS NĐ 70</Ten><MST>0108889999</MST></NBan><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Combo đóng gói xuất kho</THHDVu><DVTinh>Lô</DVTinh><SLuong>1,5</SLuong><DGia>800000</DGia><ThTien>1200000</ThTien><TSuat>8%</TSuat></HHDVu><HHDVu><STT>2</STT><TChat>4</TChat><THHDVu>Ghi chú giao ca chiều</THHDVu></HHDVu></DSHHDVu><TToan><TgTCThue>1200000</TgTCThue><TgTThue>96000</TgTThue><TgTTTBSo>1296000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
   var s3='<HDon><DLHDon><TTChung><KHMSHDon>1</KHMSHDon><KHHDon>C26TCC</KHHDon><SHDon>00000412</SHDon><NLap>2026-12-13</NLap></TTChung><NDHDon><NBan><Ten>Nhà Cung Cấp Phần Mềm C</Ten><MST>0305556667</MST></NBan><NMua><Ten>Cửa Hàng Minh Anh</Ten><MST>0319876543</MST></NMua><DSHHDVu><HHDVu><STT>1</STT><TChat>1</TChat><THHDVu>Gia hạn chữ ký số Token 1 năm</THHDVu><DVTinh>Gói</DVTinh><SLuong>1</SLuong><DGia>850000</DGia><ThTien>850000</ThTien><TSuat>KCT</TSuat></HHDVu></DSHHDVu><TToan><TgTCThue>850000</TgTCThue><TgTThue>0</TgTThue><TgTTTBSo>850000</TgTTTBSo></TToan></NDHDon></DLHDon></HDon>';
   renderResults([{fileName:"mau_1.xml",xmlText:s1},{fileName:"mau_2_nd70_pos.xml",xmlText:s2},{fileName:"mau_3.xml",xmlText:s3}]);
-});
+  if(isAuto){
+    var msg=document.getElementById("xml-msg");
+    if(msg)msg.innerHTML="<b>Đang hiển thị sẵn 3 hóa đơn XML mẫu</b> (NĐ 70 máy tính tiền &amp; chiết khấu TChat 3) &mdash; Chọn tệp <code>.xml</code> hoặc <code>.zip</code> của bạn ở trên để gộp ngay 100% offline.";
+  }
+}
+document.getElementById("btn-xml-sample").addEventListener("click",function(){loadXmlSample(false);});
+loadXmlSample(true);
 
 document.getElementById("btn-dl-summary").addEventListener("click",function(){
   var batch=mergeVnEInvoiceBatch(rawEntriesState,{proUnlocked:proUnlocked,freeLimit:FREE_LIMIT,maxProLimit:500});
@@ -377,6 +396,7 @@ document.getElementById("btn-verify-lic").addEventListener("click",function(){
   out.hidden=false;out.className="status";out.textContent="Đang kiểm tra mã bản quyền...";
   fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-license",{
     method:"POST",
+    headers:{"Content-Type":"application/json"},
     body:JSON.stringify({licenseKey:key})
   }).then(function(r){return r.json();}).then(function(d){
     if(!d.ok){out.className="status err";out.textContent=d.error||"Mã license không hợp lệ hoặc đã hoàn tiền.";return;}
@@ -390,6 +410,7 @@ document.getElementById("xml-lead-form").addEventListener("submit",function(e){
   btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
   fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
     method:"POST",
+    headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
       name:document.getElementById("xl-name").value.trim(),
       contact:document.getElementById("xl-contact").value.trim(),

@@ -251,6 +251,7 @@ import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
     btn.disabled=true;out.hidden=false;out.className="status";out.textContent="Đang gửi yêu cầu...";
     fetch("https://radar-day-gia.radardaygia.workers.dev/api/leads",{
       method:"POST",
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({name:dom,contact:contact,pkg:pkg,task:"[SEO/AI Audit] Goi "+pkg+" cho "+dom})
     }).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d};});})
     .then(function(res){
