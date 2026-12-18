@@ -58,7 +58,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
       <div><b>Mở Khóa Lô Quyết Toán 500 Hóa Đơn XML / .ZIP &amp; Đối Soát NĐ 117/2025:</b> <span class="muted">Tự mở khóa tức thì sau 3–5 giây qua VietQR VPBank T+0 (99k–299k) hoặc Gumroad $9.</span></div>
       <div>
-        <a class="btn green" href="#sec-pro">Mở Khóa 500 XML (99k T+0)</a>
+        <a class="btn green" href="#sec-pro">Mở Khóa 500 XML (Từ 29k T+0)</a>
         <a class="btn" href="#sec-nd117">Đối Soát NĐ 117</a>
         <a class="btn slate" href="https://hd58devtools.gumroad.com/l/vn-einvoice-xml-pro" target="_blank" rel="noopener">Bản Quốc Tế ($9)</a>
       </div>
@@ -117,7 +117,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     <div class="grid" style="align-items:end">
       <label class="muted">Chọn gói VietQR T+0
         <select id="xml-tier" style="width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;margin-top:4px;background:#FFF">
-          <option value="99000" selected>99.000đ — Mở khóa Gộp 500 Hóa đơn XML trọn đời</option>
+          <option value="29000" selected>29.000đ — Vé lẻ 24h (Giá 1 ly cà phê · Mở khóa gộp 500 XML ngay T+0)</option>
+          <option value="99000">99.000đ — Mở khóa Gộp 500 Hóa đơn XML trọn đời đa máy</option>
           <option value="299000">299.000đ — Chủ Shop: Gộp XML + Đối soát Lệch Phí &amp; Thuế NĐ 117/2025</option>
           <option value="990000">990.000đ — Đại lý Kế toán Đa Shop + Mẫu MISA/Fast tùy biến</option>
         </select>
@@ -133,7 +134,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <div style="flex:1;min-width:260px">
         <b>Cách mở khóa tự động T+0 (24/7 — nhận mã khôi phục <code>HD58PRO</code> đa thiết bị):</b>
         <ul style="margin:6px 0;padding-left:18px" class="muted">
-          <li><b>Bước 1 — Quét mã VietQR VPBank (<span id="xml-tier-label">99.000đ</span>):</b> Giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code>.</li>
+          <li><b>Bước 1 — Quét mã VietQR VPBank (<span id="xml-tier-label">29.000đ</span>):</b> Giữ nguyên nội dung <code id="xml-order-code">HD58XML...</code>.</li>
           <li><b>Bước 2 — Mở khóa tức thì (3–5 giây):</b> Bấm nút bên dưới để hệ thống đối soát SePay tự mở khóa <code>500</code> hóa đơn/lần + cấp mã khôi phục <code>HD58PRO</code> cho máy khác.</li>
         </ul>
         <p style="margin-top:8px"><button type="button" class="btn green" id="btn-check-xml-pay">Tôi Đã Quét VietQR — Tự Động Mở Khóa T+0</button></p>
@@ -154,6 +155,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         <label class="muted">Tên / Công ty kế toán<input id="xl-name" type="text" required maxlength="60" placeholder="VD: Chị Hoa - Kế toán dịch vụ"></label>
         <label class="muted">Zalo hoặc Email nhận mã mở khóa<input id="xl-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
         <label class="muted">Nhu cầu<select id="xl-pkg">
+          <option value="xml_unlock_29k">Vé lẻ 24h Gộp 500 XML — 29.000đ</option>
           <option value="xml_unlock_99k" selected>Mở khóa Gộp 500 XML trọn đời — 99.000đ</option>
           <option value="nd117_xml_299k">Chủ Shop: Gộp XML + Đối soát Lệch Phí Sàn NĐ 117/2025 — 299.000đ</option>
           <option value="nd117_agency_990k">Đại lý Kế toán Đa Shop + Mẫu MISA/Fast — 990.000đ</option>
@@ -196,7 +198,7 @@ function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return({"&":
 
 var qrEl=document.getElementById("xml-qr-img"),codeEl=document.getElementById("xml-order-code");
 var tierEl=document.getElementById("xml-tier"),tierLbl=document.getElementById("xml-tier-label");
-function selectedXmlAmt(){return Number(tierEl&&tierEl.value)||99000;}
+function selectedXmlAmt(){return Number(tierEl&&tierEl.value)||29000;}
 function refreshXmlQr(){
   var amt=selectedXmlAmt();
   if(tierLbl)tierLbl.textContent=fmt(amt);
@@ -258,7 +260,7 @@ if(btnRestore)btnRestore.addEventListener("click",function(){
   fetch("https://radar-day-gia.radardaygia.workers.dev/api/verify-token",{
     method:"POST",
     headers:{"content-type":"application/json"},
-    body:JSON.stringify({token:tok,expectedProductTag:"XML",minPaidVnd:99000})
+    body:JSON.stringify({token:tok,expectedProductTag:"XML",minPaidVnd:29000})
   }).then(function(r){return r.json();}).then(function(d){
     if(!d||!d.valid){out.className="status err";out.textContent="Mã khôi phục không hợp lệ hoặc sai gói ("+(d&&d.error||"403")+").";return;}
     activateProUnlock(tok,out,"Khôi phục thành công mã "+d.claims.orderCode+" ("+fmt(d.claims.paidVnd)+")!");

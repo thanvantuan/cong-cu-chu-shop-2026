@@ -63,9 +63,9 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   <div id="pub-audit-out" class="status" style="margin-top:12px">Nhập tên miền công khai (VD: <code>example.com</code>) rồi bấm nút để chấm điểm /100 và tải thử miễn phí tệp <code>robots.txt</code> mẫu.</div>
 </section>
 <section class="card">
-  <h2>2. Bộ 5 Tệp Vá Trong Gói 99.000đ &amp; Đặt Giao Qua Zalo/Email</h2>
+  <h2>2. Bộ 5 Tệp Vá Trong Gói Ưu Đãi 29.000đ &amp; Đặt Giao Qua Zalo/Email</h2>
   <table>
-    <thead><tr><th>Tệp trong gói 99k</th><th>Đích đặt</th><th>Lợi ích đo được</th></tr></thead>
+    <thead><tr><th>Tệp trong gói 29k–99k</th><th>Đích đặt</th><th>Lợi ích đo được</th></tr></thead>
     <tbody>
       <tr><td><code>robots.txt</code></td><td>Thư mục gốc web</td><td>Mở khóa Googlebot, GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot</td></tr>
       <tr><td><code>llms.txt</code></td><td>Thư mục gốc web</td><td>Mục lục Markdown giúp AI trích dẫn đúng sản phẩm, giá và tên doanh nghiệp</td></tr>
@@ -79,7 +79,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
       <label class="muted">Tên miền cần nhận bộ tệp<input id="s-domain" type="text" required maxlength="80" placeholder="VD: noithatabc.vn"></label>
       <label class="muted">Zalo hoặc Email nhận 5 tệp<input id="s-contact" type="text" required maxlength="80" placeholder="VD: Zalo 0912xxxxxx"></label>
       <label class="muted">Gói chọn<select id="s-pkg">
-        <option value="seo_fix_99k" selected>Gói Tự Cài 5 Tệp — 99.000đ</option>
+        <option value="seo_fix_29k" selected>Ưu đãi dùng ngay 29.000đ (Giá 1 ly cà phê · 5 Tệp tự cài)</option>
+        <option value="seo_fix_99k">Gói Tự Cài 5 Tệp + Hỗ trợ kiểm tra — 99.000đ</option>
         <option value="seo_setup_299k">Gói Kỹ Sư Cài Trọn Gói — 299.000đ</option>
       </select></label>
     </div>
@@ -161,14 +162,14 @@ import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
         memo=generateUniqueHd58OrderCode("SEO");
         try{localStorage.setItem("hd58_seo_code",memo);}catch(_){}
       }
-      var qr="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=99000&orderCode="+encodeURIComponent(memo);
+      var qr="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=29000&orderCode="+encodeURIComponent(memo);
       out.className="status ok";
       out.innerHTML="<div style='font-size:20px;font-weight:800'>Điểm SEO & AI Search: "+d.score+"/100 (Hạng "+d.grade+")</div>"+
         "<p class='muted'>Đạt "+d.passedCount+"/10 · Thiếu "+d.failedCount+" hạng mục quan trọng.</p>"+
         "<div style='display:grid;gap:6px;margin:10px 0'>"+list+"</div>"+
         "<p><button type='button' class='btn' id='pub-dl-robots'>Tải Miễn Phí robots.txt Chuẩn AI Cho "+d.hostname+" (0đ)</button></p>"+
-        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (99.000đ · VietQR VPBank tự động T+0 · Mã đơn <code>"+memo+"</code>):</b> Hoặc <a href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>mua bản quốc tế ($9 USD trên Gumroad)</a></p>"+
-        "<img src='"+qr+"' alt='VietQR 99k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
+        "<p><b>Đặt Bộ 5 Tệp Vá Riêng Cho "+d.hostname+" (Ưu đãi dùng ngay 29.000đ — Giá 1 ly cà phê · Tải trọn 5 tệp vá SEO &amp; /llms.txt T+0 · Mã đơn <code>"+memo+"</code>):</b> Hoặc <a href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>mua bản quốc tế ($9 USD trên Gumroad)</a></p>"+
+        "<img src='"+qr+"' alt='VietQR 29k' style='max-width:240px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0'>"+
         "<p><button type='button' class='btn' id='pub-check-seo-pay'>Kiểm Tra Đã Thanh Toán &amp; Tải 5 Tệp (T+0)</button> <a class='btn green' href='#seo-lead-form'>Nhờ Kỹ Sư Hỗ Trợ Thêm</a></p>"+
         "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0'><input id='pub-seo-token-in' type='text' placeholder='Dán mã HD58PRO... hoặc License Key Gumroad' style='max-width:340px;margin:0'><button type='button' class='btn slate' id='pub-seo-verify-btn'>Mở Khóa Bằng Mã / License</button></div>"+
         "<div id='pub-seo-pay-msg' class='muted'></div>"+
@@ -186,7 +187,7 @@ import { generateUniqueHd58OrderCode } from "./assets/vn-einvoice-kit.js";
       if(chkBtn)chkBtn.addEventListener("click",function(){
         var mEl=document.getElementById("pub-seo-pay-msg");
         mEl.textContent="Đang kiểm tra giao dịch "+memo+"...";
-        fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(memo)+"&minAmount=99000")
+        fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(memo)+"&minAmount=29000")
           .then(function(r){return r.json();})
           .then(function(p){
             if(p.paid){

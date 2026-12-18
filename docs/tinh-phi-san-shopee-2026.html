@@ -54,7 +54,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
 <main class="wrap">
 <section class="card" style="background:#ECFDF5;border:1px solid #6EE7B7">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
-    <div><b>Quét Lỗ SKU &amp; Đối Soát 1,5% Thuế Sàn NĐ 117:</b> <span class="muted">Mở khóa Google Sheets + Cảnh báo Telegram (199k VietQR T+0) hoặc bản quốc tế ($9).</span></div>
+    <div><b>Quét Lỗ SKU &amp; Đối Soát 1,5% Thuế Sàn NĐ 117:</b> <span class="muted">Mở khóa Google Sheets + Cảnh báo Telegram (Ưu đãi 29k VietQR T+0 · Cài hộ 199k) hoặc bản quốc tế ($9).</span></div>
     <div>
       <a class="btn green" href="#sku-csv-in">Quét Nhanh Top 3 SKU Lỗ</a>
       <a class="btn" href="./gop-hoa-don-dien-tu-xml-sang-excel.html">Gộp Hóa Đơn XML (99k T+0)</a>
@@ -92,10 +92,10 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   <div id="sku-scan-out" class="status" hidden aria-live="polite"></div>
   <div id="sku-table-wrap" style="overflow-x:auto;margin-top:10px" hidden></div>
   <div id="sku-upsell-box" class="card" style="background:#F8FAFC;margin-top:12px" hidden>
-    <b>Mở khóa File Google Sheets + Apps Script Tự Cảnh Báo Lỗ Từng Mã Qua Telegram (199.000đ — Xác nhận tự động T+0)</b>
-    <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Quét mã <b>VietQR VPBank 199.000đ</b> bên dưới (giữ nguyên nội dung <code id="sku-order-code">HD58SKU...</code>) rồi bấm kiểm tra giao dịch &amp; điền Zalo/Email ở Mục 3 để nhận bộ file.</p>
-    <img id="sku-qr-img" src="" alt="VietQR 199k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
-    <p><button type="button" class="btn green" id="btn-check-sku-pay">Kiểm Tra Đã Chuyển Khoản 199k &amp; Tải Bộ File (T+0)</button></p>
+    <b>Mở khóa Tải Ngay File Google Sheets + Apps Script Cảnh Báo Lỗ SKU (Ưu Đãi 29.000đ — Giá 1 Ly Cà Phê · Xác nhận tự động T+0)</b>
+    <p class="muted">Shop của bạn không cần xuất CSV thủ công mỗi tuần — Google Sheets tự kéo tỷ lệ phí mới và nhắn Telegram ngay khi biên lãi một mã SKU tụt dưới ngưỡng an toàn. Quét mã <b>VietQR VPBank 29.000đ</b> bên dưới (giữ nguyên nội dung <code id="sku-order-code">HD58SKU...</code>) rồi bấm kiểm tra giao dịch &amp; điền Zalo/Email ở Mục 3 để nhận bộ file.</p>
+    <img id="sku-qr-img" src="" alt="VietQR 29k Gói Khám Lỗ SKU" style="max-width:230px;border:1px solid #CBD5E1;border-radius:8px;display:block;margin:8px 0">
+    <p><button type="button" class="btn green" id="btn-check-sku-pay">Kiểm Tra Đã Chuyển Khoản 29k &amp; Tải Bộ File (T+0)</button></p>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">
       <input id="sku-token-in" type="text" placeholder="Đã có mã HD58PRO...? Dán để mở khóa lại" style="max-width:340px;margin:0">
       <button type="button" class="btn slate" id="btn-verify-sku-token">Khôi Phục Bằng HD58PRO</button>
@@ -258,7 +258,7 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     }
     var sq=document.getElementById("sku-qr-img"),sc=document.getElementById("sku-order-code");
     if(sc)sc.textContent=skuCode;
-    if(sq)sq.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=199000&orderCode="+encodeURIComponent(skuCode);
+    if(sq)sq.src="https://radar-day-gia.radardaygia.workers.dev/api/sepay-qr.png?amount=29000&orderCode="+encodeURIComponent(skuCode);
     function downloadPackFile(name,content,mime){
       var b=new Blob([content],{type:(mime||"text/plain")+";charset=utf-8"});
       var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();
@@ -301,7 +301,7 @@ document.getElementById("calc-local").addEventListener("submit", function(e){
     if(bSku)bSku.onclick=function(){
       var po=document.getElementById("sku-pay-out");
       po.hidden=false;po.className="status";po.textContent="Đang kiểm tra giao dịch "+skuCode+"...";
-      fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(skuCode)+"&minAmount=199000")
+      fetch("https://radar-day-gia.radardaygia.workers.dev/api/payment-status?orderCode="+encodeURIComponent(skuCode)+"&minAmount=29000")
         .then(function(r){return r.json();})
         .then(function(d){
           po.className="status "+(d.paid?"ok":"");
