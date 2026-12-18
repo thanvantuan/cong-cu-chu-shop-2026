@@ -122,7 +122,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
   </section>
 
   <section class="card checkout" id="fix-pack-section">
-    <h2>2. Complete 5-File Fix-Pack ($9 USD) vs. Done-For-You Engineering ($29 USD)</h2>
+    <h2>2. Complete 5-File Fix-Pack ($9 USD) vs. 24h Done-For-You Engineering ($19 USD)</h2>
     <p class="muted" style="margin-top:0">Stop guessing tags across Shopify, Next.js, WordPress, or Cloudflare. Buy the Gumroad pack once, paste your receipt license key right in Step 1 (or below), and download all 5 tailored files immediately.</p>
     <table>
       <thead><tr><th>Included File</th><th>Deploy Target</th><th>Measurable Impact</th></tr></thead>
@@ -136,7 +136,7 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
     </table>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">
       <a class="btn green" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Buy Complete 5-File Fix-Pack — $9 USD (Gumroad)</a>
-      <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer Done-For-You Storefront Fix — $29 USD (Toku)</a>
+      <a class="btn teal" href="https://www.toku.agency/agents/haidangdevtools" target="_blank" rel="noopener">Hire Engineer 24h Fix-Pack + CI Gate PR — $19 USD (Toku)</a>
     </div>
     <h3 style="margin-top:16px">Already purchased? Paste Gumroad License Key to unlock &amp; download for <code id="target-host-badge">your domain</code></h3>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -155,8 +155,8 @@ footer{padding:14px 16px 28px;color:#64748B;font-size:12px;text-align:center}
         <label class="muted">Domain or GitHub Repo URL<input id="s-domain" type="text" required maxlength="100" placeholder="e.g. store.example.com"></label>
         <label class="muted">Email / Telegram / Slack Handle<input id="s-contact" type="text" required maxlength="100" placeholder="e.g. founder@example.com or @handle"></label>
         <label class="muted">Service Tier<select id="s-pkg">
-          <option value="seo_setup_299k" selected>Done-For-You Storefront Setup ($29 USD via Toku / Invoice)</option>
-          <option value="custom_sprint_120">Custom Edge MCP / Automation Sprint ($120 USD)</option>
+          <option value="seo_setup_299k" selected>24h Done-For-You 5-File Fix + GitHub Action PR ($19 USD via Toku / Invoice)</option>
+          <option value="custom_sprint_120">Custom Edge MCP / Multi-Store CI Sprint ($120 USD)</option>
         </select></label>
       </div>
       <p><button type="submit" class="btn green" id="s-btn">Request Done-For-You Setup</button></p>
@@ -404,7 +404,12 @@ import "./assets/vn-einvoice-kit.js";
     btnEl.disabled = true;
     outEl.className = "status";
     outEl.textContent = "Scanning 10 Technical SEO & AI-Search signals for " + urlVal + "...";
-    fetch("https://radar-day-gia.radardaygia.workers.dev/api/site-audit?url=" + encodeURIComponent(urlVal))
+    try {
+      var uTrack = "https://radar-day-gia.radardaygia.workers.dev/api/track?ev=audit_run&id=ai-seo-llms-txt-auditor.html";
+      if (navigator.sendBeacon) navigator.sendBeacon(uTrack);
+      else fetch(uTrack, { mode: "cors", keepalive: true }).catch(function () {});
+    } catch (_e) {}
+    fetch("https://radar-day-gia.radardaygia.workers.dev/api/site-audit?lang=en&url=" + encodeURIComponent(urlVal))
       .then(function (r) {
         return r.json();
       })
@@ -425,6 +430,9 @@ import "./assets/vn-einvoice-kit.js";
           })
           .join("");
 
+        var filesTeaser = buildEnglishFiveFiles(d);
+        var llmsPreview = filesTeaser[1].content.split("\n").slice(0, 6).join("\n");
+        var schemaPreview = filesTeaser[3].content.split("\n").slice(0, 6).join("\n");
         outEl.className = "status ok";
         outEl.innerHTML =
           "<div style='font-size:20px;font-weight:800'>AI &amp; SEO Score: " +
@@ -443,13 +451,18 @@ import "./assets/vn-einvoice-kit.js";
           list +
           "</div>" +
           "<p><button type='button' class='btn' id='pub-dl-robots'>Download Free AI-Ready robots.txt Preview ($0)</button></p>" +
+          "<div class='card' style='background:#FFFFFF;margin:10px 0'>" +
+          "<b>Preview of Generated Files for " + esc(d.hostname) + " (Locked &mdash; Unlock Full 5-File Pack for $9 USD)</b>" +
+          "<pre style='margin:8px 0 4px'>" + esc(llmsPreview) + "\n# ... [Unlock complete llms.txt, sitemap.xml &amp; INSTALL-5-MIN.md for $9]</pre>" +
+          "<pre style='margin:4px 0 0'>" + esc(schemaPreview) + "\n// ... [Unlock complete Schema JSON-LD &amp; OpenGraph head patch for $9]</pre>" +
+          "</div>" +
           "<div class='card checkout' style='margin:12px 0 0'>" +
           "<b>Instant Fix-Pack for " +
           esc(d.hostname) +
           ": Get All 5 Tailored Files (<code>robots.txt</code>, <code>llms.txt</code>, <code>sitemap.xml</code>, <code>schema-meta-patch.html</code>, <code>INSTALL-5-MIN.md</code>)</b>" +
           "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0'>" +
           "<a class='btn green' href='https://hd58devtools.gumroad.com/l/eyudjc' target='_blank' rel='noopener'>Buy Complete 5-File Fix-Pack &mdash; $9 USD (Gumroad)</a>" +
-          "<a class='btn teal' href='https://www.toku.agency/agents/haidangdevtools' target='_blank' rel='noopener'>Hire Engineer Done-For-You Storefront Fix &mdash; $29 USD on Toku</a>" +
+          "<a class='btn teal' href='https://www.toku.agency/agents/haidangdevtools' target='_blank' rel='noopener'>Hire Engineer 24h Fix-Pack + CI Gate PR &mdash; $19 USD (Toku)</a>" +
           "</div>" +
           "<div style='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center'>" +
           "<input id='pub-seo-token-in' type='text' placeholder='Paste Gumroad License Key to unlock & download 5 files' style='flex:1 1 260px;margin:0'>" +
