@@ -55,3 +55,4 @@
 - 5 Dấu Hiệu Trên File XML Khiến Hóa Đơn Đầu Vào Bị Loại Chi Phí Khi Quyết Toán: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/kiem-tra-thong-tin-nban-nmua-tranh-loai-chi-phi-hoa-don-dau-vao.html
 - Quy Trình 3 Bước Cho KOC Shopee Tự Động Lọc Kèo Đáy & Bơm Link Telegram Đúng Giờ Vàng: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/toi-uu-quy-trinh-koc-affiliate-shopee-tu-dong-chot-don-telegram.html
 - Connect a Zero-Install Streamable HTTP MCP Server to Cursor & Claude Desktop in 60s: https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/mcp-server-streamable-http-cursor-claude-setup-2026.html
+- How to Pass Glama MCP Connector Checks & Improve Tool Disambiguation (TDQS): https://thanvantuan.github.io/cong-cu-chu-shop-2026/huong-dan/glama-mcp-connector-tdqs-score-checklist.html
