@@ -44,7 +44,7 @@
     <p style="margin:8px 0 0">
       <a class="btn green" href="../kiem-tra-seo-ai-website.html">Kiểm Tra Store Shopify Ngay (0đ)</a>
       <a class="btn" href="../demos/shopify-ai-seo-experience-demo.html">Xem Demo Shopify AI Audit</a>
-      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc" target="_blank" rel="noopener">Tải Shopify Fix-Pack ($9 USD)</a>
+      <a class="btn dark" href="https://hd58devtools.gumroad.com/l/eyudjc?wanted=true" target="_blank" rel="noopener">Tải Shopify Fix-Pack ($9 USD)</a>
     </p>
   </section>
   <section class="card"><h2>Tối ưu hóa Product Schema JSON-LD cho Shopify</h2><p>Shopify mặc định đã có schema, nhưng thường thiếu các thuộc tính quan trọng cho AI. Bạn cần tùy chỉnh tệp <code>main-product.liquid</code> hoặc <code>snippets/schema.liquid</code> để đảm bảo các trường sau luôn hiển thị:</p><ul><li><strong>offers:</strong> Phải bao gồm <code>price</code>, <code>priceCurrency</code>, <code>availability</code> (Schema.org/InStock/OutOfStock).</li><li><strong>sku/mpn:</strong> Giúp AI định danh chính xác mặt hàng.</li><li><strong>aggregateRating:</strong> Nếu có đánh giá, hãy thêm để tăng độ tin cậy.</li></ul><p>Ví dụ cấu trúc JSON-LD chuẩn cho AI:</p><code>{ "@context": "https://schema.org/", "@type": "Product", "name": "{{ product.title }}", "offers": { "@type": "Offer", "price": "{{ product.price | money_without_currency }}", "priceCurrency": "VND", "availability": "https://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}" } }</code></section>
